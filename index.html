@@ -8,11 +8,12 @@
   <link rel="icon" type="image/jpeg" href="./Logo Charlie Factur'Magic.jpg">
   <link rel="apple-touch-icon" href="./Logo Charlie Factur'Magic.jpg">
   <link rel="manifest" href="./manifest.json">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #0f2933; --card: #163845; --accent: #f5b027;
       --text: #ffffff; --muted: #9ec0cc; --alert: #e65100; --ok: #2e7d32; --danger: #c62828;
-      --garage: #0288d1; --laurent: #43a047;
+      --garage: #0288d1; --laurent: #43a047; --vigne: #ab47bc;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
@@ -25,12 +26,14 @@
       width: 100%; max-width: 600px; height: auto;
       display: block; margin: auto;
     }
-    #userBadge {
-      display: none; position: absolute; top: 8px; right: 8px;
-      background: rgba(10, 29, 36, 0.88); border: 1px solid var(--accent);
-      color: #fff; padding: 5px 10px; border-radius: 20px; font-size: 0.78rem;
+    .header-badge {
+      display: none; position: absolute; top: 8px;
+      background: rgba(10, 29, 36, 0.9); border: 1px solid var(--accent);
+      color: #fff; padding: 5px 10px; border-radius: 20px; font-size: 0.76rem;
       font-weight: 700; cursor: pointer; backdrop-filter: blur(4px);
     }
+    #switchActivityBadge { left: 8px; border-color: #81c784; }
+    #userBadge { right: 8px; }
 
     /* Écran de verrouillage PIN */
     #loginScreen {
@@ -99,26 +102,30 @@
     }
     .scan-box.garage-border { border-color: #4fc3f7; }
     .scan-box.laurent-border { border-color: #81c784; }
+    .scan-box.vigne-border { border-color: #ce93d8; }
     .scan-box.alt { border-style: solid; border-color: #2b5869; }
     .scan-box span { font-size: 1.8rem; display: block; margin-bottom: 5px; }
     .scan-box strong { color: var(--accent); font-size: 0.92rem; display: block; }
     .scan-box.garage-border strong { color: #4fc3f7; }
     .scan-box.laurent-border strong { color: #81c784; }
+    .scan-box.vigne-border strong { color: #ce93d8; }
     .scan-box.alt strong { color: #fff; }
     input[type="file"] { display: none; }
 
-    /* Cartes de choix accueil Laurent */
+    /* Cartes de choix accueil */
     .choice-card {
       background: var(--card); border: 2px solid #2b5869; border-radius: 16px;
-      padding: 22px 16px; margin-bottom: 14px; text-align: center; cursor: pointer;
+      padding: 20px 16px; margin-bottom: 12px; text-align: center; cursor: pointer;
       transition: transform 0.1s, border-color 0.2s;
     }
     .choice-card:active { transform: scale(0.98); }
     .choice-card.green { border-color: #66bb6a; }
     .choice-card.gold { border-color: var(--accent); }
-    .choice-card .icon { font-size: 2.5rem; display: block; margin-bottom: 8px; }
-    .choice-card h3 { margin: 0 0 6px; font-size: 1.15rem; color: #fff; }
-    .choice-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    .choice-card.purple { border-color: #ce93d8; }
+    .choice-card.blue { border-color: #4fc3f7; }
+    .choice-card .icon { font-size: 2.3rem; display: block; margin-bottom: 6px; }
+    .choice-card h3 { margin: 0 0 5px; font-size: 1.12rem; color: #fff; }
+    .choice-card p { margin: 0; font-size: 0.83rem; color: var(--muted); }
 
     .btn-back {
       background: #234e5e; color: #fff; border: 1px solid #2b5869; border-radius: 10px;
@@ -153,6 +160,7 @@
     .btn-primary { background: var(--accent); color: #0a1d24; }
     .btn-garage { background: #4fc3f7; color: #0a1d24; }
     .btn-laurent { background: #66bb6a; color: #0a1d24; }
+    .btn-urssaf { background: linear-gradient(135deg, #29b6f6, #0288d1); color: #fff; }
     .btn-secondary { background: #265363; color: #fff; }
     .btn-small { padding: 8px 12px; font-size: 0.84rem; margin-top: 6px; }
 
@@ -223,6 +231,40 @@
     .sim-row.marge-ok { font-weight: 800; color: #81c784; font-size: 0.98rem; padding-top: 6px; }
     .sim-row.marge-bad { font-weight: 800; color: #ff8a80; font-size: 0.98rem; padding-top: 6px; }
 
+    /* Rentabilité & URSSAF */
+    .drop-zone-xlsx {
+      background: #0c222b; border: 2px dashed var(--accent); border-radius: 14px;
+      padding: 18px 12px; text-align: center; cursor: pointer;
+    }
+    .drop-zone-xlsx.vigne { border-color: #ce93d8; }
+    .file-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .file-badge {
+      background: #1b4859; border: 1px solid #356c80; color: #81c784;
+      padding: 4px 9px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+    }
+    .pnl-section-title {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--muted); font-weight: 700; margin: 12px 0 4px;
+    }
+    .pnl-line {
+      display: flex; justify-content: space-between; padding: 6px 0;
+      font-size: 0.88rem; border-bottom: 1px solid #204b5c;
+    }
+    .pnl-line.sub { padding-left: 12px; font-size: 0.82rem; color: var(--muted); }
+    .pnl-line.total {
+      font-weight: 800; font-size: 0.96rem; color: #fff; border-top: 1px solid #3c758c;
+      border-bottom: none; padding-top: 8px;
+    }
+    .urssaf-card {
+      display: none; background: #0b2530; border: 2px solid #29b6f6;
+      border-radius: 14px; padding: 14px; margin-top: 12px;
+    }
+    .urssaf-box {
+      background: #133847; border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .urssaf-box .u-val { font-size: 1.35rem; font-weight: 800; color: #4fc3f7; }
+
     .total-banner {
       background: linear-gradient(135deg, #1b4859, #0c222b); border: 2px solid #66bb6a;
       border-radius: 14px; padding: 14px; text-align: center; margin-top: 14px;
@@ -249,7 +291,8 @@
 
 <header>
   <img src="./banniere.jpeg" alt="Charlie Factur'Magic" class="banner">
-  <button id="userBadge" onclick="logout()">🔒 <span id="userNameLabel"></span></button>
+  <button id="switchActivityBadge" class="header-badge" onclick="showAdminPortal()">⇄ Activité</button>
+  <button id="userBadge" class="header-badge" onclick="logout()">🔒 <span id="userNameLabel"></span></button>
 </header>
 
 <div id="installBanner">
@@ -287,10 +330,10 @@
 <!-- APPLICATION DÉVERROUILLÉE -->
 <div id="appContent" style="display:none;">
 
-  <!-- Bandeau alerte Laurent (ADMIN uniquement) -->
+  <!-- Bandeau alerte Dépannage Agri (ADMIN uniquement) -->
   <div id="alertLaurent" class="alert-box">
     <div class="top">
-      <span>⚠️ Laurent : <span id="pendingLaurentCount">0</span> pièce(s) à importer dans Pennylane</span>
+      <span>⚠️ Dépannage Agri : <span id="pendingLaurentCount">0</span> pièce(s) à importer dans Pennylane</span>
     </div>
     <button onclick="triggerPennylaneExport()">📥 Générer Excel Pennylane</button>
   </div>
@@ -308,7 +351,30 @@
   <div class="container">
 
     <!-- ========================================================= -->
-    <!-- ONGLET 1 : OR LAURENT (ADMIN)                             -->
+    <!-- PORTAIL D'ACCUEIL ADMIN (CHARLIE - 3 ACTIVITÉS)           -->
+    <!-- ========================================================= -->
+    <div id="tab-admin-portal" class="tab-content">
+      <div class="choice-card green" onclick="selectAdminActivity('agri')">
+        <span class="icon">🚜</span>
+        <h3>Dépannage Agri</h3>
+        <p>OR manuscrits, chiffrage BL/Factures Pennylane, tarifs & rentabilité</p>
+      </div>
+
+      <div class="choice-card purple" onclick="selectAdminActivity('vigne')">
+        <span class="icon">🍇</span>
+        <h3>Entreprise Vigne</h3>
+        <p>Analyse de rentabilité viticole via exports Pennylane</p>
+      </div>
+
+      <div class="choice-card blue" onclick="selectAdminActivity('garage')">
+        <span class="icon">🔧</span>
+        <h3>Garage Mateo</h3>
+        <p>Scan des BL / Factures fournisseurs et export CSV EBP</p>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 1 : OR DÉPANNAGE AGRI (ADMIN)                      -->
     <!-- ========================================================= -->
     <div id="tab-or" class="tab-content">
       <div class="scan-grid">
@@ -409,13 +475,13 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- ONGLET 2 : PIECES LAURENT (ADMIN)                         -->
+    <!-- ONGLET 2 : PIECES DÉPANNAGE AGRI (ADMIN)                  -->
     <!-- ========================================================= -->
     <div id="tab-pieces" class="tab-content">
       <div class="scan-grid">
         <div class="scan-box" onclick="document.getElementById('camPieces').click()">
           <span>📷</span>
-          <strong>BL / Facture Laurent</strong>
+          <strong>BL / Facture Agri</strong>
           <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">Appareil photo</div>
         </div>
         <div class="scan-box alt" onclick="document.getElementById('galPieces').click()">
@@ -434,7 +500,7 @@
         <input type="text" id="fournisseurName">
         <label>Pièces détectées (vérifie avant enregistrement)</label>
         <div id="piecesListContainer"></div>
-        <button class="btn btn-primary" onclick="savePiecesToBase()">✅ Enregistrer dans Base_Pièces (Laurent)</button>
+        <button class="btn btn-primary" onclick="savePiecesToBase()">✅ Enregistrer dans Base_Pièces</button>
       </div>
     </div>
 
@@ -454,7 +520,96 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- ONGLET 4 : ACCUEIL LAURENT (MENU À 2 CHOIX)               -->
+    <!-- ONGLET 4 : RENTABILITÉ & URSSAF (DÉPANNAGE AGRI)          -->
+    <!-- ========================================================= -->
+    <div id="tab-renta-agri" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span>📊 Rentabilité Dépannage Agri</span>
+        </div>
+        <div class="drop-zone-xlsx" onclick="document.getElementById('filePennylaneAgri').click()">
+          <span style="font-size:1.8rem; display:block; margin-bottom:4px;">📂</span>
+          <strong style="color:var(--accent);">Importer les exports Pennylane (.xlsx)</strong>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Sélectionne ensemble : Factures Ventes + Factures Achats (+ Transactions)</div>
+        </div>
+        <input type="file" id="filePennylaneAgri" accept=".xlsx,.xls,.csv" multiple onchange="handlePennylaneUpload(this, 'agri')">
+        <div id="agriLoadedBadges" class="file-badges"></div>
+
+        <div id="agriControls" style="display:none; margin-top:12px;">
+          <label>Période à analyser</label>
+          <select id="agriMonthSelect" onchange="renderAgriProfitability()"></select>
+        </div>
+      </div>
+
+      <div id="agriResultsCard" class="card" style="display:none;">
+        <div class="card-title" id="agriPeriodTitle">Résultat de la période</div>
+        <div id="agriPnlBody"></div>
+
+        <button type="button" class="btn btn-urssaf" onclick="toggleUrssafPanel()">🏛️ Déclaration mensuelle URSSAF</button>
+
+        <div id="urssafPanel" class="urssaf-card">
+          <div style="font-weight:800; color:#4fc3f7; font-size:0.95rem; margin-bottom:4px;">🏛️ Montants encaissés à déclarer à l'URSSAF</div>
+          <div style="font-size:0.76rem; color:var(--muted);" id="urssafSubtitle">Calculé sur les factures encaissées sur le mois</div>
+
+          <div class="urssaf-box">
+            <div>
+              <div style="font-size:0.8rem; color:#fff; font-weight:700;">Vente de marchandises (12,4 %)</div>
+              <div style="font-size:0.74rem; color:var(--muted);" id="uCotisMarch">Cotisations : 0 €</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="u-val" id="uValMarch">0 €</span>
+              <button type="button" class="btn-copy-cell" style="padding:8px 10px;" onclick="copyTextDirect(document.getElementById('uValMarch').dataset.raw, this)">📋</button>
+            </div>
+          </div>
+
+          <div class="urssaf-box">
+            <div>
+              <div style="font-size:0.8rem; color:#fff; font-weight:700;">Prestations de services (21,3 %)</div>
+              <div style="font-size:0.74rem; color:var(--muted);" id="uCotisPrest">Cotisations : 0 €</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="u-val" id="uValPrest">0 €</span>
+              <button type="button" class="btn-copy-cell" style="padding:8px 10px;" onclick="copyTextDirect(document.getElementById('uValPrest').dataset.raw, this)">📋</button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px; text-align:right; font-size:0.85rem; color:#fff;">
+            Total cotisations estimées : <strong id="uTotalCotis" style="color:var(--accent);">0 €</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 5 : RENTABILITÉ ENTREPRISE VIGNE (ADMIN)           -->
+    <!-- ========================================================= -->
+    <div id="tab-renta-vigne" class="tab-content">
+      <div class="card">
+        <div class="card-title" style="color:#ce93d8;">
+          <span>🍇 Rentabilité Entreprise Vigne</span>
+        </div>
+        <div class="drop-zone-xlsx vigne" onclick="document.getElementById('filePennylaneVigne').click()">
+          <span style="font-size:1.8rem; display:block; margin-bottom:4px;">📂</span>
+          <strong style="color:#ce93d8;">Importer les exports Pennylane Vigne (.xlsx)</strong>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Sélectionne ensemble : Factures Ventes + Factures Achats (+ Transactions)</div>
+        </div>
+        <input type="file" id="filePennylaneVigne" accept=".xlsx,.xls,.csv" multiple onchange="handlePennylaneUpload(this, 'vigne')">
+        <div id="vigneLoadedBadges" class="file-badges"></div>
+
+        <div id="vigneControls" style="display:none; margin-top:12px;">
+          <label>Période à analyser</label>
+          <select id="vigneMonthSelect" onchange="renderVigneProfitability()"></select>
+        </div>
+      </div>
+
+      <div id="vigneResultsCard" class="card" style="display:none;">
+        <div class="card-title" style="color:#ce93d8;" id="vignePeriodTitle">Résultat viticole</div>
+        <div id="vignePnlBody"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 6 : ACCUEIL LAURENT (MENU À 2 CHOIX)               -->
     <!-- ========================================================= -->
     <div id="tab-laurent-home" class="tab-content">
       <div class="choice-card green" onclick="openLaurentEstimation()">
@@ -471,7 +626,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- ONGLET 5 : ESTIMATION D'OR (LAURENT)                      -->
+    <!-- ONGLET 7 : ESTIMATION D'OR (LAURENT)                      -->
     <!-- ========================================================= -->
     <div id="tab-laurent-est" class="tab-content">
       <button class="btn-back" onclick="showLaurentMenu()">← Retour au menu</button>
@@ -541,7 +696,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- ONGLET 6 : GARAGE MATEO / EBP (JEROME + CHARLIE)          -->
+    <!-- ONGLET 8 : GARAGE MATEO / EBP (JEROME + CHARLIE)          -->
     <!-- ========================================================= -->
     <div id="tab-garage" class="tab-content">
       <div class="scan-grid">
@@ -575,24 +730,39 @@
 
   </div>
 
+  <!-- BARRE DE NAVIGATION BASSE (UNIQUEMENT POUR DÉPANNAGE AGRI CHEZ ADMIN) -->
   <nav id="bottomNav">
-    <button id="nav-or" onclick="switchTab('or')"><span>📋</span>OR Laurent</button>
-    <button id="nav-pieces" onclick="switchTab('pieces')"><span>🚜</span>Pièces Laurent</button>
+    <button id="nav-or" onclick="switchTab('or')"><span>📋</span>OR</button>
+    <button id="nav-pieces" onclick="switchTab('pieces')"><span>📦</span>Pièces</button>
     <button id="nav-tarifs" onclick="switchTab('tarifs')"><span>🔍</span>Tarifs</button>
-    <button id="nav-garage" onclick="switchTab('garage')"><span>🔧</span>Garage EBP</button>
+    <button id="nav-renta-agri" onclick="switchTab('renta-agri')"><span>📊</span>Rentabilité</button>
   </nav>
 </div>
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbxJQLBw5f5v_1HlM5dC7bdPsBykRfbjPslnpLl3PfEFKp_9P7g1ZxnN3LRsT8WZpJvXjg/exec";
-  const URSSAF_RATE = 0.124; // 12,4 % (cotisations + formation)
+  const URSSAF_MARCH_RATE = 0.124; // 12,4 % vente marchandises
+  const URSSAF_PREST_RATE = 0.213; // 21,3 % prestations de services
+
+  const MONTH_NAMES = {
+    "01": "Janvier", "02": "Février", "03": "Mars", "04": "Avril",
+    "05": "Mai", "06": "Juin", "07": "Juillet", "08": "Août",
+    "09": "Septembre", "10": "Octobre", "11": "Novembre", "12": "Décembre"
+  };
 
   let currentUser = null;
+  let adminCurrentActivity = null;
   let pinBuffer = "";
   let currentArchivedORs = [];
   let laurentCatalog = [];
   let laurentRectoCache = { heures_engin: "", texte_brut: "", texte_facture: "" };
   let deferredPrompt = null;
+
+  // Données Pennylane chargées en mémoire
+  const pennylaneStore = {
+    agri: { salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [] },
+    vigne: { salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [] }
+  };
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -671,17 +841,47 @@
     const nav = document.getElementById("bottomNav");
     if (user.role === "ADMIN") {
       document.getElementById("btnBackFromTarifs").style.display = "none";
-      nav.style.display = "flex";
-      switchTab("or");
+      showAdminPortal();
     } else if (user.role === "LAURENT") {
+      document.getElementById("switchActivityBadge").style.display = "none";
       document.getElementById("btnBackFromTarifs").style.display = "inline-flex";
       nav.style.display = "none";
       showLaurentMenu();
     } else {
+      document.getElementById("switchActivityBadge").style.display = "none";
       nav.style.display = "none";
       switchTab("garage");
     }
     updateUI(status);
+  }
+
+  // === NAVIGATION PORTAIL ADMIN (3 ACTIVITÉS) ===
+  function showAdminPortal() {
+    adminCurrentActivity = null;
+    document.getElementById("switchActivityBadge").style.display = "none";
+    document.getElementById("bottomNav").style.display = "none";
+    document.getElementById("alertLaurent").style.display = "none";
+    document.getElementById("alertGarage").style.display = "none";
+    switchTab("admin-portal");
+  }
+
+  function selectAdminActivity(act) {
+    adminCurrentActivity = act;
+    document.getElementById("switchActivityBadge").style.display = "block";
+    const nav = document.getElementById("bottomNav");
+
+    if (act === "agri") {
+      nav.style.display = "flex";
+      switchTab("or");
+      refreshStatus();
+    } else if (act === "vigne") {
+      nav.style.display = "none";
+      switchTab("renta-vigne");
+    } else if (act === "garage") {
+      nav.style.display = "none";
+      switchTab("garage");
+      refreshStatus();
+    }
   }
 
   function showLaurentMenu() {
@@ -700,11 +900,13 @@
   function logout() {
     sessionStorage.removeItem("cfm_pin");
     currentUser = null;
+    adminCurrentActivity = null;
     pinBuffer = "";
     updatePinDots();
     document.getElementById("loginError").innerText = "";
     document.getElementById("appContent").style.display = "none";
     document.getElementById("userBadge").style.display = "none";
+    document.getElementById("switchActivityBadge").style.display = "none";
     document.getElementById("loginScreen").style.display = "block";
   }
 
@@ -728,7 +930,7 @@
   }
 
   function copyTextDirect(text, btn) {
-    navigator.clipboard.writeText(text || "").then(() => {
+    navigator.clipboard.writeText(String(text || "")).then(() => {
       const original = btn.innerText;
       btn.innerText = "✅";
       btn.classList.add("copied");
@@ -775,7 +977,8 @@
     }
 
     const alertL = document.getElementById("alertLaurent");
-    if (currentUser.role === "ADMIN" && status.pendingLaurentCount > 0) {
+    const showAgriAlerts = currentUser.role === "ADMIN" && adminCurrentActivity === "agri";
+    if (showAgriAlerts && status.pendingLaurentCount > 0) {
       document.getElementById("pendingLaurentCount").innerText = status.pendingLaurentCount;
       alertL.style.display = "block";
     } else {
@@ -783,7 +986,8 @@
     }
 
     const alertG = document.getElementById("alertGarage");
-    if ((currentUser.role === "ADMIN" || currentUser.role === "GARAGE") && status.pendingGarageCount > 0) {
+    const showGarageAlerts = currentUser.role === "GARAGE" || (currentUser.role === "ADMIN" && adminCurrentActivity === "garage");
+    if (showGarageAlerts && status.pendingGarageCount > 0) {
       document.getElementById("pendingGarageCount").innerText = status.pendingGarageCount;
       alertG.style.display = "block";
     } else {
@@ -860,6 +1064,308 @@
     reader.readAsDataURL(file);
   }
 
+  // =========================================================
+  // ANALYSEUR EXCEL PENNYLANE (RENTABILITÉ & URSSAF)
+  // =========================================================
+  function parsePennylaneDateToYM(val) {
+    if (!val) return null;
+    if (val instanceof Date && !isNaN(val)) {
+      const y = val.getFullYear();
+      const m = String(val.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+    const s = String(val).trim();
+    // Format JJ/MM/AAAA
+    const m1 = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (m1) return `${m1[3]}-${m1[2]}`;
+    // Format AAAA-MM-JJ
+    const m2 = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m2) return `${m2[1]}-${m2[2]}`;
+    return null;
+  }
+
+  function formatYM(ym) {
+    if (!ym || ym === "ALL") return "Cumul annuel complet";
+    const [y, m] = ym.split("-");
+    return `${MONTH_NAMES[m] || m} ${y}`;
+  }
+
+  function formatEur(n) {
+    return (Number(n) || 0).toFixed(2).replace(".", ",") + " €";
+  }
+
+  async function handlePennylaneUpload(input, target) {
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+
+    const store = pennylaneStore[target];
+
+    for (const file of files) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array", cellDates: true });
+
+      if (wb.SheetNames.includes("Transactions bancaires")) {
+        store.transactions = XLSX.utils.sheet_to_json(wb.Sheets["Transactions bancaires"], { defval: "" });
+      } else if (wb.SheetNames.includes("Factures") && wb.SheetNames.includes("Lignes de facture")) {
+        const headers = XLSX.utils.sheet_to_json(wb.Sheets["Factures"], { defval: "" });
+        const lines = XLSX.utils.sheet_to_json(wb.Sheets["Lignes de facture"], { defval: "" });
+
+        // Distinction Ventes vs Achats grâce aux colonnes spécifiques aux ventes ("Statut" ou "Brouillon")
+        const isSales = headers.length > 0 && ("Statut" in headers[0] || "Brouillon" in headers[0]);
+        if (isSales) {
+          store.salesHeaders = headers;
+          store.salesLines = lines;
+        } else {
+          store.purchaseHeaders = headers;
+          store.purchaseLines = lines;
+        }
+      }
+    }
+
+    input.value = "";
+    refreshPennylaneBadgesAndMonths(target);
+  }
+
+  function refreshPennylaneBadgesAndMonths(target) {
+    const store = pennylaneStore[target];
+    const badgesEl = document.getElementById(target + "LoadedBadges");
+    badgesEl.innerHTML = "";
+
+    if (store.salesHeaders.length > 0) {
+      badgesEl.innerHTML += `<span class="file-badge">✅ Ventes (${store.salesHeaders.length} fact.)</span>`;
+    }
+    if (store.purchaseHeaders.length > 0) {
+      badgesEl.innerHTML += `<span class="file-badge">✅ Achats (${store.purchaseHeaders.length} fact.)</span>`;
+    }
+    if (store.transactions.length > 0) {
+      badgesEl.innerHTML += `<span class="file-badge">✅ Transactions (${store.transactions.length})</span>`;
+    }
+
+    // Collecter tous les mois présents
+    const ymSet = new Set();
+    store.salesHeaders.forEach(r => {
+      const ym1 = parsePennylaneDateToYM(r["Date"]);
+      const ym2 = parsePennylaneDateToYM(r["Date de paiement"]);
+      if (ym1) ymSet.add(ym1);
+      if (ym2) ymSet.add(ym2);
+    });
+    store.purchaseHeaders.forEach(r => {
+      const ym = parsePennylaneDateToYM(r["Date"]);
+      if (ym) ymSet.add(ym);
+    });
+
+    const sortedYMs = Array.from(ymSet).sort().reverse();
+    const sel = document.getElementById(target + "MonthSelect");
+    sel.innerHTML = `<option value="ALL">📅 Cumul annuel complet</option>`;
+    sortedYMs.forEach(ym => {
+      sel.innerHTML += `<option value="${ym}">${formatYM(ym)}</option>`;
+    });
+
+    // Sélectionner le dernier mois complet par défaut s'il existe
+    if (sortedYMs.length > 0) {
+      sel.value = sortedYMs[0];
+    }
+
+    document.getElementById(target + "Controls").style.display = "block";
+    if (target === "agri") renderAgriProfitability();
+    else renderVigneProfitability();
+  }
+
+  function classifyAgriSaleLine(line) {
+    const src = String(line["Identifiant source produit"] || "").trim().toUpperCase();
+    const lib = String(line["Libellé"] || "").trim().toLowerCase();
+    const compte = String(line["Compte comptable"] || "").trim();
+
+    if (src === "MO" || compte === "706000" || lib.includes("main d'oeuvre") || lib.includes("main-d'oeuvre")) {
+      return "MO";
+    }
+    if (src === "DÉPLACEMENT1" || src === "DEPLACEMENT1" || compte === "706100" || lib.includes("déplacement")) {
+      return "DEP";
+    }
+    if (compte.startsWith("706")) {
+      return "MO";
+    }
+    return "PIECES"; // 707, FOURN et toutes les pièces
+  }
+
+  function renderAgriProfitability() {
+    const store = pennylaneStore.agri;
+    const ym = document.getElementById("agriMonthSelect").value;
+    document.getElementById("agriPeriodTitle").innerText = "📊 Résultat — " + formatYM(ym);
+
+    // 1. Indexer les factures de vente par Identifiant facture (hors Brouillon)
+    const validInvoiceIds = new Set();
+    const paidInvoiceIdsForMonth = new Set();
+
+    store.salesHeaders.forEach(inv => {
+      const id = String(inv["Identifiant facture"] || "");
+      const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
+      if (isDraft) return;
+
+      const invYM = parsePennylaneDateToYM(inv["Date"]);
+      if (ym === "ALL" || invYM === ym) validInvoiceIds.add(id);
+
+      const payYM = parsePennylaneDateToYM(inv["Date de paiement"]);
+      if (String(inv["Statut"]).toLowerCase() === "encaissée" && (ym === "ALL" || payYM === ym)) {
+        paidInvoiceIdsForMonth.add(id);
+      }
+    });
+
+    // 2. Calculer CA facturé & CA encaissé (pour URSSAF)
+    let caPieces = 0, caMO = 0, caDep = 0;
+    let encaisseMarch = 0, encaissePrest = 0;
+
+    store.salesLines.forEach(l => {
+      const id = String(l["Identifiant facture"] || "");
+      const mt = Number(l["Montant HT"] || l["Montant TTC"] || 0);
+      const cat = classifyAgriSaleLine(l);
+
+      if (validInvoiceIds.has(id)) {
+        if (cat === "MO") caMO += mt;
+        else if (cat === "DEP") caDep += mt;
+        else caPieces += mt;
+      }
+
+      if (paidInvoiceIdsForMonth.has(id)) {
+        if (cat === "PIECES") encaisseMarch += mt;
+        else encaissePrest += mt;
+      }
+    });
+
+    const caTotal = caPieces + caMO + caDep;
+
+    // 3. Calculer les achats & frais généraux du mois (à la date d'émission de facture)
+    let achatsPieces = 0;
+    let fraisGeneraux = 0;
+    let urssafPayee = 0;
+
+    store.purchaseLines.forEach(l => {
+      const pYM = parsePennylaneDateToYM(l["Date"]);
+      if (ym !== "ALL" && pYM !== ym) return;
+
+      const compte = String(l["Compte comptable"] || "").trim();
+      const ttc = Number(l["Montant TTC"] || 0); // Micro-entreprise non assujettie TVA : coût réel = TTC
+
+      if (compte.startsWith("645")) {
+        urssafPayee += ttc;
+      } else if (compte.startsWith("601") || compte.startsWith("607")) {
+        achatsPieces += ttc;
+      } else {
+        fraisGeneraux += ttc;
+      }
+    });
+
+    // 4. Ajouter les dépenses CB non justifiées issues des Transactions bancaires
+    let cbNonJustifiees = 0;
+    const missingReceipts = [];
+    store.transactions.forEach(tx => {
+      const tYM = parsePennylaneDateToYM(tx["Date"]);
+      if (ym !== "ALL" && tYM !== ym) return;
+      const mt = Number(tx["Montant"] || 0);
+      if (mt < 0 && String(tx["Justifié"]).trim().toLowerCase() === "non") {
+        cbNonJustifiees += Math.abs(mt);
+        missingReceipts.push(`${tx["Libellé"]} (${Math.abs(mt).toFixed(2)} €)`);
+      }
+    });
+
+    const margePieces = caPieces - achatsPieces;
+    const cotisTheoriques = (caPieces * URSSAF_MARCH_RATE) + ((caMO + caDep) * URSSAF_PREST_RATE);
+    const beneficeNet = caTotal - achatsPieces - fraisGeneraux - cbNonJustifiees - cotisTheoriques;
+
+    const body = document.getElementById("agriPnlBody");
+    body.innerHTML = `
+      <div class="pnl-section-title">Chiffre d'affaires facturé</div>
+      <div class="pnl-line"><span>Vente de pièces & fournitures (707)</span><strong>${formatEur(caPieces)}</strong></div>
+      <div class="pnl-line"><span>Main-d'œuvre (706000)</span><strong>${formatEur(caMO)}</strong></div>
+      <div class="pnl-line"><span>Forfaits déplacement (706100)</span><strong>${formatEur(caDep)}</strong></div>
+      <div class="pnl-line total"><span>Total CA Facturé</span><span style="color:var(--accent);">${formatEur(caTotal)}</span></div>
+
+      <div class="pnl-section-title">Achats & Charges de la période (TTC)</div>
+      <div class="pnl-line"><span>Achats de pièces (601 / 607)</span><span style="color:#ff8a80;">- ${formatEur(achatsPieces)}</span></div>
+      <div class="pnl-line sub"><span>↳ Marge brute sur pièces</span><span>${formatEur(margePieces)}</span></div>
+      <div class="pnl-line"><span>Frais généraux facturés (outillage, entretien...)</span><span style="color:#ff8a80;">- ${formatEur(fraisGeneraux)}</span></div>
+      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture dans Pennylane</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
+      <div class="pnl-line"><span>Cotisations URSSAF estimées sur le CA (12,4% / 21,3%)</span><span style="color:#ff8a80;">- ${formatEur(cotisTheoriques)}</span></div>
+
+      <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
+        <span>Bénéfice net réel</span>
+        <span style="color:${beneficeNet >= 0 ? '#81c784' : '#ff8a80'};">${beneficeNet >= 0 ? '+' : ''}${formatEur(beneficeNet)}</span>
+      </div>
+      ${missingReceipts.length > 0 ? `<div style="margin-top:10px; font-size:0.76rem; color:#ffcc80; background:#2b2110; padding:8px; border-radius:8px;">⚠️ Justificatifs manquants détectés : ${missingReceipts.join(" • ")}</div>` : ''}
+    `;
+
+    // Mise à jour du panneau URSSAF (basé sur les encaissements réels)
+    const roundMarch = Math.round(encaisseMarch);
+    const roundPrest = Math.round(encaissePrest);
+    const cotisMarch = Math.round(roundMarch * URSSAF_MARCH_RATE);
+    const cotisPrest = Math.round(roundPrest * URSSAF_PREST_RATE);
+
+    document.getElementById("urssafSubtitle").innerText = `Basé sur les ${paidInvoiceIdsForMonth.size} facture(s) encaissée(s) sur : ${formatYM(ym)}`;
+    const elMarch = document.getElementById("uValMarch");
+    elMarch.innerText = roundMarch + " €";
+    elMarch.dataset.raw = String(roundMarch);
+    document.getElementById("uCotisMarch").innerText = `Cotisations (12,4 %) : ~${cotisMarch} €`;
+
+    const elPrest = document.getElementById("uValPrest");
+    elPrest.innerText = roundPrest + " €";
+    elPrest.dataset.raw = String(roundPrest);
+    document.getElementById("uCotisPrest").innerText = `Cotisations (21,3 %) : ~${cotisPrest} €`;
+
+    document.getElementById("uTotalCotis").innerText = (cotisMarch + cotisPrest) + " €";
+    document.getElementById("agriResultsCard").style.display = "block";
+  }
+
+  function toggleUrssafPanel() {
+    const p = document.getElementById("urssafPanel");
+    p.style.display = (p.style.display === "" || p.style.display === "none") ? "block" : "none";
+  }
+
+  function renderVigneProfitability() {
+    const store = pennylaneStore.vigne;
+    const ym = document.getElementById("vigneMonthSelect").value;
+    document.getElementById("vignePeriodTitle").innerText = "🍇 Résultat Vigne — " + formatYM(ym);
+
+    let produitsHT = 0;
+    store.salesHeaders.forEach(inv => {
+      const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
+      if (isDraft) return;
+      const invYM = parsePennylaneDateToYM(inv["Date"]);
+      if (ym === "ALL" || invYM === ym) {
+        produitsHT += Number(inv["Total HT"] || 0);
+      }
+    });
+
+    let chargesHT = 0;
+    store.purchaseHeaders.forEach(inv => {
+      const pYM = parsePennylaneDateToYM(inv["Date"]);
+      if (ym === "ALL" || pYM === ym) {
+        chargesHT += Number(inv["Total HT"] || 0);
+      }
+    });
+
+    let cbNonJustifiees = 0;
+    store.transactions.forEach(tx => {
+      const tYM = parsePennylaneDateToYM(tx["Date"]);
+      if (ym !== "ALL" && tYM !== ym) return;
+      const mt = Number(tx["Montant"] || 0);
+      if (mt < 0 && String(tx["Justifié"]).trim().toLowerCase() === "non") {
+        cbNonJustifiees += Math.abs(mt);
+      }
+    });
+
+    const resultat = produitsHT - chargesHT - cbNonJustifiees;
+    document.getElementById("vignePnlBody").innerHTML = `
+      <div class="pnl-line"><span>Produits & ventes viticoles (HT)</span><strong style="color:#ce93d8;">${formatEur(produitsHT)}</strong></div>
+      <div class="pnl-line"><span>Charges & achats d'exploitation (HT)</span><span style="color:#ff8a80;">- ${formatEur(chargesHT)}</span></div>
+      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Dépenses CB sans justificatif</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
+      <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
+        <span>Résultat d'exploitation</span>
+        <span style="color:${resultat >= 0 ? '#81c784' : '#ff8a80'};">${resultat >= 0 ? '+' : ''}${formatEur(resultat)}</span>
+      </div>
+    `;
+    document.getElementById("vigneResultsCard").style.display = "block";
+  }
+
   // === RECHERCHE APPROXIMATIVE DANS BASE_PIECES ===
   function normalizeStr(s) {
     return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -902,7 +1408,7 @@
       return;
     }
 
-    matches.forEach((p, idx) => {
+    matches.forEach(p => {
       const card = document.createElement("div");
       card.className = "search-result-card";
       card.innerHTML = `
@@ -946,7 +1452,7 @@
     const remisePct = Math.max(0, Math.min(100, parseFloat(inputEl.value) || 0));
 
     const pvRemise = Math.round(pvCat * (1 - remisePct / 100) * 100) / 100;
-    const urssaf = Math.round(pvRemise * URSSAF_RATE * 100) / 100;
+    const urssaf = Math.round(pvRemise * URSSAF_MARCH_RATE * 100) / 100;
     const revient = Math.round((pa + urssaf) * 100) / 100;
     const gain = Math.round((pvRemise - revient) * 100) / 100;
 
@@ -960,7 +1466,7 @@
   }
 
   // =========================================================
-  // FONCTIONS ADMIN : OR LAURENT (RECTO + VERSO)
+  // FONCTIONS ADMIN : OR DÉPANNAGE AGRI (RECTO + VERSO)
   // =========================================================
   function renderAdminVersoLines(lines) {
     const container = document.getElementById("adminVersoContainer");
@@ -1142,7 +1648,7 @@
   }
 
   // =========================================================
-  // FONCTIONS ADMIN : PIECES LAURENT (SCAN BL / FACTURE)
+  // FONCTIONS ADMIN : PIECES DÉPANNAGE AGRI
   // =========================================================
   function handlePiecesFile(input) {
     if (!input.files[0]) return;
@@ -1186,7 +1692,7 @@
     });
     try {
       const res = await callApi({ action: "upsertPieces", fournisseur: fournisseur, pieces: items });
-      alert(`✅ Base Laurent mise à jour !\n• Nouvelles : ${res.created}\n• Modifiées : ${res.updated}`);
+      alert(`✅ Base mise à jour !\n• Nouvelles : ${res.created}\n• Modifiées : ${res.updated}`);
       document.getElementById("resultPieces").style.display = "none";
       updateUI(res.status);
     } catch (err) { alert("Erreur : " + err.message); }
