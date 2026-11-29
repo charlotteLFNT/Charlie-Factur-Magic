@@ -231,9 +231,18 @@
 
     .drop-zone-xlsx {
       background: #0c222b; border: 2px dashed var(--accent); border-radius: 14px;
-      padding: 18px 12px; text-align: center; cursor: pointer;
+      padding: 16px 12px; text-align: center; cursor: pointer;
     }
     .drop-zone-xlsx.vigne { border-color: #ce93d8; }
+    .memo-status-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #0c222b; border: 1px solid #2b5869; border-radius: 10px;
+      padding: 8px 10px; margin-top: 10px; font-size: 0.78rem; color: var(--muted);
+    }
+    .btn-reload-memo {
+      background: #234e5e; color: #fff; border: 1px solid #356c80; border-radius: 8px;
+      padding: 6px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
     .file-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .file-badge {
       background: #1b4859; border: 1px solid #356c80; color: #81c784;
@@ -532,12 +541,19 @@
         <div class="card-title">
           <span>📊 Rentabilité Dépannage Agri</span>
         </div>
+
         <div class="drop-zone-xlsx" onclick="document.getElementById('filePennylaneAgri').click()">
-          <span style="font-size:1.8rem; display:block; margin-bottom:4px;">📂</span>
-          <strong style="color:var(--accent);">Importer les exports Pennylane (.xlsx)</strong>
-          <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Sélectionne ensemble : Factures Ventes + Factures Achats (+ Transactions)</div>
+          <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📥</span>
+          <strong style="color:var(--accent);">Ajouter / Mettre à jour les exports Pennylane (.xlsx)</strong>
+          <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Les données sont fusionnées et mémorisées automatiquement dans ton Google Sheet</div>
         </div>
         <input type="file" id="filePennylaneAgri" accept=".xlsx,.xls,.csv" multiple onchange="handlePennylaneUpload(this, 'agri')">
+
+        <div class="memo-status-bar">
+          <span id="agriMemoStatus">⏳ Chargement de la mémoire...</span>
+          <button type="button" class="btn-reload-memo" onclick="fetchPennylaneMemory('agri', true)">🔄 Actualiser mémoire</button>
+        </div>
+
         <div id="agriLoadedBadges" class="file-badges"></div>
 
         <div id="agriControls" style="display:none; margin-top:12px;">
@@ -593,12 +609,19 @@
         <div class="card-title" style="color:#ce93d8;">
           <span>🍇 Rentabilité & TVA — Entreprise Vigne</span>
         </div>
+
         <div class="drop-zone-xlsx vigne" onclick="document.getElementById('filePennylaneVigne').click()">
-          <span style="font-size:1.8rem; display:block; margin-bottom:4px;">📂</span>
-          <strong style="color:#ce93d8;">Importer les exports Pennylane Vigne (.xlsx)</strong>
-          <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Sélectionne ensemble : Factures Ventes + Factures Achats (+ Transactions)</div>
+          <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📥</span>
+          <strong style="color:#ce93d8;">Ajouter / Mettre à jour les exports Pennylane (.xlsx)</strong>
+          <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Les données sont fusionnées et mémorisées automatiquement dans ton Google Sheet</div>
         </div>
         <input type="file" id="filePennylaneVigne" accept=".xlsx,.xls,.csv" multiple onchange="handlePennylaneUpload(this, 'vigne')">
+
+        <div class="memo-status-bar">
+          <span id="vigneMemoStatus">⏳ Chargement de la mémoire...</span>
+          <button type="button" class="btn-reload-memo" onclick="fetchPennylaneMemory('vigne', true)">🔄 Actualiser mémoire</button>
+        </div>
+
         <div id="vigneLoadedBadges" class="file-badges"></div>
 
         <div id="vigneControls" style="display:none; margin-top:12px;">
@@ -615,7 +638,7 @@
 
         <div id="vigneTvaPanel" class="tva-card">
           <div style="font-weight:800; color:#e1bee7; font-size:0.95rem; margin-bottom:4px;">🧾 Récapitulatif annuel TVA (Régime Agricole)</div>
-          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">Calculé sur l'ensemble de l'exercice importé (arrondi à l'euro le plus proche)</div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">Calculé sur l'ensemble de l'exercice mémorisé (arrondi à l'euro le plus proche)</div>
 
           <div class="pnl-section-title" style="color:#e1bee7;">1. Bases Hors Taxes à déclarer</div>
           <div class="tva-box">
@@ -818,8 +841,8 @@
   let deferredPrompt = null;
 
   const pennylaneStore = {
-    agri: { salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [], analyticalPurchases: [] },
-    vigne: { salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [], analyticalPurchases: [] }
+    agri: { loaded: false, updatedAt: "", salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [], analyticalPurchases: [] },
+    vigne: { loaded: false, updatedAt: "", salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [], analyticalPurchases: [] }
   };
 
   if ("serviceWorker" in navigator) {
@@ -1089,6 +1112,14 @@
     const navBtn = document.getElementById("nav-" + tab);
     if (navBtn) navBtn.classList.add("active");
     document.getElementById("exportResult").style.display = "none";
+
+    // Chargement automatique depuis la mémoire Google Sheet à l'ouverture des onglets Rentabilité
+    if (tab === "renta-agri" && !pennylaneStore.agri.loaded) {
+      fetchPennylaneMemory("agri", false);
+    } else if (tab === "renta-vigne" && !pennylaneStore.vigne.loaded) {
+      fetchPennylaneMemory("vigne", false);
+    }
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -1120,14 +1151,23 @@
     reader.readAsDataURL(file);
   }
 
-  function parsePennylaneDateToYM(val) {
-    if (!val) return null;
+  // =========================================================
+  // MÉMOIRE PARTAGÉE & ANALYSEUR EXCEL PENNYLANE
+  // =========================================================
+  function normalizeDateString(val) {
+    if (!val) return "";
     if (val instanceof Date && !isNaN(val)) {
-      const y = val.getFullYear();
+      const d = String(val.getDate()).padStart(2, "0");
       const m = String(val.getMonth() + 1).padStart(2, "0");
-      return `${y}-${m}`;
+      const y = val.getFullYear();
+      return `${d}/${m}/${y}`;
     }
-    const s = String(val).trim();
+    return String(val).trim();
+  }
+
+  function parsePennylaneDateToYM(val) {
+    const s = normalizeDateString(val);
+    if (!s) return null;
     const m1 = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
     if (m1) return `${m1[3]}-${m1[2]}`;
     const m2 = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -1145,6 +1185,70 @@
     return (Number(n) || 0).toFixed(2).replace(".", ",") + " €";
   }
 
+  function mergeByKey(existingArr, newArr, keyFn) {
+    const map = new Map();
+    (existingArr || []).forEach(item => map.set(keyFn(item), item));
+    (newArr || []).forEach(item => map.set(keyFn(item), item));
+    return Array.from(map.values());
+  }
+
+  function replaceLinesForInvoices(existingLines, newLines) {
+    const newInvIds = new Set(newLines.map(l => String(l["Identifiant facture"] || "")));
+    const kept = (existingLines || []).filter(l => !newInvIds.has(String(l["Identifiant facture"] || "")));
+    return kept.concat(newLines);
+  }
+
+  async function fetchPennylaneMemory(target, forceNotify) {
+    const statusEl = document.getElementById(target + "MemoStatus");
+    statusEl.innerText = "⏳ Chargement depuis la mémoire...";
+    try {
+      const res = await callApi({ action: "loadPennylaneMemory", target: target });
+      const store = pennylaneStore[target];
+      store.loaded = true;
+      if (res.found && res.store) {
+        store.updatedAt = res.updatedAt || "";
+        store.salesHeaders = res.store.salesHeaders || [];
+        store.salesLines = res.store.salesLines || [];
+        store.purchaseHeaders = res.store.purchaseHeaders || [];
+        store.purchaseLines = res.store.purchaseLines || [];
+        store.transactions = res.store.transactions || [];
+        store.analyticalPurchases = res.store.analyticalPurchases || [];
+        statusEl.innerHTML = `✅ Mémoire chargée <span style="color:#81c784;">(MAJ : ${store.updatedAt})</span>`;
+        refreshPennylaneBadgesAndMonths(target);
+        if (forceNotify) alert("✅ Données rechargées depuis ton Google Sheet !");
+      } else {
+        statusEl.innerText = "ℹ️ Aucun export mémorisé pour le moment.";
+        if (forceNotify) alert("Aucun export enregistré pour le moment. Importe tes fichiers Excel une première fois.");
+      }
+    } catch (e) {
+      statusEl.innerText = "⚠️ Erreur lecture mémoire";
+      if (forceNotify) alert("Erreur : " + e.message);
+    }
+  }
+
+  async function persistPennylaneMemory(target) {
+    const statusEl = document.getElementById(target + "MemoStatus");
+    statusEl.innerText = "💾 Sauvegarde dans la mémoire partagée...";
+    const store = pennylaneStore[target];
+    try {
+      const payloadStore = {
+        salesHeaders: store.salesHeaders,
+        salesLines: store.salesLines,
+        purchaseHeaders: store.purchaseHeaders,
+        purchaseLines: store.purchaseLines,
+        transactions: store.transactions,
+        analyticalPurchases: store.analyticalPurchases
+      };
+      const res = await callApi({ action: "savePennylaneMemory", target: target, store: payloadStore });
+      store.updatedAt = res.updatedAt || "";
+      store.loaded = true;
+      statusEl.innerHTML = `✅ Mémoire à jour <span style="color:#81c784;">(${store.updatedAt})</span>`;
+    } catch (e) {
+      statusEl.innerText = "⚠️ Calcul affiché (erreur sauvegarde mémoire)";
+      console.error(e);
+    }
+  }
+
   async function handlePennylaneUpload(input, target) {
     const files = Array.from(input.files || []);
     if (!files.length) return;
@@ -1156,28 +1260,88 @@
       const wb = XLSX.read(buf, { type: "array", cellDates: true });
 
       if (wb.SheetNames.includes("Transactions bancaires")) {
-        store.transactions = XLSX.utils.sheet_to_json(wb.Sheets["Transactions bancaires"], { defval: "" });
+        const rawTx = XLSX.utils.sheet_to_json(wb.Sheets["Transactions bancaires"], { defval: "" });
+        const cleanTx = rawTx.map(t => ({
+          "Date": normalizeDateString(t["Date"]),
+          "Libellé": String(t["Libellé"] || ""),
+          "Montant": Number(t["Montant"] || 0),
+          "Tiers": String(t["Tiers"] || ""),
+          "Justifié": String(t["Justifié"] || "")
+        }));
+        store.transactions = mergeByKey(store.transactions, cleanTx, t => `${t["Date"]}|${t["Montant"]}|${t["Libellé"]}`);
       } else if (wb.SheetNames.includes("Factures") && wb.SheetNames.includes("Lignes de facture")) {
-        const headers = XLSX.utils.sheet_to_json(wb.Sheets["Factures"], { defval: "" });
-        const lines = XLSX.utils.sheet_to_json(wb.Sheets["Lignes de facture"], { defval: "" });
-        const anal = wb.SheetNames.includes("Analytique")
+        const rawHeaders = XLSX.utils.sheet_to_json(wb.Sheets["Factures"], { defval: "" });
+        const rawLines = XLSX.utils.sheet_to_json(wb.Sheets["Lignes de facture"], { defval: "" });
+        const rawAnal = wb.SheetNames.includes("Analytique")
           ? XLSX.utils.sheet_to_json(wb.Sheets["Analytique"], { defval: "" })
           : [];
 
-        const isSales = headers.length > 0 && ("Statut" in headers[0] || "Brouillon" in headers[0]);
+        const isSales = rawHeaders.length > 0 && ("Statut" in rawHeaders[0] || "Brouillon" in rawHeaders[0]);
+
         if (isSales) {
-          store.salesHeaders = headers;
-          store.salesLines = lines;
+          const cleanHeaders = rawHeaders.map(h => ({
+            "Identifiant facture": String(h["Identifiant facture"] || ""),
+            "Numéro de facture": String(h["Numéro de facture"] || ""),
+            "Date": normalizeDateString(h["Date"]),
+            "Tiers": String(h["Tiers"] || ""),
+            "Total HT": Number(h["Total HT"] || 0),
+            "Total TVA": Number(h["Total TVA"] || 0),
+            "Total TTC": Number(h["Total TTC"] || 0),
+            "Statut": String(h["Statut"] || ""),
+            "Brouillon": String(h["Brouillon"] || ""),
+            "Date de paiement": normalizeDateString(h["Date de paiement"])
+          }));
+          const cleanLines = rawLines.map(l => ({
+            "Identifiant facture": String(l["Identifiant facture"] || ""),
+            "Date": normalizeDateString(l["Date"]),
+            "Libellé": String(l["Libellé"] || ""),
+            "Identifiant source produit": String(l["Identifiant source produit"] || ""),
+            "Compte comptable": String(l["Compte comptable"] || ""),
+            "Montant HT": Number(l["Montant HT"] || 0),
+            "TVA": Number(l["TVA"] || 0),
+            "Montant TTC": Number(l["Montant TTC"] || 0)
+          }));
+          store.salesHeaders = mergeByKey(store.salesHeaders, cleanHeaders, h => h["Identifiant facture"]);
+          store.salesLines = replaceLinesForInvoices(store.salesLines, cleanLines);
         } else {
-          store.purchaseHeaders = headers;
-          store.purchaseLines = lines;
-          store.analyticalPurchases = anal;
+          const cleanHeaders = rawHeaders.map(h => ({
+            "Identifiant facture": String(h["Identifiant facture"] || ""),
+            "Numéro de facture": String(h["Numéro de facture"] || ""),
+            "Date": normalizeDateString(h["Date"]),
+            "Tiers": String(h["Tiers"] || ""),
+            "Total HT": Number(h["Total HT"] || 0),
+            "Total TVA": Number(h["Total TVA"] || 0),
+            "Total TTC": Number(h["Total TTC"] || 0),
+            "Montant restant (TTC)": Number(h["Montant restant (TTC)"] || 0),
+            "Date de paiement": normalizeDateString(h["Date de paiement"])
+          }));
+          const cleanLines = rawLines.map(l => ({
+            "Identifiant facture": String(l["Identifiant facture"] || ""),
+            "Date": normalizeDateString(l["Date"]),
+            "Compte comptable": String(l["Compte comptable"] || ""),
+            "Montant HT": Number(l["Montant HT"] || 0),
+            "TVA": Number(l["TVA"] || 0),
+            "Montant TTC": Number(l["Montant TTC"] || 0)
+          }));
+          const cleanAnal = rawAnal.map(a => ({
+            "Identifiant facture": String(a["Identifiant facture"] || ""),
+            "Numéro de compte": String(a["Numéro de compte"] || ""),
+            "Débit": Number(a["Débit"] || 0),
+            "Crédit": Number(a["Crédit"] || 0)
+          }));
+
+          store.purchaseHeaders = mergeByKey(store.purchaseHeaders, cleanHeaders, h => h["Identifiant facture"]);
+          store.purchaseLines = replaceLinesForInvoices(store.purchaseLines, cleanLines);
+          if (cleanAnal.length > 0) {
+            store.analyticalPurchases = replaceLinesForInvoices(store.analyticalPurchases, cleanAnal);
+          }
         }
       }
     }
 
     input.value = "";
     refreshPennylaneBadgesAndMonths(target);
+    await persistPennylaneMemory(target);
   }
 
   function refreshPennylaneBadgesAndMonths(target) {
@@ -1209,12 +1373,15 @@
 
     const sortedYMs = Array.from(ymSet).sort().reverse();
     const sel = document.getElementById(target + "MonthSelect");
+    const prevVal = sel.value;
     sel.innerHTML = `<option value="ALL">📅 Cumul annuel complet</option>`;
     sortedYMs.forEach(ym => {
       sel.innerHTML += `<option value="${ym}">${formatYM(ym)}</option>`;
     });
 
-    if (sortedYMs.length > 0) {
+    if (prevVal && (prevVal === "ALL" || sortedYMs.includes(prevVal))) {
+      sel.value = prevVal;
+    } else if (sortedYMs.length > 0) {
       sel.value = sortedYMs[0];
     }
 
