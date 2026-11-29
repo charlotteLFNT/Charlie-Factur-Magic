@@ -1421,11 +1421,26 @@ window.onload = async function() {
     return "PIECES";
   }
 
+  const URSSAF_HISTORIQUE_AGRI = {
+    "2025-11": { march: 301, prest: 840, cotis: 218 },
+    "2026-01": { march: 0, prest: 840, cotis: 185 },
+    "2026-02": { march: 1039, prest: 1000, cotis: 353 },
+    "2026-03": { march: 361, prest: 640, cotis: 187 },
+    "2026-04": { march: 1342, prest: 350, cotis: 249 },
+    "2026-05": { march: 4862, prest: 1975, cotis: 1058 },
+    "2026-06": { march: 3014, prest: 2200, cotis: 871 },
+    "2026-07": { march: 735, prest: 285, cotis: 156 },
+    "2026-08": { march: 1178, prest: 885, cotis: 346 },
+    "2026-09": { march: 0, prest: 0, cotis: 0 }
+  };
+
   function renderAgriProfitability() {
     const store = pennylaneStore.agri;
     const ym = document.getElementById("agriMonthSelect").value;
     document.getElementById("agriPeriodTitle").innerText = "📊 Résultat — " + formatYM(ym);
 
+    // 1. Ventilation par mois : priorité à l'historique URSSAF certifié (janv-juil 2026), puis lignes Pennylane (dès août 2026)
+    const invDateYM = {};
     const validInvoiceIds = new Set();
     const paidInvoiceIdsForMonth = new Set();
 
@@ -1434,8 +1449,9 @@ window.onload = async function() {
       const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
       if (isDraft) return;
 
-      const invYM = parsePennylaneDateToYM(inv["Date"]);
-      if (ym === "ALL" || invYM === ym) validInvoiceIds.add(id);
+      const dYM = parsePennylaneDateToYM(inv["Date"]);
+      invDateYM[id] = dYM;
+      if (ym === "ALL" || dYM === ym) validInvoiceIds.add(id);
 
       const payYM = parsePennylaneDateToYM(inv["Date de paiement"]);
       if (String(inv["Statut"]).toLowerCase() === "encaissée" && (ym === "ALL" || payYM === ym)) {
@@ -1446,12 +1462,23 @@ window.onload = async function() {
     let caPieces = 0, caMO = 0, caDep = 0;
     let encaisseMarch = 0, encaissePrest = 0;
 
+    // Intégrer les mois historiques URSSAF (avant août 2026)
+    Object.entries(URSSAF_HISTORIQUE_AGRI).forEach(([histYM, h]) => {
+      if (histYM >= "2026-08") return;
+      if (ym === "ALL" || ym === histYM) {
+        caPieces += h.march;
+        caMO += h.prest;
+      }
+    });
+
+    // Intégrer les lignes Pennylane détaillées à partir d'août 2026
     store.salesLines.forEach(l => {
       const id = String(l["Identifiant facture"] || "");
+      const dYM = invDateYM[id] || parsePennylaneDateToYM(l["Date"]);
       const mt = Number(l["Montant HT"] || l["Montant TTC"] || 0);
       const cat = classifyAgriSaleLine(l);
 
-      if (validInvoiceIds.has(id)) {
+      if (validInvoiceIds.has(id) && dYM && dYM >= "2026-08") {
         if (cat === "MO") caMO += mt;
         else if (cat === "DEP") caDep += mt;
         else caPieces += mt;
@@ -1465,6 +1492,7 @@ window.onload = async function() {
 
     const caTotal = caPieces + caMO + caDep;
 
+    // 2. Achats & charges de la période
     let achatsPieces = 0;
     let fraisGeneraux = 0;
 
@@ -1495,24 +1523,45 @@ window.onload = async function() {
       }
     });
 
+    // 3. Cotisations URSSAF : montant réel payé si le mois est dans le tableau URSSAF, sinon estimation (12,4% / 21,3%)
+    let cotisURSSAF = 0;
+    if (ym === "ALL") {
+      Object.entries(URSSAF_HISTORIQUE_AGRI).forEach(([histYM, h]) => {
+        if (histYM.startsWith("2026-")) cotisURSSAF += h.cotis;
+      });
+      // Ajouter l'estimation sur les mois 2026 postérieurs à septembre
+      store.salesLines.forEach(l => {
+        const id = String(l["Identifiant facture"] || "");
+        const dYM = invDateYM[id] || parsePennylaneDateToYM(l["Date"]);
+        if (validInvoiceIds.has(id) && dYM && dYM >= "2026-10") {
+          const mt = Number(l["Montant HT"] || l["Montant TTC"] || 0);
+          const cat = classifyAgriSaleLine(l);
+          cotisURSSAF += mt * (cat === "PIECES" ? URSSAF_MARCH_RATE : URSSAF_PREST_RATE);
+        }
+      });
+    } else if (URSSAF_HISTORIQUE_AGRI[ym]) {
+      cotisURSSAF = URSSAF_HISTORIQUE_AGRI[ym].cotis;
+    } else {
+      cotisURSSAF = (caPieces * URSSAF_MARCH_RATE) + ((caMO + caDep) * URSSAF_PREST_RATE);
+    }
+
     const margePieces = caPieces - achatsPieces;
-    const cotisTheoriques = (caPieces * URSSAF_MARCH_RATE) + ((caMO + caDep) * URSSAF_PREST_RATE);
-    const beneficeNet = caTotal - achatsPieces - fraisGeneraux - cbNonJustifiees - cotisTheoriques;
+    const beneficeNet = caTotal - achatsPieces - fraisGeneraux - cbNonJustifiees - cotisURSSAF;
 
     const body = document.getElementById("agriPnlBody");
     body.innerHTML = `
-      <div class="pnl-section-title">Chiffre d'affaires facturé</div>
+      <div class="pnl-section-title">Chiffre d'affaires (URSSAF Janv-Juil + Pennylane)</div>
       <div class="pnl-line"><span>Vente de pièces & fournitures (707)</span><strong>${formatEur(caPieces)}</strong></div>
       <div class="pnl-line"><span>Main-d'œuvre (706000)</span><strong>${formatEur(caMO)}</strong></div>
       <div class="pnl-line"><span>Forfaits déplacement (706100)</span><strong>${formatEur(caDep)}</strong></div>
-      <div class="pnl-line total"><span>Total CA Facturé</span><span style="color:var(--accent);">${formatEur(caTotal)}</span></div>
+      <div class="pnl-line total"><span>Total CA</span><span style="color:var(--accent);">${formatEur(caTotal)}</span></div>
 
       <div class="pnl-section-title">Achats & Charges de la période (TTC)</div>
       <div class="pnl-line"><span>Achats de pièces (601 / 607)</span><span style="color:#ff8a80;">- ${formatEur(achatsPieces)}</span></div>
       <div class="pnl-line sub"><span>↳ Marge brute sur pièces</span><span>${formatEur(margePieces)}</span></div>
       <div class="pnl-line"><span>Frais généraux facturés (outillage, entretien...)</span><span style="color:#ff8a80;">- ${formatEur(fraisGeneraux)}</span></div>
       ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture dans Pennylane</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
-      <div class="pnl-line"><span>Cotisations URSSAF estimées sur le CA (12,4% / 21,3%)</span><span style="color:#ff8a80;">- ${formatEur(cotisTheoriques)}</span></div>
+      <div class="pnl-line"><span>Cotisations URSSAF (réelles + estimées)</span><span style="color:#ff8a80;">- ${formatEur(cotisURSSAF)}</span></div>
 
       <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
         <span>Bénéfice net réel</span>
@@ -1521,12 +1570,17 @@ window.onload = async function() {
       ${missingReceipts.length > 0 ? `<div style="margin-top:10px; font-size:0.76rem; color:#ffcc80; background:#2b2110; padding:8px; border-radius:8px;">⚠️ Justificatifs manquants détectés : ${missingReceipts.join(" • ")}</div>` : ''}
     `;
 
-    const roundMarch = Math.round(encaisseMarch);
-    const roundPrest = Math.round(encaissePrest);
+    // Panneau déclaration mensuelle URSSAF (si le mois a déjà été déclaré, afficher les chiffres officiels)
+    const histMonth = URSSAF_HISTORIQUE_AGRI[ym];
+    const roundMarch = histMonth ? histMonth.march : Math.round(encaisseMarch);
+    const roundPrest = histMonth ? histMonth.prest : Math.round(encaissePrest);
     const cotisMarch = Math.round(roundMarch * URSSAF_MARCH_RATE);
     const cotisPrest = Math.round(roundPrest * URSSAF_PREST_RATE);
 
-    document.getElementById("urssafSubtitle").innerText = `Basé sur les ${paidInvoiceIdsForMonth.size} facture(s) encaissée(s) sur : ${formatYM(ym)}`;
+    document.getElementById("urssafSubtitle").innerText = histMonth
+      ? `✅ Déclaration déjà effectuée pour : ${formatYM(ym)}`
+      : `Basé sur les ${paidInvoiceIdsForMonth.size} facture(s) encaissée(s) sur : ${formatYM(ym)}`;
+
     const elMarch = document.getElementById("uValMarch");
     elMarch.innerText = roundMarch + " €";
     elMarch.dataset.raw = String(roundMarch);
@@ -1537,7 +1591,9 @@ window.onload = async function() {
     elPrest.dataset.raw = String(roundPrest);
     document.getElementById("uCotisPrest").innerText = `Cotisations (21,3 %) : ~${cotisPrest} €`;
 
-    document.getElementById("uTotalCotis").innerText = (cotisMarch + cotisPrest) + " €";
+    document.getElementById("uTotalCotis").innerText = histMonth
+      ? `${histMonth.cotis} € (payé)`
+      : `${cotisMarch + cotisPrest} €`;
     document.getElementById("agriResultsCard").style.display = "block";
   }
 
