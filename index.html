@@ -35,7 +35,6 @@
     #switchActivityBadge { left: 8px; border-color: #81c784; }
     #userBadge { right: 8px; }
 
-    /* Écran de verrouillage PIN */
     #loginScreen {
       max-width: 360px; margin: 24px auto; padding: 20px; background: var(--card);
       border-radius: 18px; text-align: center; border: 1px solid #2b5869;
@@ -112,7 +111,6 @@
     .scan-box.alt strong { color: #fff; }
     input[type="file"] { display: none; }
 
-    /* Cartes de choix accueil */
     .choice-card {
       background: var(--card); border: 2px solid #2b5869; border-radius: 16px;
       padding: 20px 16px; margin-bottom: 12px; text-align: center; cursor: pointer;
@@ -161,6 +159,7 @@
     .btn-garage { background: #4fc3f7; color: #0a1d24; }
     .btn-laurent { background: #66bb6a; color: #0a1d24; }
     .btn-urssaf { background: linear-gradient(135deg, #29b6f6, #0288d1); color: #fff; }
+    .btn-tva { background: linear-gradient(135deg, #ba68c8, #8e24aa); color: #fff; }
     .btn-secondary { background: #265363; color: #fff; }
     .btn-small { padding: 8px 12px; font-size: 0.84rem; margin-top: 6px; }
 
@@ -203,7 +202,6 @@
       border-radius: 6px; padding: 2px 7px; font-size: 0.75rem; cursor: pointer;
     }
 
-    /* Carte recherche tarif + gain */
     .search-result-card {
       background: #0c222b; border: 1px solid #2b5869; border-radius: 10px;
       padding: 12px; margin-top: 10px;
@@ -231,7 +229,6 @@
     .sim-row.marge-ok { font-weight: 800; color: #81c784; font-size: 0.98rem; padding-top: 6px; }
     .sim-row.marge-bad { font-weight: 800; color: #ff8a80; font-size: 0.98rem; padding-top: 6px; }
 
-    /* Rentabilité & URSSAF */
     .drop-zone-xlsx {
       background: #0c222b; border: 2px dashed var(--accent); border-radius: 14px;
       padding: 18px 12px; text-align: center; cursor: pointer;
@@ -259,11 +256,20 @@
       display: none; background: #0b2530; border: 2px solid #29b6f6;
       border-radius: 14px; padding: 14px; margin-top: 12px;
     }
+    .tva-card {
+      display: none; background: #1e1326; border: 2px solid #ce93d8;
+      border-radius: 14px; padding: 14px; margin-top: 12px;
+    }
     .urssaf-box {
       background: #133847; border-radius: 10px; padding: 10px 12px; margin-top: 8px;
       display: flex; justify-content: space-between; align-items: center;
     }
+    .tva-box {
+      background: #2b1a36; border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
     .urssaf-box .u-val { font-size: 1.35rem; font-weight: 800; color: #4fc3f7; }
+    .tva-box .t-val { font-size: 1.25rem; font-weight: 800; color: #e1bee7; }
 
     .total-banner {
       background: linear-gradient(135deg, #1b4859, #0c222b); border: 2px solid #66bb6a;
@@ -363,7 +369,7 @@
       <div class="choice-card purple" onclick="selectAdminActivity('vigne')">
         <span class="icon">🍇</span>
         <h3>Entreprise Vigne</h3>
-        <p>Analyse de rentabilité viticole via exports Pennylane</p>
+        <p>Analyse de rentabilité viticole & déclaration annuelle TVA (CA12)</p>
       </div>
 
       <div class="choice-card blue" onclick="selectAdminActivity('garage')">
@@ -439,7 +445,6 @@
 
         <button class="btn btn-primary" onclick="copyORText()">📋 Copier tout le bloc travaux pour Pennylane</button>
 
-        <!-- BLOC VERSO DE L'OR (PIÈCES À FACTURER) -->
         <div class="verso-section">
           <div class="card-title">
             <span>🔩 Pièces utilisées (Verso de l'OR)</span>
@@ -581,12 +586,12 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- ONGLET 5 : RENTABILITÉ ENTREPRISE VIGNE (ADMIN)           -->
+    <!-- ONGLET 5 : RENTABILITÉ & TVA ENTREPRISE VIGNE (ADMIN)     -->
     <!-- ========================================================= -->
     <div id="tab-renta-vigne" class="tab-content">
       <div class="card">
         <div class="card-title" style="color:#ce93d8;">
-          <span>🍇 Rentabilité Entreprise Vigne</span>
+          <span>🍇 Rentabilité & TVA — Entreprise Vigne</span>
         </div>
         <div class="drop-zone-xlsx vigne" onclick="document.getElementById('filePennylaneVigne').click()">
           <span style="font-size:1.8rem; display:block; margin-bottom:4px;">📂</span>
@@ -597,7 +602,7 @@
         <div id="vigneLoadedBadges" class="file-badges"></div>
 
         <div id="vigneControls" style="display:none; margin-top:12px;">
-          <label>Période à analyser</label>
+          <label>Période à analyser (pour la rentabilité)</label>
           <select id="vigneMonthSelect" onchange="renderVigneProfitability()"></select>
         </div>
       </div>
@@ -605,6 +610,60 @@
       <div id="vigneResultsCard" class="card" style="display:none;">
         <div class="card-title" style="color:#ce93d8;" id="vignePeriodTitle">Résultat viticole</div>
         <div id="vignePnlBody"></div>
+
+        <button type="button" class="btn btn-tva" onclick="toggleVigneTvaPanel()">🧾 Déclaration annuelle de TVA (CA12)</button>
+
+        <div id="vigneTvaPanel" class="tva-card">
+          <div style="font-weight:800; color:#e1bee7; font-size:0.95rem; margin-bottom:4px;">🧾 Récapitulatif annuel TVA (Régime Agricole)</div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">Calculé sur l'ensemble de l'exercice importé (arrondi à l'euro le plus proche)</div>
+
+          <div class="pnl-section-title" style="color:#e1bee7;">1. Bases Hors Taxes à déclarer</div>
+          <div class="tva-box">
+            <div>
+              <div style="font-size:0.8rem; color:#fff; font-weight:700;">Ventes taxables (5,5 % / 20 %)</div>
+              <div style="font-size:0.72rem; color:var(--muted);" id="tvaBaseTaxDetail">Base HT soumise à TVA</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="t-val" id="tvaBaseTax">0 €</span>
+              <button type="button" class="btn-copy-cell" style="padding:7px 9px;" onclick="copyTextDirect(document.getElementById('tvaBaseTax').dataset.raw, this)">📋</button>
+            </div>
+          </div>
+
+          <div class="tva-box">
+            <div>
+              <div style="font-size:0.8rem; color:#fff; font-weight:700;">Opérations non imposables (PAC / aides)</div>
+              <div style="font-size:0.72rem; color:var(--muted);">Subventions & recettes exonérées</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="t-val" id="tvaBaseNonTax">0 €</span>
+              <button type="button" class="btn-copy-cell" style="padding:7px 9px;" onclick="copyTextDirect(document.getElementById('tvaBaseNonTax').dataset.raw, this)">📋</button>
+            </div>
+          </div>
+
+          <div class="pnl-section-title" style="color:#e1bee7; margin-top:14px;">2. Calcul de la TVA annuelle</div>
+          <div class="pnl-line">
+            <span>TVA brute collectée sur ventes</span>
+            <strong id="tvaCollecteeVal" style="color:#fff;">0 €</strong>
+          </div>
+          <div class="pnl-line">
+            <span>TVA déductible sur achats de biens (factures)</span>
+            <strong id="tvaDedBiensVal" style="color:#81c784;">- 0 €</strong>
+          </div>
+          <div class="pnl-line">
+            <span>TVA déductible sur services (factures payées)</span>
+            <strong id="tvaDedServVal" style="color:#81c784;">- 0 €</strong>
+          </div>
+          <div class="pnl-line sub" id="tvaDedAttenteLine" style="display:none;">
+            <span>↳ TVA sur services non encore payés (reportée)</span>
+            <span id="tvaDedAttenteVal">0 €</span>
+          </div>
+
+          <div class="total-banner" id="tvaFinalBanner" style="margin-top:12px;">
+            <div class="lbl" id="tvaFinalLabel">Crédit de TVA à rembourser</div>
+            <div class="amount" id="tvaFinalAmount">0 €</div>
+            <div class="sub" id="tvaFinalSub">Remboursement annuel ou report sur l'exercice suivant</div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -741,8 +800,8 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbxJQLBw5f5v_1HlM5dC7bdPsBykRfbjPslnpLl3PfEFKp_9P7g1ZxnN3LRsT8WZpJvXjg/exec";
-  const URSSAF_MARCH_RATE = 0.124; // 12,4 % vente marchandises
-  const URSSAF_PREST_RATE = 0.213; // 21,3 % prestations de services
+  const URSSAF_MARCH_RATE = 0.124;
+  const URSSAF_PREST_RATE = 0.213;
 
   const MONTH_NAMES = {
     "01": "Janvier", "02": "Février", "03": "Mars", "04": "Avril",
@@ -758,10 +817,9 @@
   let laurentRectoCache = { heures_engin: "", texte_brut: "", texte_facture: "" };
   let deferredPrompt = null;
 
-  // Données Pennylane chargées en mémoire
   const pennylaneStore = {
-    agri: { salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [] },
-    vigne: { salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [] }
+    agri: { salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [], analyticalPurchases: [] },
+    vigne: { salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [], analyticalPurchases: [] }
   };
 
   if ("serviceWorker" in navigator) {
@@ -789,7 +847,6 @@
     deferredPrompt = null;
   });
 
-  // === GESTION DU CODE PIN ===
   function updatePinDots() {
     for (let i = 0; i < 4; i++) {
       document.getElementById("dot" + i).classList.toggle("filled", i < pinBuffer.length);
@@ -855,7 +912,6 @@
     updateUI(status);
   }
 
-  // === NAVIGATION PORTAIL ADMIN (3 ACTIVITÉS) ===
   function showAdminPortal() {
     adminCurrentActivity = null;
     document.getElementById("switchActivityBadge").style.display = "none";
@@ -1064,9 +1120,6 @@
     reader.readAsDataURL(file);
   }
 
-  // =========================================================
-  // ANALYSEUR EXCEL PENNYLANE (RENTABILITÉ & URSSAF)
-  // =========================================================
   function parsePennylaneDateToYM(val) {
     if (!val) return null;
     if (val instanceof Date && !isNaN(val)) {
@@ -1075,10 +1128,8 @@
       return `${y}-${m}`;
     }
     const s = String(val).trim();
-    // Format JJ/MM/AAAA
     const m1 = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
     if (m1) return `${m1[3]}-${m1[2]}`;
-    // Format AAAA-MM-JJ
     const m2 = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (m2) return `${m2[1]}-${m2[2]}`;
     return null;
@@ -1109,8 +1160,10 @@
       } else if (wb.SheetNames.includes("Factures") && wb.SheetNames.includes("Lignes de facture")) {
         const headers = XLSX.utils.sheet_to_json(wb.Sheets["Factures"], { defval: "" });
         const lines = XLSX.utils.sheet_to_json(wb.Sheets["Lignes de facture"], { defval: "" });
+        const anal = wb.SheetNames.includes("Analytique")
+          ? XLSX.utils.sheet_to_json(wb.Sheets["Analytique"], { defval: "" })
+          : [];
 
-        // Distinction Ventes vs Achats grâce aux colonnes spécifiques aux ventes ("Statut" ou "Brouillon")
         const isSales = headers.length > 0 && ("Statut" in headers[0] || "Brouillon" in headers[0]);
         if (isSales) {
           store.salesHeaders = headers;
@@ -1118,6 +1171,7 @@
         } else {
           store.purchaseHeaders = headers;
           store.purchaseLines = lines;
+          store.analyticalPurchases = anal;
         }
       }
     }
@@ -1141,7 +1195,6 @@
       badgesEl.innerHTML += `<span class="file-badge">✅ Transactions (${store.transactions.length})</span>`;
     }
 
-    // Collecter tous les mois présents
     const ymSet = new Set();
     store.salesHeaders.forEach(r => {
       const ym1 = parsePennylaneDateToYM(r["Date"]);
@@ -1161,7 +1214,6 @@
       sel.innerHTML += `<option value="${ym}">${formatYM(ym)}</option>`;
     });
 
-    // Sélectionner le dernier mois complet par défaut s'il existe
     if (sortedYMs.length > 0) {
       sel.value = sortedYMs[0];
     }
@@ -1185,7 +1237,7 @@
     if (compte.startsWith("706")) {
       return "MO";
     }
-    return "PIECES"; // 707, FOURN et toutes les pièces
+    return "PIECES";
   }
 
   function renderAgriProfitability() {
@@ -1193,7 +1245,6 @@
     const ym = document.getElementById("agriMonthSelect").value;
     document.getElementById("agriPeriodTitle").innerText = "📊 Résultat — " + formatYM(ym);
 
-    // 1. Indexer les factures de vente par Identifiant facture (hors Brouillon)
     const validInvoiceIds = new Set();
     const paidInvoiceIdsForMonth = new Set();
 
@@ -1211,7 +1262,6 @@
       }
     });
 
-    // 2. Calculer CA facturé & CA encaissé (pour URSSAF)
     let caPieces = 0, caMO = 0, caDep = 0;
     let encaisseMarch = 0, encaissePrest = 0;
 
@@ -1234,20 +1284,17 @@
 
     const caTotal = caPieces + caMO + caDep;
 
-    // 3. Calculer les achats & frais généraux du mois (à la date d'émission de facture)
     let achatsPieces = 0;
     let fraisGeneraux = 0;
-    let urssafPayee = 0;
 
     store.purchaseLines.forEach(l => {
       const pYM = parsePennylaneDateToYM(l["Date"]);
       if (ym !== "ALL" && pYM !== ym) return;
 
       const compte = String(l["Compte comptable"] || "").trim();
-      const ttc = Number(l["Montant TTC"] || 0); // Micro-entreprise non assujettie TVA : coût réel = TTC
+      const ttc = Number(l["Montant TTC"] || 0);
 
       if (compte.startsWith("645")) {
-        urssafPayee += ttc;
       } else if (compte.startsWith("601") || compte.startsWith("607")) {
         achatsPieces += ttc;
       } else {
@@ -1255,7 +1302,6 @@
       }
     });
 
-    // 4. Ajouter les dépenses CB non justifiées issues des Transactions bancaires
     let cbNonJustifiees = 0;
     const missingReceipts = [];
     store.transactions.forEach(tx => {
@@ -1294,7 +1340,6 @@
       ${missingReceipts.length > 0 ? `<div style="margin-top:10px; font-size:0.76rem; color:#ffcc80; background:#2b2110; padding:8px; border-radius:8px;">⚠️ Justificatifs manquants détectés : ${missingReceipts.join(" • ")}</div>` : ''}
     `;
 
-    // Mise à jour du panneau URSSAF (basé sur les encaissements réels)
     const roundMarch = Math.round(encaisseMarch);
     const roundPrest = Math.round(encaissePrest);
     const cotisMarch = Math.round(roundMarch * URSSAF_MARCH_RATE);
@@ -1359,14 +1404,140 @@
       <div class="pnl-line"><span>Charges & achats d'exploitation (HT)</span><span style="color:#ff8a80;">- ${formatEur(chargesHT)}</span></div>
       ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Dépenses CB sans justificatif</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
       <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
-        <span>Résultat d'exploitation</span>
+        <span>Résultat d'exploitation (HT)</span>
         <span style="color:${resultat >= 0 ? '#81c784' : '#ff8a80'};">${resultat >= 0 ? '+' : ''}${formatEur(resultat)}</span>
       </div>
     `;
+
+    computeAnnualVigneTVA();
     document.getElementById("vigneResultsCard").style.display = "block";
   }
 
-  // === RECHERCHE APPROXIMATIVE DANS BASE_PIECES ===
+  function computeAnnualVigneTVA() {
+    const store = pennylaneStore.vigne;
+
+    const validSalesIds = new Set();
+    store.salesHeaders.forEach(inv => {
+      const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
+      if (!isDraft) validSalesIds.add(String(inv["Identifiant facture"] || ""));
+    });
+
+    let baseTaxableHT = 0;
+    let baseNonTaxableHT = 0;
+    let tvaCollectee = 0;
+
+    store.salesLines.forEach(l => {
+      if (!validSalesIds.has(String(l["Identifiant facture"] || ""))) return;
+      const ht = Number(l["Montant HT"] || 0);
+      const tva = Number(l["TVA"] || 0);
+      if (Math.abs(tva) > 0.001) {
+        baseTaxableHT += ht;
+        tvaCollectee += tva;
+      } else {
+        baseNonTaxableHT += ht;
+      }
+    });
+
+    const paidPurchaseIds = new Set();
+    store.purchaseHeaders.forEach(inv => {
+      const id = String(inv["Identifiant facture"] || "");
+      const hasPayDate = String(inv["Date de paiement"] || "").trim() !== "";
+      const restant = Number(inv["Montant restant (TTC)"] || 0);
+      if (hasPayDate || Math.abs(restant) < 0.01) {
+        paidPurchaseIds.add(id);
+      }
+    });
+
+    let tvaDedBiens = 0;
+    let tvaDedServicesPayes = 0;
+    let tvaDedServicesEnAttente = 0;
+
+    if (store.analyticalPurchases && store.analyticalPurchases.length > 0) {
+      store.analyticalPurchases.forEach(row => {
+        const compte = String(row["Numéro de compte"] || "").trim();
+        const id = String(row["Identifiant facture"] || "");
+        const netTva = Number(row["Débit"] || 0) - Number(row["Crédit"] || 0);
+        if (Math.abs(netTva) < 0.001) return;
+
+        if (compte.startsWith("44564")) {
+          if (paidPurchaseIds.has(id)) tvaDedServicesPayes += netTva;
+          else tvaDedServicesEnAttente += netTva;
+        } else if (compte.startsWith("4456")) {
+          tvaDedBiens += netTva;
+        }
+      });
+    } else {
+      store.purchaseLines.forEach(l => {
+        const id = String(l["Identifiant facture"] || "");
+        const compte = String(l["Compte comptable"] || "").trim();
+        const tva = Number(l["TVA"] || 0);
+        if (Math.abs(tva) < 0.001) return;
+
+        const isService = compte.startsWith("61") || compte.startsWith("62");
+        if (isService) {
+          if (paidPurchaseIds.has(id)) tvaDedServicesPayes += tva;
+          else tvaDedServicesEnAttente += tva;
+        } else {
+          tvaDedBiens += tva;
+        }
+      });
+    }
+
+    const roundBaseTax = Math.round(baseTaxableHT);
+    const roundBaseNonTax = Math.round(baseNonTaxableHT);
+    const roundColl = Math.round(tvaCollectee);
+    const roundDedBiens = Math.round(tvaDedBiens);
+    const roundDedServ = Math.round(tvaDedServicesPayes);
+    const roundDedAttente = Math.round(tvaDedServicesEnAttente);
+
+    const totalDeductible = roundDedBiens + roundDedServ;
+    const soldeTva = roundColl - totalDeductible;
+
+    const elBaseTax = document.getElementById("tvaBaseTax");
+    elBaseTax.innerText = roundBaseTax + " €";
+    elBaseTax.dataset.raw = String(roundBaseTax);
+
+    const elBaseNonTax = document.getElementById("tvaBaseNonTax");
+    elBaseNonTax.innerText = roundBaseNonTax + " €";
+    elBaseNonTax.dataset.raw = String(roundBaseNonTax);
+
+    document.getElementById("tvaCollecteeVal").innerText = roundColl + " €";
+    document.getElementById("tvaDedBiensVal").innerText = "- " + roundDedBiens + " €";
+    document.getElementById("tvaDedServVal").innerText = "- " + roundDedServ + " €";
+
+    const attenteLine = document.getElementById("tvaDedAttenteLine");
+    if (roundDedAttente > 0) {
+      attenteLine.style.display = "flex";
+      document.getElementById("tvaDedAttenteVal").innerText = roundDedAttente + " € (déductible au paiement)";
+    } else {
+      attenteLine.style.display = "none";
+    }
+
+    const banner = document.getElementById("tvaFinalBanner");
+    const lbl = document.getElementById("tvaFinalLabel");
+    const amt = document.getElementById("tvaFinalAmount");
+    const sub = document.getElementById("tvaFinalSub");
+
+    if (soldeTva > 0) {
+      banner.style.borderColor = "#ff8a80";
+      lbl.innerText = "TVA nette à payer";
+      amt.style.color = "#ff8a80";
+      amt.innerText = soldeTva + " €";
+      sub.innerText = "TVA collectée supérieure à la TVA déductible";
+    } else {
+      banner.style.borderColor = "#81c784";
+      lbl.innerText = "Crédit de TVA (à rembourser ou reporter)";
+      amt.style.color = "#81c784";
+      amt.innerText = Math.abs(soldeTva) + " €";
+      sub.innerText = "Demande de remboursement possible sur la déclaration CA12";
+    }
+  }
+
+  function toggleVigneTvaPanel() {
+    const p = document.getElementById("vigneTvaPanel");
+    p.style.display = (p.style.display === "" || p.style.display === "none") ? "block" : "none";
+  }
+
   function normalizeStr(s) {
     return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   }
@@ -1390,9 +1561,6 @@
     }).slice(0, 10);
   }
 
-  // =========================================================
-  // MODULE PARTAGÉ : RECHERCHE DE TARIF & GAIN PIÈCE
-  // =========================================================
   function filterTarifsAndGain() {
     const q = normalizeStr(document.getElementById("tarifSearchInput").value);
     const box = document.getElementById("tarifSearchResults");
@@ -1465,9 +1633,6 @@
     panel.querySelector(".gp-marge").innerText = (gain >= 0 ? "+" : "") + gain.toFixed(2) + " €";
   }
 
-  // =========================================================
-  // FONCTIONS ADMIN : OR DÉPANNAGE AGRI (RECTO + VERSO)
-  // =========================================================
   function renderAdminVersoLines(lines) {
     const container = document.getElementById("adminVersoContainer");
     container.innerHTML = "";
@@ -1647,9 +1812,6 @@
     } catch (err) { alert("Erreur : " + err.message); }
   }
 
-  // =========================================================
-  // FONCTIONS ADMIN : PIECES DÉPANNAGE AGRI
-  // =========================================================
   function handlePiecesFile(input) {
     if (!input.files[0]) return;
     document.getElementById("loaderPieces").style.display = "block";
@@ -1713,9 +1875,6 @@
     finally { btn.disabled = false; btn.innerText = "📥 Générer Excel Pennylane"; }
   }
 
-  // =========================================================
-  // FONCTIONS ESPACE LAURENT : ESTIMATION D'OR RECTO + VERSO
-  // =========================================================
   function handleLaurentRecto(input) {
     if (!input.files[0]) return;
     document.getElementById("loaderLaurentEst").style.display = "block";
@@ -1884,9 +2043,6 @@
     }
   }
 
-  // =========================================================
-  // FONCTIONS GARAGE MATEO (EBP)
-  // =========================================================
   function updateGarageRow(inputEl) {
     const item = inputEl.closest(".piece-item");
     const brut = parseFloat(item.querySelector(".g-brut").value) || 0;
