@@ -1439,7 +1439,7 @@ window.onload = async function() {
     const ym = document.getElementById("agriMonthSelect").value;
     document.getElementById("agriPeriodTitle").innerText = "📊 Résultat — " + formatYM(ym);
 
-    // 1. Ventilation par mois : priorité à l'historique URSSAF certifié (janv-juil 2026), puis lignes Pennylane (dès août 2026)
+    // 1. Indexer les factures de vente (hors brouillons)
     const invDateYM = {};
     const validInvoiceIds = new Set();
     const paidInvoiceIdsForMonth = new Set();
@@ -1462,7 +1462,7 @@ window.onload = async function() {
     let caPieces = 0, caMO = 0, caDep = 0;
     let encaisseMarch = 0, encaissePrest = 0;
 
-    // Intégrer les mois historiques URSSAF (avant août 2026)
+    // Intégrer les mois historiques URSSAF certifiés (janvier à juillet 2026)
     Object.entries(URSSAF_HISTORIQUE_AGRI).forEach(([histYM, h]) => {
       if (histYM >= "2026-08") return;
       if (ym === "ALL" || ym === histYM) {
@@ -1471,7 +1471,7 @@ window.onload = async function() {
       }
     });
 
-    // Intégrer les lignes Pennylane détaillées à partir d'août 2026
+    // Intégrer les lignes détaillées Pennylane à partir d'août 2026
     store.salesLines.forEach(l => {
       const id = String(l["Identifiant facture"] || "");
       const dYM = invDateYM[id] || parsePennylaneDateToYM(l["Date"]);
@@ -1492,7 +1492,7 @@ window.onload = async function() {
 
     const caTotal = caPieces + caMO + caDep;
 
-    // 2. Achats & charges de la période
+    // 2. Achats & charges de la période (en ignorant strictement les écritures URSSAF 645 pour éviter tout doublon ou décalage)
     let achatsPieces = 0;
     let fraisGeneraux = 0;
 
@@ -1501,9 +1501,11 @@ window.onload = async function() {
       if (ym !== "ALL" && pYM !== ym) return;
 
       const compte = String(l["Compte comptable"] || "").trim();
+      const tiers = String(l["Tiers"] || "").trim().toUpperCase();
       const ttc = Number(l["Montant TTC"] || 0);
 
-      if (compte.startsWith("645")) {
+      if (compte.startsWith("645") || tiers.includes("URSSAF")) {
+        return; // Ignoré ici : les cotisations sont rattachées directement au mois du CA ci-dessous
       } else if (compte.startsWith("601") || compte.startsWith("607")) {
         achatsPieces += ttc;
       } else {
@@ -1523,13 +1525,12 @@ window.onload = async function() {
       }
     });
 
-    // 3. Cotisations URSSAF : montant réel payé si le mois est dans le tableau URSSAF, sinon estimation (12,4% / 21,3%)
+    // 3. Cotisations URSSAF rattachées au mois du chiffre d'affaires concerné
     let cotisURSSAF = 0;
     if (ym === "ALL") {
       Object.entries(URSSAF_HISTORIQUE_AGRI).forEach(([histYM, h]) => {
         if (histYM.startsWith("2026-")) cotisURSSAF += h.cotis;
       });
-      // Ajouter l'estimation sur les mois 2026 postérieurs à septembre
       store.salesLines.forEach(l => {
         const id = String(l["Identifiant facture"] || "");
         const dYM = invDateYM[id] || parsePennylaneDateToYM(l["Date"]);
@@ -1561,7 +1562,7 @@ window.onload = async function() {
       <div class="pnl-line sub"><span>↳ Marge brute sur pièces</span><span>${formatEur(margePieces)}</span></div>
       <div class="pnl-line"><span>Frais généraux facturés (outillage, entretien...)</span><span style="color:#ff8a80;">- ${formatEur(fraisGeneraux)}</span></div>
       ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture dans Pennylane</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
-      <div class="pnl-line"><span>Cotisations URSSAF (réelles + estimées)</span><span style="color:#ff8a80;">- ${formatEur(cotisURSSAF)}</span></div>
+      <div class="pnl-line"><span>Cotisations URSSAF du mois (réelles ou estimées)</span><span style="color:#ff8a80;">- ${formatEur(cotisURSSAF)}</span></div>
 
       <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
         <span>Bénéfice net réel</span>
@@ -1570,7 +1571,7 @@ window.onload = async function() {
       ${missingReceipts.length > 0 ? `<div style="margin-top:10px; font-size:0.76rem; color:#ffcc80; background:#2b2110; padding:8px; border-radius:8px;">⚠️ Justificatifs manquants détectés : ${missingReceipts.join(" • ")}</div>` : ''}
     `;
 
-    // Panneau déclaration mensuelle URSSAF (si le mois a déjà été déclaré, afficher les chiffres officiels)
+    // Panneau déclaration mensuelle URSSAF
     const histMonth = URSSAF_HISTORIQUE_AGRI[ym];
     const roundMarch = histMonth ? histMonth.march : Math.round(encaisseMarch);
     const roundPrest = histMonth ? histMonth.prest : Math.round(encaissePrest);
