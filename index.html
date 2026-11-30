@@ -601,50 +601,51 @@
       </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- ONGLET 5 : RENTABILITÉ & TVA ENTREPRISE VIGNE (ADMIN)     -->
+ <!-- ========================================================= -->
+    <!-- ONGLET 5 : ENTREPRISE VIGNE (TVA / RÉCOLTE / PHYTO / VEND.) -->
     <!-- ========================================================= -->
     <div id="tab-renta-vigne" class="tab-content">
-      <div class="card">
-        <div class="card-title" style="color:#ce93d8;">
-          <span>🍇 Rentabilité & TVA — Entreprise Vigne</span>
-        </div>
-
-        <div class="drop-zone-xlsx vigne" onclick="document.getElementById('filePennylaneVigne').click()">
-          <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📥</span>
-          <strong style="color:#ce93d8;">Ajouter / Mettre à jour les exports Pennylane (.xlsx)</strong>
-          <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Les données sont fusionnées et mémorisées automatiquement dans ton Google Sheet</div>
-        </div>
-        <input type="file" id="filePennylaneVigne" accept=".xlsx,.xls,.csv" multiple onchange="handlePennylaneUpload(this, 'vigne')">
-
-        <div class="memo-status-bar">
-          <span id="vigneMemoStatus">⏳ Chargement de la mémoire...</span>
-          <button type="button" class="btn-reload-memo" onclick="fetchPennylaneMemory('vigne', true)">🔄 Actualiser mémoire</button>
-        </div>
-
-        <div id="vigneLoadedBadges" class="file-badges"></div>
-
-        <div id="vigneControls" style="display:none; margin-top:12px;">
-          <label>Période à analyser (pour la rentabilité)</label>
-          <select id="vigneMonthSelect" onchange="renderVigneProfitability()"></select>
-        </div>
+      <!-- Sous-navigation Vigne -->
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:12px;">
+        <button type="button" id="vSubBtn-compta" class="btn btn-secondary btn-small" style="margin:0; border:2px solid #ce93d8;" onclick="switchVigneSubTab('compta')">📊 Compta & TVA</button>
+        <button type="button" id="vSubBtn-phyto" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchVigneSubTab('phyto')">🧪 Phytoviti & Stock</button>
+        <button type="button" id="vSubBtn-vend" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchVigneSubTab('vend')">🍇 Vendanges</button>
       </div>
 
-      <div id="vigneResultsCard" class="card" style="display:none;">
-        <div class="card-title" style="color:#ce93d8;" id="vignePeriodTitle">Résultat viticole</div>
-        <div id="vignePnlBody"></div>
+      <!-- SOUS-ONGLET 5A : COMPTA, TVA ANNUELLE, RENTABILITÉ RÉCOLTE & MICRO-BA -->
+      <div id="vSub-compta">
+        <div class="card">
+          <div class="card-title" style="color:#ce93d8;">
+            <span>🍇 Comptabilité & Fiscalité — Entreprise Vigne</span>
+          </div>
 
-        <button type="button" class="btn btn-tva" onclick="toggleVigneTvaPanel()">🧾 Déclaration annuelle de TVA (CA12)</button>
+          <div class="drop-zone-xlsx vigne" onclick="document.getElementById('filePennylaneVigne').click()">
+            <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📥</span>
+            <strong style="color:#ce93d8;">Ajouter / Mettre à jour les exports Pennylane (.xlsx)</strong>
+            <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Fusion automatique dans la mémoire partagée</div>
+          </div>
+          <input type="file" id="filePennylaneVigne" accept=".xlsx,.xls,.csv" multiple onchange="handlePennylaneUpload(this, 'vigne')">
 
-        <div id="vigneTvaPanel" class="tva-card">
-          <div style="font-weight:800; color:#e1bee7; font-size:0.95rem; margin-bottom:4px;">🧾 Récapitulatif annuel TVA (Régime Agricole)</div>
-          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">Calculé sur l'ensemble de l'exercice mémorisé (arrondi à l'euro le plus proche)</div>
+          <div class="memo-status-bar">
+            <span id="vigneMemoStatus">⏳ Chargement de la mémoire...</span>
+            <button type="button" class="btn-reload-memo" onclick="fetchPennylaneMemory('vigne', true)">🔄 Actualiser</button>
+          </div>
+          <div id="vigneLoadedBadges" class="file-badges"></div>
+        </div>
 
-          <div class="pnl-section-title" style="color:#e1bee7;">1. Bases Hors Taxes à déclarer</div>
+        <!-- PARTIE 1 : CALCUL DE TVA ANNUELLE (JANVIER -> DÉCEMBRE) -->
+        <div id="vigneTvaSection" class="card" style="display:none; border:1px solid #8e24aa;">
+          <div class="card-title" style="color:#e1bee7;">
+            <span>1️⃣ Déclaration annuelle TVA (Janvier → Décembre)</span>
+          </div>
+          <label style="margin-top:0;">Année civile de déclaration CA12</label>
+          <select id="vigneTvaYearSelect" onchange="computeAnnualVigneTVA()"></select>
+
+          <div class="pnl-section-title" style="color:#e1bee7;">Bases Hors Taxes à déclarer</div>
           <div class="tva-box">
             <div>
               <div style="font-size:0.8rem; color:#fff; font-weight:700;">Ventes taxables (5,5 % / 20 %)</div>
-              <div style="font-size:0.72rem; color:var(--muted);" id="tvaBaseTaxDetail">Base HT soumise à TVA</div>
+              <div style="font-size:0.72rem; color:var(--muted);">Apports cave & ventes soumises à TVA</div>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="t-val" id="tvaBaseTax">0 €</span>
@@ -655,7 +656,7 @@
           <div class="tva-box">
             <div>
               <div style="font-size:0.8rem; color:#fff; font-weight:700;">Opérations non imposables (PAC / aides)</div>
-              <div style="font-size:0.72rem; color:var(--muted);">Subventions & recettes exonérées</div>
+              <div style="font-size:0.72rem; color:var(--muted);">Subventions ASP & recettes exonérées</div>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="t-val" id="tvaBaseNonTax">0 €</span>
@@ -663,22 +664,12 @@
             </div>
           </div>
 
-          <div class="pnl-section-title" style="color:#e1bee7; margin-top:14px;">2. Calcul de la TVA annuelle</div>
-          <div class="pnl-line">
-            <span>TVA brute collectée sur ventes</span>
-            <strong id="tvaCollecteeVal" style="color:#fff;">0 €</strong>
-          </div>
-          <div class="pnl-line">
-            <span>TVA déductible sur achats de biens (factures)</span>
-            <strong id="tvaDedBiensVal" style="color:#81c784;">- 0 €</strong>
-          </div>
-          <div class="pnl-line">
-            <span>TVA déductible sur services (factures payées)</span>
-            <strong id="tvaDedServVal" style="color:#81c784;">- 0 €</strong>
-          </div>
+          <div class="pnl-section-title" style="color:#e1bee7; margin-top:12px;">Calcul TVA annuelle</div>
+          <div class="pnl-line"><span>TVA brute collectée sur ventes</span><strong id="tvaCollecteeVal" style="color:#fff;">0 €</strong></div>
+          <div class="pnl-line"><span>TVA déductible sur biens (factures)</span><strong id="tvaDedBiensVal" style="color:#81c784;">- 0 €</strong></div>
+          <div class="pnl-line"><span>TVA déductible sur services (payés)</span><strong id="tvaDedServVal" style="color:#81c784;">- 0 €</strong></div>
           <div class="pnl-line sub" id="tvaDedAttenteLine" style="display:none;">
-            <span>↳ TVA sur services non encore payés (reportée)</span>
-            <span id="tvaDedAttenteVal">0 €</span>
+            <span>↳ TVA sur services non encore payés (reportée)</span><span id="tvaDedAttenteVal">0 €</span>
           </div>
 
           <div class="total-banner" id="tvaFinalBanner" style="margin-top:12px;">
@@ -687,23 +678,262 @@
             <div class="sub" id="tvaFinalSub">Remboursement annuel ou report sur l'exercice suivant</div>
           </div>
         </div>
+
+        <!-- PARTIE 2 : RENTABILITÉ PAR RÉCOLTE / VENDANGES (OCT N-1 -> SEPT N + ANALYTIQUE) -->
+        <div id="vigneRecolteSection" class="card" style="display:none; border:1px solid #66bb6a;">
+          <div class="card-title" style="color:#81c784;">
+            <span>2️⃣ Rentabilité des Vendanges (Campagne Oct. → Sept.)</span>
+          </div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">
+            Utilise en priorité tes étiquettes analytiques Pennylane (<b>Récolte 2025</b>, <b>Récolte 2026</b>...) ou par défaut la période Oct. N-1 à Sept. N.
+          </div>
+          <label style="margin-top:0;">Campagne / Vendanges à analyser</label>
+          <select id="vigneRecolteSelect" onchange="renderVigneProfitability()">
+            <option value="2026">🍇 Vendanges 2026 (Oct. 2025 → Sept. 2026)</option>
+            <option value="2025">🍇 Vendanges 2025 (Oct. 2024 → Sept. 2025)</option>
+            <option value="2027">🍇 Vendanges 2027 (Oct. 2026 → Sept. 2027)</option>
+            <option value="ALL">📅 Toutes campagnes confondues</option>
+          </select>
+
+          <div id="vignePnlBody" style="margin-top:10px;"></div>
+
+          <!-- JAUGE PLAFOND MICRO-BA (MOYENNE TRIENNALE 120 000 € HT) -->
+          <div style="margin-top:14px; padding:12px; background:#0c222b; border:1px solid #2b5869; border-radius:10px;">
+            <div class="pnl-section-title" style="margin-top:0; color:#ce93d8;">📏 Plafond Régime Micro-BA (Moyenne 3 ans ≤ 120 000 € HT)</div>
+            <div class="row2" style="margin-bottom:8px;">
+              <div>
+                <label style="margin-top:0;">Recettes HT 2024 (€)</label>
+                <input type="number" id="microBa2024" placeholder="Ex: 15000" oninput="updateMicroBaGauge()">
+              </div>
+              <div>
+                <label style="margin-top:0;">Recettes HT 2025 (€)</label>
+                <input type="number" id="microBa2025" placeholder="Ex: 18000" oninput="updateMicroBaGauge()">
+              </div>
+            </div>
+            <div id="microBaGaugeResult"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET 5B : PHYTOVITI, CARNET TRAVAUX & STOCK PHYTO -->
+      <div id="vSub-phyto" style="display:none;">
+        <!-- 1. Interventions saisies par Laurent à reporter dans Phytoviti -->
+        <div class="card">
+          <div class="card-title" style="color:#81c784;">
+            <span>📋 À saisir sur Phytoviti (Carnet de Laurent)</span>
+            <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="loadVigneAllData()">🔄</button>
+          </div>
+          <div id="phytovitiPendingList">
+            <div style="font-size:0.84rem; color:var(--muted);">Chargement du carnet viticole...</div>
+          </div>
+        </div>
+
+        <!-- 2. Scan BL Produits Phyto -->
+        <div class="card">
+          <div class="card-title" style="color:#ce93d8;">
+            <span>📦 Entrée Stock Phyto (BL / Facture fournisseur)</span>
+          </div>
+          <div class="scan-grid">
+            <div class="scan-box vigne-border" onclick="document.getElementById('camPhytoBL').click()">
+              <span>📷</span>
+              <strong>Photo BL Phyto</strong>
+              <div style="font-size:0.74rem; color:var(--muted);">Bertrand-Rémon...</div>
+            </div>
+            <div class="scan-box alt" onclick="document.getElementById('galPhytoBL').click()">
+              <span>📄</span>
+              <strong>Fichier / PDF</strong>
+              <div style="font-size:0.74rem; color:var(--muted);">Galerie ou PDF</div>
+            </div>
+          </div>
+          <input type="file" id="camPhytoBL" accept="image/*" capture="environment" onchange="handlePhytoBLFile(this)">
+          <input type="file" id="galPhytoBL" accept="image/*,application/pdf" onchange="handlePhytoBLFile(this)">
+          <div id="loaderPhytoBL" class="loader" style="color:#ce93d8;">🧪 Analyse des produits, AMM et usages Phytoviti...</div>
+
+          <div id="resultPhytoBL" style="display:none; margin-top:10px;">
+            <label>Fournisseur</label>
+            <input type="text" id="phytoFournisseur">
+            <label>Produits détectés & fonctions Phytoviti</label>
+            <div id="phytoBLContainer"></div>
+            <button type="button" class="btn btn-tva" onclick="savePhytoBLToSheet()">✅ Ajouter au Stock Phyto</button>
+          </div>
+        </div>
+
+        <!-- 3. État du Stock Local Phyto -->
+        <div class="card">
+          <div class="card-title" style="color:var(--accent);">
+            <span>🧪 Stock Local Phyto & Mémo Fonctions</span>
+          </div>
+          <div id="phytoStockList"></div>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET 5C : POINTEUSE & SUIVI DES VENDANGES -->
+      <div id="vSub-vend" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="color:#ce93d8;">
+            <span>⏱️ Pointeuse Vendanges (1 clic = heure enregistrée)</span>
+          </div>
+          <div class="row2">
+            <div>
+              <label style="margin-top:0;">Date vendanges</label>
+              <input type="text" id="vendDate">
+            </div>
+            <div>
+              <label style="margin-top:0;">Mode récolte</label>
+              <select id="vendMode">
+                <option value="Machine à vendanger">🚜 Machine à vendanger</option>
+                <option value="Vendange manuelle">✂️ Vendange manuelle</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row2" style="margin-top:10px;">
+            <div>
+              <label>🟢 Début journée</label>
+              <div class="copy-group">
+                <input type="text" id="vendDebut" placeholder="HH:MM" oninput="recalcVendangeHours()">
+                <button type="button" class="btn-copy-cell" onclick="stampNow('vendDebut')">⏱️</button>
+              </div>
+            </div>
+            <div>
+              <label>🔴 Fin journée</label>
+              <div class="copy-group">
+                <input type="text" id="vendFin" placeholder="HH:MM" oninput="recalcVendangeHours()">
+                <button type="button" class="btn-copy-cell" onclick="stampNow('vendFin')">⏱️</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row2" style="margin-top:6px;">
+            <div>
+              <label>🍽️ Début pause repas</label>
+              <div class="copy-group">
+                <input type="text" id="vendPauseDeb" placeholder="HH:MM" oninput="recalcVendangeHours()">
+                <button type="button" class="btn-copy-cell" onclick="stampNow('vendPauseDeb')">⏱️</button>
+              </div>
+            </div>
+            <div>
+              <label>▶️ Reprise après repas</label>
+              <div class="copy-group">
+                <input type="text" id="vendPauseFin" placeholder="HH:MM" oninput="recalcVendangeHours()">
+                <button type="button" class="btn-copy-cell" onclick="stampNow('vendPauseFin')">⏱️</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="total-banner" style="padding:10px; margin-top:12px;">
+            <div class="lbl">Temps net travaillé sur la journée</div>
+            <div class="amount" id="vendDureeDisplay" style="font-size:1.5rem;">0,00 h</div>
+          </div>
+
+          <label>Parcelles vendangées aujourd'hui</label>
+          <div id="vendParcellesBox" style="max-height:170px; overflow-y:auto; background:#0c222b; padding:8px; border-radius:8px; border:1px solid #2b5869;"></div>
+
+          <label>Équipe / Personnes présentes</label>
+          <input type="text" id="vendEquipe" placeholder="Ex: Laurent, Charlotte, Beau-père">
+
+          <button type="button" class="btn btn-tva" onclick="saveVendangeDay()">💾 Enregistrer la journée de vendanges</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="color:#81c784;">
+            <span>📅 Historique des journées de vendanges</span>
+          </div>
+          <div id="vendHistoriqueList"></div>
+        </div>
       </div>
     </div>
 
     <!-- ========================================================= -->
-    <!-- ONGLET 6 : ACCUEIL LAURENT (MENU À 2 CHOIX)               -->
+    <!-- ONGLET 6 : ACCUEIL LAURENT (MENU À 3 CHOIX)               -->
     <!-- ========================================================= -->
     <div id="tab-laurent-home" class="tab-content">
       <div class="choice-card green" onclick="openLaurentEstimation()">
         <span class="icon">🚜</span>
-        <h3>Estimation d'OR</h3>
+        <h3>Estimation d'OR (Dépannage)</h3>
         <p>Prendre en photo le recto et le verso pour estimer le montant client et envoyer à Charlie</p>
+      </div>
+
+      <div class="choice-card purple" onclick="openLaurentCarnetVigne()">
+        <span class="icon">🍇</span>
+        <h3>Carnet Vigne (Phytoviti)</h3>
+        <p>Noter les travaux viticoles ou les traitements effectués par parcelle</p>
       </div>
 
       <div class="choice-card gold" onclick="openLaurentTarifs()">
         <span class="icon">🔍</span>
         <h3>Recherche de prix & gain</h3>
         <p>Vérifier le prix de vente d'une pièce et calculer le gain net après achat et charges</p>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 6B : SAISIE CARNET VIGNE PAR LAURENT               -->
+    <!-- ========================================================= -->
+    <div id="tab-laurent-vigne" class="tab-content">
+      <button class="btn-back" onclick="showLaurentMenu()">← Retour au menu</button>
+
+      <div class="card">
+        <div class="card-title" style="color:#ce93d8;">
+          <span>🍇 Noter une intervention à la vigne</span>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label style="margin-top:0;">Type d'intervention</label>
+            <select id="lvType" onchange="toggleLaurentVigneType()">
+              <option value="TRAVAIL">✂️ Travail viticole</option>
+              <option value="TRAITEMENT">🧪 Traitement phyto</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:0;">Date</label>
+            <input type="text" id="lvDate">
+          </div>
+        </div>
+
+        <label>Parcelle(s) concernée(s) — Surface totale : <strong id="lvSurfaceTot" style="color:#81c784;">0,00 ha</strong></label>
+        <div id="lvParcellesList" style="max-height:190px; overflow-y:auto; background:#0c222b; padding:8px; border-radius:8px; border:1px solid #2b5869;"></div>
+
+        <!-- Bloc Travail -->
+        <div id="lvBlocTravail">
+          <label>Nature du travail</label>
+          <select id="lvTravailSelect">
+            <option value="Taille">Taille</option>
+            <option value="Prétaille">Prétaille</option>
+            <option value="Broyage des sarments">Broyage des sarments</option>
+            <option value="Travail du sol / Griffonnage">Travail du sol / Griffonnage</option>
+            <option value="Désherbage mécanique / Interceps">Désherbage mécanique / Interceps</option>
+            <option value="Épamprage">Épamprage</option>
+            <option value="Relevage / Palissage">Relevage / Palissage</option>
+            <option value="Rognage">Rognage</option>
+            <option value="Effeuillage">Effeuillage</option>
+            <option value="Vendanges">Vendanges</option>
+            <option value="Autre travail manuel">Autre travail manuel</option>
+          </select>
+        </div>
+
+        <!-- Bloc Traitement Phyto -->
+        <div id="lvBlocTraitement" style="display:none;">
+          <label>Produit utilisé (en stock)</label>
+          <select id="lvProduitSelect" onchange="recalcLaurentDoseHa()"></select>
+
+          <div class="row2">
+            <div>
+              <label>Quantité totale utilisée</label>
+              <input type="number" step="0.05" id="lvQteProduit" placeholder="Ex: 3.5" oninput="recalcLaurentDoseHa()">
+            </div>
+            <div>
+              <label>Dose calculée / ha</label>
+              <input type="text" id="lvDoseHaDisplay" readonly style="color:#81c784; font-weight:700;">
+            </div>
+          </div>
+        </div>
+
+        <label>Observations / Météo / Temps passé</label>
+        <input type="text" id="lvNotes" placeholder="Ex: Temps calme, 4h de tracteur...">
+
+        <button type="button" class="btn btn-tva" id="btnSaveCarnetVigne" onclick="submitLaurentCarnetVigne()">📤 Enregistrer pour Charlie (Phytoviti)</button>
       </div>
     </div>
 
@@ -1359,9 +1589,12 @@ window.onload = async function() {
   }
 
   function refreshPennylaneBadgesAndMonths(target) {
-    const store = pennylaneStore[target];
-    const badgesEl = document.getElementById(target + "LoadedBadges");
-    badgesEl.innerHTML = "";
+    if (target === "agri") {
+      document.getElementById("agriControls").style.display = "block";
+      renderAgriProfitability();
+    } else {
+      renderVigneProfitability();
+    }
 
     if (store.salesHeaders.length > 0) {
       badgesEl.innerHTML += `<span class="file-badge">✅ Ventes (${store.salesHeaders.length} fact.)</span>`;
@@ -1603,123 +1836,473 @@ window.onload = async function() {
     p.style.display = (p.style.display === "" || p.style.display === "none") ? "block" : "none";
   }
 
+  // =========================================================
+  // MODULE ENTREPRISE VIGNE (TVA, RÉCOLTES, MICRO-BA, PHYTO & VENDANGES)
+  // =========================================================
+  let vigneAllData = { parcelles: [], stock: [], carnetPending: [], vendanges: [] };
+
+  function switchVigneSubTab(sub) {
+    ["compta", "phyto", "vend"].forEach(k => {
+      document.getElementById("vSub-" + k).style.display = (k === sub) ? "block" : "none";
+      document.getElementById("vSubBtn-" + k).style.border = (k === sub) ? "2px solid #ce93d8" : "1px solid #2b5869";
+    });
+    if (sub === "phyto" || sub === "vend") loadVigneAllData();
+  }
+
+  async function loadVigneAllData() {
+    try {
+      vigneAllData = await callApi({ action: "getVigneData" });
+      renderPhytovitiPendingAndStock();
+      renderVendangesUI();
+      renderLaurentParcellesAndStock();
+    } catch (e) { console.error(e); }
+  }
+
+  function openLaurentCarnetVigne() {
+    const today = new Date();
+    document.getElementById("lvDate").value = String(today.getDate()).padStart(2, "0") + "/" + String(today.getMonth() + 1).padStart(2, "0") + "/" + today.getFullYear();
+    switchTab("laurent-vigne");
+    loadVigneAllData();
+  }
+
+  function toggleLaurentVigneType() {
+    const t = document.getElementById("lvType").value;
+    document.getElementById("lvBlocTravail").style.display = (t === "TRAVAIL") ? "block" : "none";
+    document.getElementById("lvBlocTraitement").style.display = (t === "TRAITEMENT") ? "block" : "none";
+  }
+
+  function renderLaurentParcellesAndStock() {
+    const box = document.getElementById("lvParcellesList");
+    if (box) {
+      box.innerHTML = (vigneAllData.parcelles || []).map(p => `
+        <label style="display:flex; align-items:center; gap:8px; margin:4px 0; color:#fff; font-size:0.84rem; cursor:pointer;">
+          <input type="checkbox" class="lv-parc-chk" value="${p.id}" data-nom="${p.nom}" data-surf="${p.surface}" onchange="recalcLaurentSurface()">
+          <span><b>${p.nom}</b> (${p.cepage} • ${p.surface.toFixed(2)} ha)</span>
+        </label>
+      `).join("");
+    }
+
+    const sel = document.getElementById("lvProduitSelect");
+    if (sel) {
+      sel.innerHTML = `<option value="">-- Choisir un produit --</option>` +
+        (vigneAllData.stock || []).map(s => `<option value="${s.nom}" data-unite="${s.unite}" data-qte="${s.qte}">${s.nom} (Stock: ${s.qte} ${s.unite})</option>`).join("");
+    }
+  }
+
+  function recalcLaurentSurface() {
+    let tot = 0;
+    document.querySelectorAll(".lv-parc-chk:checked").forEach(c => { tot += Number(c.dataset.surf) || 0; });
+    document.getElementById("lvSurfaceTot").innerText = tot.toFixed(2).replace(".", ",") + " ha";
+    recalcLaurentDoseHa();
+  }
+
+  function recalcLaurentDoseHa() {
+    let surf = 0;
+    document.querySelectorAll(".lv-parc-chk:checked").forEach(c => { surf += Number(c.dataset.surf) || 0; });
+    const qte = parseFloat(document.getElementById("lvQteProduit").value) || 0;
+    const sel = document.getElementById("lvProduitSelect");
+    const opt = sel.options[sel.selectedIndex];
+    const unite = opt ? (opt.dataset.unite || "L") : "L";
+    const disp = document.getElementById("lvDoseHaDisplay");
+    if (surf > 0 && qte > 0) {
+      disp.value = (qte / surf).toFixed(2).replace(".", ",") + " " + unite + "/ha";
+    } else {
+      disp.value = "";
+    }
+  }
+
+  async function submitLaurentCarnetVigne() {
+    const type = document.getElementById("lvType").value;
+    const ids = [], noms = [];
+    let surf = 0;
+    document.querySelectorAll(".lv-parc-chk:checked").forEach(c => {
+      ids.push(c.value); noms.push(c.dataset.nom); surf += Number(c.dataset.surf) || 0;
+    });
+    if (ids.length === 0) return alert("Sélectionne au moins une parcelle !");
+
+    const prodSel = document.getElementById("lvProduitSelect");
+    const opt = prodSel.options[prodSel.selectedIndex];
+    const produitNom = prodSel.value;
+    const unite = opt ? (opt.dataset.unite || "L") : "";
+    const qte = parseFloat(document.getElementById("lvQteProduit").value) || 0;
+
+    const btn = document.getElementById("btnSaveCarnetVigne");
+    btn.disabled = true; btn.innerText = "⏳ Enregistrement...";
+    try {
+      const res = await callApi({
+        action: "saveCarnetVigne",
+        entry: {
+          date: document.getElementById("lvDate").value,
+          type: type,
+          parcellesIds: ids.join(", "),
+          parcellesNoms: noms.join(", "),
+          surface: Math.round(surf * 10000) / 10000,
+          detail: type === "TRAVAIL" ? document.getElementById("lvTravailSelect").value : produitNom,
+          produitNom: produitNom,
+          qte: type === "TRAITEMENT" ? qte : 0,
+          unite: type === "TRAITEMENT" ? unite : "",
+          doseHa: type === "TRAITEMENT" ? document.getElementById("lvDoseHaDisplay").value : "",
+          notes: document.getElementById("lvNotes").value
+        }
+      });
+      vigneAllData = res.vigneData;
+      alert("✅ Intervention enregistrée dans le carnet pour Charlie !");
+      document.querySelectorAll(".lv-parc-chk").forEach(c => c.checked = false);
+      document.getElementById("lvQteProduit").value = "";
+      document.getElementById("lvNotes").value = "";
+      recalcLaurentSurface();
+      renderLaurentParcellesAndStock();
+    } catch (e) { alert("Erreur : " + e.message); }
+    finally { btn.disabled = false; btn.innerText = "📤 Enregistrer pour Charlie (Phytoviti)"; }
+  }
+
+  function renderPhytovitiPendingAndStock() {
+    const listEl = document.getElementById("phytovitiPendingList");
+    const stockEl = document.getElementById("phytoStockList");
+    if (!listEl || !stockEl) return;
+
+    const items = vigneAllData.carnetPending || [];
+    if (items.length === 0) {
+      listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--muted);">✅ Tout est à jour sur Phytoviti !</div>`;
+    } else {
+      listEl.innerHTML = items.map(it => {
+        let alertHtml = "";
+        if (it.type === "TRAITEMENT") {
+          const prodInfo = (vigneAllData.stock || []).find(s => s.nom.toUpperCase() === it.detail.toUpperCase());
+          alertHtml = prodInfo
+            ? `<div style="margin-top:6px; padding:8px; background:#2b1a36; border-left:3px solid #ce93d8; border-radius:6px; font-size:0.78rem;">
+                <div>🧪 <b>Fonction :</b> ${prodInfo.fonction || "Non précisée"} ${prodInfo.amm ? "(AMM " + prodInfo.amm + ")" : ""}</div>
+                <div>📋 <b>Usage Phytoviti :</b> ${prodInfo.usage || "Vigne"}</div>
+                <div>⚖️ <b>Dose :</b> ${it.qte} ${it.unite} soit <b>${it.doseHa}</b> ${prodInfo.doseMax ? "(Max: " + prodInfo.doseMax + ")" : ""}</div>
+              </div>`
+            : `<div style="margin-top:6px; padding:6px; background:#2b2110; color:#ffcc80; border-radius:6px; font-size:0.76rem;">⚠️ Produit hors stock : ${it.detail} (${it.qte} ${it.unite} • ${it.doseHa})</div>`;
+        }
+        return `
+          <div class="piece-item" style="border-left-color:${it.type === 'TRAITEMENT' ? '#ce93d8' : '#81c784'};">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${it.date} — ${it.type === 'TRAITEMENT' ? '🧪 ' + it.detail : '✂️ ' + it.detail}</strong>
+              <button type="button" class="btn-del" style="background:var(--ok);" onclick="validatePhytovitiLine(${it.row})">✅ Saisi</button>
+            </div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:3px;">Parcelles (${it.surface.toFixed(2)} ha) : ${it.parcellesNoms}</div>
+            ${it.notes ? `<div style="font-size:0.76rem; color:#fff; margin-top:2px;">📝 ${it.notes}</div>` : ""}
+            ${alertHtml}
+          </div>`;
+      }).join("");
+    }
+
+    const stocks = vigneAllData.stock || [];
+    stockEl.innerHTML = stocks.length === 0
+      ? `<div style="font-size:0.84rem; color:var(--muted);">Aucun produit enregistré. Scanne un BL ci-dessus.</div>`
+      : stocks.map(s => `
+        <div class="pnl-line" style="flex-direction:column; gap:2px;">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${s.nom} ${s.amm ? '<span style="font-size:0.72rem; color:var(--muted);">(AMM ' + s.amm + ')</span>' : ''}</strong>
+            <strong style="color:${s.qte <= 0 ? '#ff8a80' : '#81c784'};">${s.qte} ${s.unite}</strong>
+          </div>
+          <div style="font-size:0.75rem; color:#e1bee7;">${s.fonction} • ${s.usage}</div>
+        </div>
+      `).join("");
+  }
+
+  async function validatePhytovitiLine(row) {
+    try {
+      const res = await callApi({ action: "markPhytovitiDone", row: row });
+      vigneAllData = res.vigneData;
+      renderPhytovitiPendingAndStock();
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  function handlePhytoBLFile(input) {
+    if (!input.files[0]) return;
+    document.getElementById("loaderPhytoBL").style.display = "block";
+    document.getElementById("resultPhytoBL").style.display = "none";
+
+    prepareFile(input.files[0], async (b64, mime) => {
+      try {
+        const res = await callApi({ action: "analyzePhytoBL", base64: b64, mimeType: mime });
+        document.getElementById("phytoFournisseur").value = res.fournisseur || "";
+        const cont = document.getElementById("phytoBLContainer");
+        cont.innerHTML = (res.produits || []).map(p => `
+          <div class="piece-item" style="border-left-color:#ce93d8;">
+            <input type="text" class="ph-nom" value="${(p.nom || "").replace(/"/g, '&quot;')}" placeholder="Nom produit">
+            <div class="row2" style="margin-top:6px;">
+              <input type="text" class="ph-amm" value="${p.amm || ""}" placeholder="N° AMM">
+              <div class="row2" style="gap:4px;">
+                <input type="number" step="0.01" class="ph-qte" value="${p.qte || 0}">
+                <input type="text" class="ph-unite" value="${p.unite || "L"}">
+              </div>
+            </div>
+            <input type="text" class="ph-fonc" style="margin-top:6px;" value="${(p.fonction || "").replace(/"/g, '&quot;')}" placeholder="Fonction (Mildiou, Oïdium...)">
+            <input type="text" class="ph-usage" style="margin-top:6px; font-size:0.82rem;" value="${(p.usage_phytoviti || "").replace(/"/g, '&quot;')}" placeholder="Usage Phytoviti">
+            <input type="hidden" class="ph-max" value="${p.dose_max || ""}">
+            <input type="hidden" class="ph-dar" value="${p.dar || 0}">
+          </div>
+        `).join("");
+        document.getElementById("resultPhytoBL").style.display = "block";
+      } catch (e) { alert("Erreur : " + e.message); }
+      finally { document.getElementById("loaderPhytoBL").style.display = "none"; input.value = ""; }
+    });
+  }
+
+  async function savePhytoBLToSheet() {
+    const items = [];
+    document.querySelectorAll("#phytoBLContainer .piece-item").forEach(div => {
+      items.push({
+        nom: div.querySelector(".ph-nom").value,
+        amm: div.querySelector(".ph-amm").value,
+        qte: parseFloat(div.querySelector(".ph-qte").value) || 0,
+        unite: div.querySelector(".ph-unite").value,
+        fonction: div.querySelector(".ph-fonc").value,
+        usage_phytoviti: div.querySelector(".ph-usage").value,
+        dose_max: div.querySelector(".ph-max").value,
+        dar: parseInt(div.querySelector(".ph-dar").value, 10) || 0
+      });
+    });
+    try {
+      const res = await callApi({ action: "savePhytoStock", fournisseur: document.getElementById("phytoFournisseur").value, produits: items });
+      vigneAllData = res.vigneData;
+      document.getElementById("resultPhytoBL").style.display = "none";
+      renderPhytovitiPendingAndStock();
+      alert("✅ Stock phyto et fiches Phytoviti mis à jour !");
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  // --- VENDANGES (POINTEUSE 1 CLIC) ---
+  function renderVendangesUI() {
+    const today = new Date();
+    const dStr = String(today.getDate()).padStart(2, "0") + "/" + String(today.getMonth() + 1).padStart(2, "0") + "/" + today.getFullYear();
+    const dateInp = document.getElementById("vendDate");
+    if (dateInp && !dateInp.value) dateInp.value = dStr;
+
+    const pBox = document.getElementById("vendParcellesBox");
+    if (pBox) {
+      pBox.innerHTML = (vigneAllData.parcelles || []).map(p => `
+        <label style="display:flex; align-items:center; gap:8px; margin:3px 0; color:#fff; font-size:0.82rem; cursor:pointer;">
+          <input type="checkbox" class="vend-parc-chk" value="${p.nom} (${p.cepage})">
+          <span><b>${p.nom}</b> — ${p.cepage} (${p.surface.toFixed(2)} ha)</span>
+        </label>
+      `).join("");
+    }
+
+    const histEl = document.getElementById("vendHistoriqueList");
+    if (histEl) {
+      const list = vigneAllData.vendanges || [];
+      histEl.innerHTML = list.length === 0
+        ? `<div style="font-size:0.84rem; color:var(--muted);">Aucune journée enregistrée.</div>`
+        : list.map(v => `
+          <div class="pnl-line" style="flex-direction:column; gap:2px;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${v.date} (${v.debut || "--"} → ${v.fin || "--"})</strong>
+              <strong style="color:#81c784;">${v.dureeNet.toFixed(2)} h</strong>
+            </div>
+            <div style="font-size:0.76rem; color:var(--muted);">${v.mode} • ${v.parcelles || "Parcelles non précisées"}</div>
+            ${v.equipe ? `<div style="font-size:0.74rem; color:#ce93d8;">👥 ${v.equipe}</div>` : ""}
+          </div>
+        `).join("");
+    }
+  }
+
+  function stampNow(fieldId) {
+    const now = new Date();
+    document.getElementById(fieldId).value = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    recalcVendangeHours();
+  }
+
+  function parseHHMM(s) {
+    const m = String(s || "").trim().match(/^(\d{1,2})[:hH](\d{2})$/);
+    return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : null;
+  }
+
+  function recalcVendangeHours() {
+    const d = parseHHMM(document.getElementById("vendDebut").value);
+    const f = parseHHMM(document.getElementById("vendFin").value);
+    const pd = parseHHMM(document.getElementById("vendPauseDeb").value);
+    const pf = parseHHMM(document.getElementById("vendPauseFin").value);
+
+    let netMin = 0;
+    if (d !== null && f !== null && f > d) {
+      netMin = f - d;
+      if (pd !== null && pf !== null && pf > pd) netMin -= (pf - pd);
+    }
+    const hrs = Math.max(0, Math.round((netMin / 60) * 100) / 100);
+    document.getElementById("vendDureeDisplay").innerText = hrs.toFixed(2).replace(".", ",") + " h";
+    document.getElementById("vendDureeDisplay").dataset.raw = String(hrs);
+  }
+
+  async function saveVendangeDay() {
+    const parcs = [];
+    document.querySelectorAll(".vend-parc-chk:checked").forEach(c => parcs.push(c.value));
+    recalcVendangeHours();
+    try {
+      const res = await callApi({
+        action: "saveVendangePointage",
+        data: {
+          date: document.getElementById("vendDate").value,
+          debut: document.getElementById("vendDebut").value,
+          pauseDebut: document.getElementById("vendPauseDeb").value,
+          pauseFin: document.getElementById("vendPauseFin").value,
+          fin: document.getElementById("vendFin").value,
+          dureeNet: parseFloat(document.getElementById("vendDureeDisplay").dataset.raw) || 0,
+          parcelles: parcs.join(", "),
+          mode: document.getElementById("vendMode").value,
+          equipe: document.getElementById("vendEquipe").value
+        }
+      });
+      vigneAllData = res.vigneData;
+      renderVendangesUI();
+      alert("✅ Journée de vendanges enregistrée !");
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  // --- COMPTA VIGNE : PARTIE 1 (TVA JANV-DEC) + PARTIE 2 (RENTABILITÉ RÉCOLTE + MICRO-BA) ---
+  let vigne2026RecettesHT = 0;
+
+  function inferRecolteFromDate(dateStr) {
+    const ym = parsePennylaneDateToYM(dateStr);
+    if (!ym) return "2026";
+    const [yStr, mStr] = ym.split("-");
+    const y = parseInt(yStr, 10);
+    const m = parseInt(mStr, 10);
+    return String(m >= 10 ? y + 1 : y);
+  }
+
   function renderVigneProfitability() {
     const store = pennylaneStore.vigne;
-    const ym = document.getElementById("vigneMonthSelect").value;
-    document.getElementById("vignePeriodTitle").innerText = "🍇 Résultat Vigne — " + formatYM(ym);
+    document.getElementById("vigneTvaSection").style.display = "block";
+    document.getElementById("vigneRecolteSection").style.display = "block";
 
+    // Alimenter les années civiles pour la TVA
+    const yearSet = new Set(["2026"]);
+    store.salesHeaders.forEach(h => { const ym = parsePennylaneDateToYM(h["Date"]); if (ym) yearSet.add(ym.split("-")[0]); });
+    store.purchaseHeaders.forEach(h => { const ym = parsePennylaneDateToYM(h["Date"]); if (ym) yearSet.add(ym.split("-")[0]); });
+    const ySel = document.getElementById("vigneTvaYearSelect");
+    const prevY = ySel.value;
+    ySel.innerHTML = Array.from(yearSet).sort().reverse().map(y => `<option value="${y}">Année civile ${y} (Janvier → Décembre)</option>`).join("");
+    if (prevY && yearSet.has(prevY)) ySel.value = prevY;
+
+    // Calculer la rentabilité de la récolte sélectionnée
+    const targetRecolte = document.getElementById("vigneRecolteSelect").value;
     let produitsHT = 0;
+    vigne2026RecettesHT = 0;
+
     store.salesHeaders.forEach(inv => {
       const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
       if (isDraft) return;
-      const invYM = parsePennylaneDateToYM(inv["Date"]);
-      if (ym === "ALL" || invYM === ym) {
-        produitsHT += Number(inv["Total HT"] || 0);
-      }
+      const ht = Number(inv["Total HT"] || 0);
+      const ym = parsePennylaneDateToYM(inv["Date"]);
+      if (ym && ym.startsWith("2026-")) vigne2026RecettesHT += ht;
+
+      const rec = inferRecolteFromDate(inv["Date"]);
+      if (targetRecolte === "ALL" || rec === targetRecolte) produitsHT += ht;
     });
 
     let chargesHT = 0;
     store.purchaseHeaders.forEach(inv => {
-      const pYM = parsePennylaneDateToYM(inv["Date"]);
-      if (ym === "ALL" || pYM === ym) {
+      const rec = inferRecolteFromDate(inv["Date"]);
+      if (targetRecolte === "ALL" || rec === targetRecolte) {
         chargesHT += Number(inv["Total HT"] || 0);
       }
     });
 
     let cbNonJustifiees = 0;
     store.transactions.forEach(tx => {
-      const tYM = parsePennylaneDateToYM(tx["Date"]);
-      if (ym !== "ALL" && tYM !== ym) return;
+      const rec = inferRecolteFromDate(tx["Date"]);
+      if (targetRecolte !== "ALL" && rec !== targetRecolte) return;
       const mt = Number(tx["Montant"] || 0);
-      if (mt < 0 && String(tx["Justifié"]).trim().toLowerCase() === "non") {
+      const lib = String(tx["Libellé"] || "").toUpperCase();
+      if (mt < 0 && lib.includes("CARTE") && String(tx["Justifié"]).trim().toLowerCase() === "non") {
         cbNonJustifiees += Math.abs(mt);
       }
     });
 
     const resultat = produitsHT - chargesHT - cbNonJustifiees;
     document.getElementById("vignePnlBody").innerHTML = `
-      <div class="pnl-line"><span>Produits & ventes viticoles (HT)</span><strong style="color:#ce93d8;">${formatEur(produitsHT)}</strong></div>
-      <div class="pnl-line"><span>Charges & achats d'exploitation (HT)</span><span style="color:#ff8a80;">- ${formatEur(chargesHT)}</span></div>
-      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Dépenses CB sans justificatif</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
+      <div class="pnl-line"><span>Produits & ventes récolte (HT)</span><strong style="color:#ce93d8;">${formatEur(produitsHT)}</strong></div>
+      <div class="pnl-line"><span>Charges & achats récolte (HT)</span><span style="color:#ff8a80;">- ${formatEur(chargesHT)}</span></div>
+      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
       <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
-        <span>Résultat d'exploitation (HT)</span>
+        <span>Résultat de la récolte (HT)</span>
         <span style="color:${resultat >= 0 ? '#81c784' : '#ff8a80'};">${resultat >= 0 ? '+' : ''}${formatEur(resultat)}</span>
       </div>
     `;
 
+    updateMicroBaGauge();
     computeAnnualVigneTVA();
-    document.getElementById("vigneResultsCard").style.display = "block";
+  }
+
+  function updateMicroBaGauge() {
+    const r24 = parseFloat(document.getElementById("microBa2024").value) || 0;
+    const r25 = parseFloat(document.getElementById("microBa2025").value) || 0;
+    const r26 = vigne2026RecettesHT;
+    const moyenne = Math.round(((r24 + r25 + r26) / 3) * 100) / 100;
+    const PLAFOND_MICRO_BA = 120000;
+    const pct = Math.min(100, Math.round((moyenne / PLAFOND_MICRO_BA) * 100));
+    const col = pct >= 85 ? "#ff8a80" : (pct >= 70 ? "#f5b027" : "#81c784");
+
+    document.getElementById("microBaGaugeResult").innerHTML = `
+      <div style="font-size:0.8rem; display:flex; justify-content:space-between; margin-bottom:4px;">
+        <span>Moyenne triennale (2024–2026)</span>
+        <strong>${formatEur(moyenne)} / 120 000 € (${pct}%)</strong>
+      </div>
+      <div style="background:#163845; height:8px; border-radius:4px; overflow:hidden;">
+        <div style="width:${pct}%; background:${col}; height:100%;"></div>
+      </div>
+      <div style="font-size:0.74rem; color:var(--muted); margin-top:6px;">
+        Recettes 2026 prises en compte : <b>${formatEur(r26)}</b> • Marge restante : <b>${formatEur(Math.max(0, PLAFOND_MICRO_BA - moyenne))}</b>
+      </div>
+    `;
   }
 
   function computeAnnualVigneTVA() {
     const store = pennylaneStore.vigne;
+    const targetYear = document.getElementById("vigneTvaYearSelect").value || "2026";
 
     const validSalesIds = new Set();
     store.salesHeaders.forEach(inv => {
       const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
-      if (!isDraft) validSalesIds.add(String(inv["Identifiant facture"] || ""));
+      const ym = parsePennylaneDateToYM(inv["Date"]);
+      if (!isDraft && ym && ym.startsWith(targetYear + "-")) {
+        validSalesIds.add(String(inv["Identifiant facture"] || ""));
+      }
     });
 
-    let baseTaxableHT = 0;
-    let baseNonTaxableHT = 0;
-    let tvaCollectee = 0;
-
+    let baseTaxableHT = 0, baseNonTaxableHT = 0, tvaCollectee = 0;
     store.salesLines.forEach(l => {
       if (!validSalesIds.has(String(l["Identifiant facture"] || ""))) return;
       const ht = Number(l["Montant HT"] || 0);
       const tva = Number(l["TVA"] || 0);
-      if (Math.abs(tva) > 0.001) {
-        baseTaxableHT += ht;
-        tvaCollectee += tva;
-      } else {
-        baseNonTaxableHT += ht;
-      }
+      if (Math.abs(tva) > 0.001) { baseTaxableHT += ht; tvaCollectee += tva; }
+      else { baseNonTaxableHT += ht; }
     });
 
     const paidPurchaseIds = new Set();
+    const yearPurchaseIds = new Set();
     store.purchaseHeaders.forEach(inv => {
       const id = String(inv["Identifiant facture"] || "");
+      const ym = parsePennylaneDateToYM(inv["Date"]);
+      if (ym && ym.startsWith(targetYear + "-")) yearPurchaseIds.add(id);
+
       const hasPayDate = String(inv["Date de paiement"] || "").trim() !== "";
       const restant = Number(inv["Montant restant (TTC)"] || 0);
-      if (hasPayDate || Math.abs(restant) < 0.01) {
-        paidPurchaseIds.add(id);
-      }
+      if (hasPayDate || Math.abs(restant) < 0.01) paidPurchaseIds.add(id);
     });
 
-    let tvaDedBiens = 0;
-    let tvaDedServicesPayes = 0;
-    let tvaDedServicesEnAttente = 0;
+    let tvaDedBiens = 0, tvaDedServicesPayes = 0, tvaDedServicesEnAttente = 0;
+    store.purchaseLines.forEach(l => {
+      const id = String(l["Identifiant facture"] || "");
+      if (!yearPurchaseIds.has(id)) return;
+      const compte = String(l["Compte comptable"] || "").trim();
+      const tva = Number(l["TVA"] || 0);
+      if (Math.abs(tva) < 0.001) return;
 
-    if (store.analyticalPurchases && store.analyticalPurchases.length > 0) {
-      store.analyticalPurchases.forEach(row => {
-        const compte = String(row["Numéro de compte"] || "").trim();
-        const id = String(row["Identifiant facture"] || "");
-        const netTva = Number(row["Débit"] || 0) - Number(row["Crédit"] || 0);
-        if (Math.abs(netTva) < 0.001) return;
-
-        if (compte.startsWith("44564")) {
-          if (paidPurchaseIds.has(id)) tvaDedServicesPayes += netTva;
-          else tvaDedServicesEnAttente += netTva;
-        } else if (compte.startsWith("4456")) {
-          tvaDedBiens += netTva;
-        }
-      });
-    } else {
-      store.purchaseLines.forEach(l => {
-        const id = String(l["Identifiant facture"] || "");
-        const compte = String(l["Compte comptable"] || "").trim();
-        const tva = Number(l["TVA"] || 0);
-        if (Math.abs(tva) < 0.001) return;
-
-        const isService = compte.startsWith("61") || compte.startsWith("62");
-        if (isService) {
-          if (paidPurchaseIds.has(id)) tvaDedServicesPayes += tva;
-          else tvaDedServicesEnAttente += tva;
-        } else {
-          tvaDedBiens += tva;
-        }
-      });
-    }
+      const isService = compte.startsWith("61") || compte.startsWith("62");
+      if (isService) {
+        if (paidPurchaseIds.has(id)) tvaDedServicesPayes += tva;
+        else tvaDedServicesEnAttente += tva;
+      } else {
+        tvaDedBiens += tva;
+      }
+    });
 
     const roundBaseTax = Math.round(baseTaxableHT);
     const roundBaseNonTax = Math.round(baseNonTaxableHT);
@@ -1727,17 +2310,12 @@ window.onload = async function() {
     const roundDedBiens = Math.round(tvaDedBiens);
     const roundDedServ = Math.round(tvaDedServicesPayes);
     const roundDedAttente = Math.round(tvaDedServicesEnAttente);
-
-    const totalDeductible = roundDedBiens + roundDedServ;
-    const soldeTva = roundColl - totalDeductible;
+    const soldeTva = roundColl - (roundDedBiens + roundDedServ);
 
     const elBaseTax = document.getElementById("tvaBaseTax");
-    elBaseTax.innerText = roundBaseTax + " €";
-    elBaseTax.dataset.raw = String(roundBaseTax);
-
+    elBaseTax.innerText = roundBaseTax + " €"; elBaseTax.dataset.raw = String(roundBaseTax);
     const elBaseNonTax = document.getElementById("tvaBaseNonTax");
-    elBaseNonTax.innerText = roundBaseNonTax + " €";
-    elBaseNonTax.dataset.raw = String(roundBaseNonTax);
+    elBaseNonTax.innerText = roundBaseNonTax + " €"; elBaseNonTax.dataset.raw = String(roundBaseNonTax);
 
     document.getElementById("tvaCollecteeVal").innerText = roundColl + " €";
     document.getElementById("tvaDedBiensVal").innerText = "- " + roundDedBiens + " €";
@@ -1757,23 +2335,14 @@ window.onload = async function() {
     const sub = document.getElementById("tvaFinalSub");
 
     if (soldeTva > 0) {
-      banner.style.borderColor = "#ff8a80";
-      lbl.innerText = "TVA nette à payer";
-      amt.style.color = "#ff8a80";
-      amt.innerText = soldeTva + " €";
+      banner.style.borderColor = "#ff8a80"; lbl.innerText = "TVA nette à payer (" + targetYear + ")";
+      amt.style.color = "#ff8a80"; amt.innerText = soldeTva + " €";
       sub.innerText = "TVA collectée supérieure à la TVA déductible";
     } else {
-      banner.style.borderColor = "#81c784";
-      lbl.innerText = "Crédit de TVA (à rembourser ou reporter)";
-      amt.style.color = "#81c784";
-      amt.innerText = Math.abs(soldeTva) + " €";
-      sub.innerText = "Demande de remboursement possible sur la déclaration CA12";
+      banner.style.borderColor = "#81c784"; lbl.innerText = "Crédit de TVA (" + targetYear + ")";
+      amt.style.color = "#81c784"; amt.innerText = Math.abs(soldeTva) + " €";
+      sub.innerText = "Remboursement annuel ou report possible sur la CA12";
     }
-  }
-
-  function toggleVigneTvaPanel() {
-    const p = document.getElementById("vigneTvaPanel");
-    p.style.display = (p.style.display === "" || p.style.display === "none") ? "block" : "none";
   }
 
   function normalizeStr(s) {
