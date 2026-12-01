@@ -1075,14 +1075,14 @@
     <!-- ========================================================= -->
     <div id="tab-garage" class="tab-content">
       <!-- Barre d'onglets interne Garage Mateo (Charlie + Jérôme uniquement) -->
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom:12px;">
+      <div id="garageSubNav" style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom:12px;">
         <button type="button" id="gSubBtn-cockpit" class="btn btn-secondary btn-small" style="margin:0; border:2px solid #4fc3f7; color:#4fc3f7;" onclick="switchGarageSubTab('cockpit')">🔧 Cockpit Atelier</button>
         <button type="button" id="gSubBtn-bl" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchGarageSubTab('bl')">📦 BL / Factures EBP</button>
       </div>
 
       <!-- SOUS-VUE 8A : COCKPIT ATELIER GARAGE MATEO -->
       <div id="gSub-cockpit">
-        <div class="card" style="padding:10px 12px; margin-bottom:12px;">
+        <div id="cockpitTopBar" class="card" style="padding:10px 12px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; gap:6px;">
               <button type="button" id="ckTabBtn-accueil" class="btn btn-garage btn-small" style="width:auto; margin:0;" onclick="switchCockpitView('accueil')">🖥️ Accueil & EBP</button>
