@@ -1305,10 +1305,19 @@
       document.getElementById("btnBackFromTarifs").style.display = "inline-flex";
       nav.style.display = "none";
       showLaurentMenu();
+    } else if (user.role === "ATELIER") {
+      document.getElementById("switchActivityBadge").style.display = "none";
+      nav.style.display = "none";
+      switchTab("garage");
+      document.getElementById("garageSubNav").style.display = "none";
+      document.getElementById("cockpitTopBar").style.display = "none";
+      switchCockpitView("atelier");
     } else {
       document.getElementById("switchActivityBadge").style.display = "none";
       nav.style.display = "none";
       switchTab("garage");
+      document.getElementById("garageSubNav").style.display = "grid";
+      document.getElementById("cockpitTopBar").style.display = "block";
     }
     updateUI(status);
   }
