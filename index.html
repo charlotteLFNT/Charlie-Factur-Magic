@@ -1608,7 +1608,12 @@
     (COCKPIT_DATA.equipe || []).filter(e => e.role === "Atelier").forEach(m => {
       sel.innerHTML += `<option value="${m.prenom}">${m.prenom}</option>`;
     });
-    sel.value = valActuelle || "TOUS";
+    if (currentUser && currentUser.role === "ATELIER") {
+      const existe = Array.from(sel.options).some(o => o.value === currentUser.name);
+      sel.value = existe ? currentUser.name : "TOUS";
+    } else {
+      sel.value = valActuelle || "TOUS";
+    }
   }
 
   function renderCockpitAccueil() {
