@@ -10,6 +10,7 @@
   <link rel="manifest" href="./manifest.json">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg: #0f2933; --card: #163845; --accent: #f5b027;
@@ -103,12 +104,14 @@
     .scan-box.garage-border { border-color: #4fc3f7; }
     .scan-box.laurent-border { border-color: #81c784; }
     .scan-box.vigne-border { border-color: #ce93d8; }
+    .scan-box.compta-border { border-color: #ff9800; }
     .scan-box.alt { border-style: solid; border-color: #2b5869; }
     .scan-box span { font-size: 1.8rem; display: block; margin-bottom: 5px; }
     .scan-box strong { color: var(--accent); font-size: 0.92rem; display: block; }
     .scan-box.garage-border strong { color: #4fc3f7; }
     .scan-box.laurent-border strong { color: #81c784; }
     .scan-box.vigne-border strong { color: #ce93d8; }
+    .scan-box.compta-border strong { color: #ffcc80; }
     .scan-box.alt strong { color: #fff; }
     input[type="file"] { display: none; }
 
@@ -512,7 +515,6 @@
           <input type="file" id="fileComptaBank" accept=".xlsx,.xls,.csv" onchange="handleComptaBankFile(this)">
         </div>
 
-        <!-- ZONE DE VALIDATION DES LIGNES INCONNUES -->
         <div id="acdUnknownSection" class="card" style="display:none; border:2px solid #ef4444;">
           <div class="card-title" style="color:#ff8a80;">
             <span>🚨 Opérations à identifier avant export (<span id="acdUnknownCount">0</span>)</span>
@@ -524,7 +526,6 @@
           <button type="button" class="btn btn-primary" onclick="reprocessBankWithResolutions()">🔄 Appliquer et recalculer les écritures</button>
         </div>
 
-        <!-- RÉSULTAT & COPIE POUR ACD COMPTA -->
         <div id="acdResultSection" class="card" style="display:none;">
           <div class="card-title" style="color:#81c784;">
             <span>✅ Écritures prêtes (<span id="acdEntriesCount">0</span> lignes — <span id="acdOpsCount">0</span> opérations)</span>
@@ -553,15 +554,66 @@
         </div>
       </div>
 
-      <!-- SOUS-ONGLET 9B : INTÉGRATION FACTURES (À VENIR) -->
+      <!-- SOUS-ONGLET 9B : INTÉGRATION FACTURES FOURNISSEURS (ACD + BROTHER + DRIVE) -->
       <div id="cSub-factures" style="display:none;">
         <div class="card">
           <div class="card-title" style="color:#ffcc80;">
-            <span>🧾 Intégration Factures Fournisseurs (ACD)</span>
+            <span>🧾 Factures d'achat & Classement Auto (ACD)</span>
           </div>
-          <p style="font-size:0.85rem; color:var(--muted);">
-            Cet espace utilisera directement ton <b>Plan Comptable ACD</b> enregistré dans l'onglet voisin pour générer les écritures d'achats, TVA et frais de port. Prêt dès que tu me donnes tes règles factures !
-          </p>
+
+          <button type="button" class="btn btn-primary" style="margin-top:0; margin-bottom:10px;" onclick="loadBrotherScans()">
+            🖨️ Récupérer les scans Brother (dossier A SAISIR <span id="brotherBadgeCount"></span>)
+          </button>
+
+          <div class="scan-grid" style="margin-bottom:4px;">
+            <div class="scan-box compta-border" onclick="document.getElementById('fileComptaInvPdf').click()">
+              <span>📄</span>
+              <strong>Glisser / Choisir PDF</strong>
+              <div style="font-size:0.74rem; color:var(--muted); margin-top:3px;">Factures reçues par mail (multi)</div>
+            </div>
+            <div class="scan-box alt" onclick="document.getElementById('camComptaInv').click()">
+              <span>📷</span>
+              <strong>Photo Facture Papier</strong>
+              <div style="font-size:0.74rem; color:var(--muted); margin-top:3px;">Conversion PDF auto</div>
+            </div>
+          </div>
+          <input type="file" id="fileComptaInvPdf" accept="application/pdf,image/*" multiple onchange="handleComptaInvoiceUpload(this)">
+          <input type="file" id="camComptaInv" accept="image/*" capture="environment" onchange="handleComptaInvoiceUpload(this)">
+
+          <div id="loaderComptaInv" class="loader" style="color:#ffcc80;">🔍 Analyse comptable ACD (ventilation, TVA, Autodoc, doublons)...</div>
+        </div>
+
+        <!-- LISTE DES FACTURES ANALYSÉES EN COURS DE VALIDATION -->
+        <div id="comptaInvoicesQueue"></div>
+
+        <!-- TABLEAU D'EXPORT GLOBAL 8 COLONNES -->
+        <div id="comptaInvExportSection" class="card" style="display:none; border:2px solid #66bb6a;">
+          <div class="card-title" style="color:#81c784;">
+            <span>✅ Écritures d'achats validées (<span id="comptaInvLinesCount">0</span> lignes)</span>
+          </div>
+
+          <button type="button" class="btn btn-laurent" style="margin-top:0; font-size:1.02rem;" onclick="copyComptaInvoiceEntries(this)">
+            📋 Copier toutes les écritures (8 colonnes)
+          </button>
+          <button type="button" class="btn btn-secondary btn-small" onclick="clearComptaInvoiceExportList()">🗑️ Vider la liste après collage dans ACD</button>
+
+          <div style="overflow-x:auto; max-height:380px; margin-top:12px;">
+            <table class="acd-preview-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>N° Pièce</th>
+                  <th>Compte</th>
+                  <th>Libellé</th>
+                  <th>C5</th>
+                  <th>C6</th>
+                  <th class="acd-num">Débit</th>
+                  <th class="acd-num">Crédit</th>
+                </tr>
+              </thead>
+              <tbody id="comptaInvPreviewBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -1661,14 +1713,17 @@
     };
     reader.readAsDataURL(file);
   }
+ // =========================================================
+  // MODULE INTÉGRATION COMPTA ACD (BANQUE + FACTURES + PLAN COMPTABLE)
   // =========================================================
-  // MODULE INTÉGRATION COMPTA ACD (BANQUE POPULAIRE + CRÉDIT AGRICOLE + PLAN)
-  // =========================================================
-  let ACD_STORE = { loaded: false, plan: [], rules: [], caHistoryKeys: [] };
+  let ACD_STORE = { loaded: false, plan: [], rules: [], caHistoryKeys: [], invoiceHistory: [], brotherPendingCount: 0 };
   let ACD_SELECTED_BANK = "BP";
   let ACD_LAST_RAW_OPS = [];
   let ACD_FINAL_LINES = [];
   let ACD_PENDING_CA_KEYS = [];
+
+  let ACD_INV_QUEUE = [];
+  let ACD_INV_EXPORT_LINES = [];
 
   const BP_STATIC_RULES = [
     { kw: ["AUTODOC"], compte: "F40AUTOD" },
@@ -1754,6 +1809,25 @@
     { kw: ["COMPTE SERVICE PRO", "COTISATION COMPTE"], compte: "62750000", lib: "PREL COTISATION COMPTE PRO" }
   ];
 
+  const SUPPLIER_KNOWN_MAP = [
+    { kw: ["AUTODOC"], compte: "F40AUTOD" },
+    { kw: ["MAUREL"], compte: "F40MAURE" },
+    { kw: ["A3 PRO", "A3PRO"], compte: "F40APRO" },
+    { kw: ["LANGUEDOC AUTO"], compte: "F40LANGU" },
+    { kw: ["NEOPARTS", "AUTODISTRIBUTION"], compte: "F40ADIST" },
+    { kw: ["SOPARTEX"], compte: "F40SOP" },
+    { kw: ["MECCANOCAR"], compte: "F40MECA" },
+    { kw: ["CHIMIREC"], compte: "F40CHIM" },
+    { kw: ["OPISTO"], compte: "F40OPIST" },
+    { kw: ["MP2 ENVIRONNEMENT"], compte: "F40MP" },
+    { kw: ["INFACO"], compte: "F40INFA" },
+    { kw: ["MP SA"], compte: "F40MPSA" },
+    { kw: ["WURTH"], compte: "F40WURT" },
+    { kw: ["ALLOPNEUS"], compte: "F40ALLP" },
+    { kw: ["AMAZON", "AMZN"], compte: "F40AMAZ" },
+    { kw: ["OVOKO", "PICHLER"], compte: "F40DIVE" }
+  ];
+
   function switchComptaSubTab(sub) {
     ["banque", "factures", "plan"].forEach(k => {
       document.getElementById("cSub-" + k).style.display = (k === sub) ? "block" : "none";
@@ -1783,8 +1857,17 @@
   async function loadComptaAcdStore(notify) {
     try {
       const data = await callApi({ action: "getComptaAcdData" });
-      ACD_STORE = { loaded: true, plan: data.plan || [], rules: data.rules || [], caHistoryKeys: data.caHistoryKeys || [] };
+      ACD_STORE = {
+        loaded: true,
+        plan: data.plan || [],
+        rules: data.rules || [],
+        caHistoryKeys: data.caHistoryKeys || [],
+        invoiceHistory: data.invoiceHistory || [],
+        brotherPendingCount: data.brotherPendingCount || 0
+      };
       document.getElementById("acdPlanStatus").innerHTML = `✅ Plan ACD : <b>${ACD_STORE.plan.length}</b> comptes • <b>${ACD_STORE.rules.length}</b> règles apprises`;
+      const bBadge = document.getElementById("brotherBadgeCount");
+      if (bBadge) bBadge.innerText = ACD_STORE.brotherPendingCount > 0 ? `(${ACD_STORE.brotherPendingCount} en attente)` : "";
       filterAcdPlanList();
       if (notify) alert("✅ Plan comptable ACD actualisé !");
     } catch (e) {
@@ -1857,7 +1940,7 @@
       if (comptesArr.length === 0) throw new Error("Aucun compte détecté dans ce PDF.");
 
       const res = await callApi({ action: "savePlanComptableAcd", comptes: comptesArr });
-      ACD_STORE = { loaded: true, plan: res.data.plan || [], rules: res.data.rules || [], caHistoryKeys: res.data.caHistoryKeys || [] };
+      ACD_STORE.plan = res.data.plan || [];
       document.getElementById("acdPlanStatus").innerHTML = `✅ Plan ACD enregistré : <b>${res.count}</b> comptes`;
       filterAcdPlanList();
       alert(`✅ ${res.count} comptes ACD importés dans ton Google Sheet !`);
@@ -1986,7 +2069,6 @@
       const infoUp = info.toUpperCase();
       const combinedUp = libUp + " " + infoUp;
 
-      // 1. N° Pièce par priorité
       let piece = "\u00A0";
       if (infoUp.includes("JEROME FRAISSE") || infoUp.includes("1181")) {
         piece = "JF";
@@ -2003,13 +2085,11 @@
         }
       }
 
-      // 2. Libellé enrichi pour frais liés
       let finalLib = lib;
       if ((libUp.includes("FRAIS PAI CB DI HORS EEE") || libUp.includes("FRAIS MEP PRLV SEPA")) && info) {
         finalLib = `${lib} : ${info}`;
       }
 
-      // 3. Recherche du compte (Priorité : règles apprises -> Plan Comptable ACD -> table fixe)
       let compte = "";
       const learned = findLearnedRule("BP", combinedUp);
       if (learned) {
@@ -2027,7 +2107,6 @@
             break;
           }
         }
-        // Vérifie si un compte F40... du Plan Comptable ACD correspond au libellé
         if (!compte && op.amount < 0 && ACD_STORE.plan.length > 0) {
           const matchPlan = ACD_STORE.plan.find(p =>
             p.compte.startsWith("F40") &&
@@ -2080,7 +2159,6 @@
       }
     });
 
-    // Repérer les bénéficiaires de virements sortants pour rattacher les frais de 0,45 €
     const virBenefByDate = {};
     newOps.forEach(op => {
       if (op.amount < -0.50) {
@@ -2112,22 +2190,16 @@
       if (learned) {
         compte = learned.compte;
         libNorm = learned.libelle || flatUp;
-      }
-      // 1. Remises cartes TPE
-      else if (flatUp.includes("REMISE CARTE") && flatUp.includes("2400465")) {
+      } else if (flatUp.includes("REMISE CARTE") && flatUp.includes("2400465")) {
         compte = "58400000"; libNorm = "CB REMISE CARTE 2400465";
       } else if (flatUp.includes("REMISE CARTE") && flatUp.includes("0681753")) {
         compte = "58300000"; libNorm = "CB REMISE CARTE 0681753";
-      }
-      // 2. Frais de virement SEPA 0,45 €
-      else if (Math.abs(op.amount + 0.45) < 0.001 && (flatUp.includes("FRAIS") || flatUp.includes("SEPA"))) {
+      } else if (Math.abs(op.amount + 0.45) < 0.001 && (flatUp.includes("FRAIS") || flatUp.includes("SEPA"))) {
         compte = "62750000";
         const benefs = virBenefByDate[op.date] || [];
         const bName = benefs.length > 0 ? benefs.shift() : "SEPA";
         libNorm = `FRAIS VIR ${bName}`;
-      }
-      // 3. Rétrocessions commerciales (1 par avoir, jamais regroupées)
-      else if (flatUp.includes("RETRO") && flatUp.includes("COMMERCIAL")) {
+      } else if (flatUp.includes("RETRO") && flatUp.includes("COMMERCIAL")) {
         const mAvoir = flatUp.match(/\b(\d{10,15})\b/);
         piece = mAvoir ? mAvoir[1] : "";
         if (Math.abs(op.amount - 3.24) < 0.05 || flatUp.includes("TPE") || flatUp.includes("LOGICIEL")) {
@@ -2137,39 +2209,25 @@
           compte = "62750000";
           libNorm = `RETRO COMMERCIALE FRAIS SEPA ${piece}`.trim();
         }
-      }
-      // 4. Prélèvement TVA DGFIP
-      else if (flatUp.includes("3310CA3") || (flatUp.includes("TVA") && flatUp.includes("DGFIP"))) {
+      } else if (flatUp.includes("3310CA3") || (flatUp.includes("TVA") && flatUp.includes("DGFIP"))) {
         compte = "44551000";
         const mTva = flatUp.match(/TVA-(\d{6})/);
         libNorm = mTva ? `PREL DGFIP TVA ${mTva[1]}` : "PREL DGFIP TVA";
-      }
-      // 5. Acompte IS
-      else if (flatUp.includes("IS1-") || flatUp.includes("ACOMPTE IS")) {
+      } else if (flatUp.includes("IS1-") || flatUp.includes("ACOMPTE IS")) {
         compte = "44400000"; libNorm = "PREL DGFIP ACOMPTE IS1";
-      }
-      // 6. Dividendes
-      else if (flatUp.includes("DIVIDENDE")) {
+      } else if (flatUp.includes("DIVIDENDE")) {
         compte = "45700000"; libNorm = "VIR THIERRY MATEO DIVIDENDES";
-      }
-      // 7. Virement interne SAS Garage Mateo
-      else if (flatUp.includes("GARAGE MATEO")) {
+      } else if (flatUp.includes("GARAGE MATEO")) {
         compte = "58000000"; libNorm = "VIR WEB SAS GARAGE MATEO";
-      }
-      // 8. Prêt référence 835A...
-      else if (flatUp.includes("835A2604016") || flatUp.includes("ECHEANCE PRET")) {
+      } else if (flatUp.includes("835A2604016") || flatUp.includes("ECHEANCE PRET")) {
         const mPret = flatUp.match(/\b(835A\d+)\b/);
         piece = mPret ? mPret[1] : "";
         compte = "16440000"; libNorm = "ECH PRET";
-      }
-      // 9. Salaires & saisies sur salaire
-      else if (flatUp.includes("SAISIE") && flatUp.includes("GALLISA")) {
+      } else if (flatUp.includes("SAISIE") && flatUp.includes("GALLISA")) {
         const mChq = flatUp.match(/CHEQUE\s*(?:N°|NO|N)?\s*(\d{5,8})/);
         piece = mChq ? mChq[1] : "";
         compte = "42100019"; libNorm = `CHQ ${piece} SAISIE SALAIRE GALLISA`.trim();
-      }
-      // 10. Table statique fournisseurs / salariés / charges
-      else {
+      } else {
         for (const r of CA_STATIC_RULES) {
           if (r.kw.some(k => flatUp.includes(k))) {
             compte = r.compte;
@@ -2177,14 +2235,23 @@
             break;
           }
         }
-        // 11. Virements reçus clients / CUMA / Agilor
+        if (!compte && op.amount < 0 && ACD_STORE.plan.length > 0) {
+          const matchPlan = ACD_STORE.plan.find(p =>
+            p.compte.startsWith("F40") &&
+            p.intitule.length >= 4 &&
+            flatUp.includes(p.intitule.toUpperCase())
+          );
+          if (matchPlan) {
+            compte = matchPlan.compte;
+            libNorm = `VIR ${matchPlan.intitule.toUpperCase()}`.slice(0, 35);
+          }
+        }
         if (!compte && op.amount > 0 && (flatUp.includes("VIR") || flatUp.includes("AGILOR") || flatUp.includes("CUMA"))) {
           compte = "58500000";
           libNorm = rawLines[0] ? rawLines[0].toUpperCase().slice(0, 38) : flatUp.slice(0, 38);
         }
       }
 
-      // Extraction N° Pièce si non encore trouvé
       if (!piece) {
         const mChq = flatUp.match(/CHEQUE\s*(?:N°|NO|N)?\s*(\d{5,8})/);
         const mFac = flatUp.match(/\b(F\d{6,10}|FA\d{4,6})\b/);
@@ -2321,6 +2388,494 @@
     }
 
     setTimeout(() => { btn.innerText = old; }, 2800);
+  }
+
+  // =========================================================
+  // MODULE FACTURES FOURNISSEURS (ACD + AUTODOC + SCANNER BROTHER)
+  // =========================================================
+  function resolveSupplierAccount(supplierName) {
+    const up = cleanSingleLine(supplierName).toUpperCase();
+    if (!up) return "";
+
+    const learned = findLearnedRule("FACT", up) || findLearnedRule("ALL", up);
+    if (learned && learned.compte.startsWith("F40")) return learned.compte;
+
+    for (const item of SUPPLIER_KNOWN_MAP) {
+      if (item.kw.some(k => up.includes(k))) return item.compte;
+    }
+
+    if (ACD_STORE.plan.length > 0) {
+      const match = ACD_STORE.plan.find(p =>
+        p.compte.startsWith("F40") &&
+        p.intitule.length >= 4 &&
+        (up.includes(p.intitule.toUpperCase()) || p.intitule.toUpperCase().includes(up))
+      );
+      if (match) return match.compte;
+    }
+    return "";
+  }
+
+  function buildPdfFromImageBase64(b64, mimeType) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = function() {
+        const { jsPDF } = window.jspdf;
+        const isLandscape = img.width > img.height;
+        const doc = new jsPDF({ orientation: isLandscape ? "l" : "p", unit: "mm", format: "a4" });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const ratio = Math.min(pageW / img.width, pageH / img.height);
+        const w = img.width * ratio;
+        const h = img.height * ratio;
+        doc.addImage(img, "JPEG", (pageW - w) / 2, (pageH - h) / 2, w, h);
+        const pdfDataUri = doc.output("datauristring");
+        resolve(pdfDataUri.split(",")[1]);
+      };
+      img.src = `data:${mimeType};base64,${b64}`;
+    });
+  }
+
+  async function loadBrotherScans() {
+    if (!ACD_STORE.loaded) await loadComptaAcdStore(false);
+    const loader = document.getElementById("loaderComptaInv");
+    loader.innerText = "🖨️ Récupération des fichiers scannés par le Brother ADS-1700W...";
+    loader.style.display = "block";
+    try {
+      const res = await callApi({ action: "fetchBrotherScans" });
+      const files = res.files || [];
+      if (files.length === 0) {
+        alert("ℹ️ Aucun nouveau scan en attente dans le dossier « A SAISIR ».");
+        return;
+      }
+      for (const f of files) {
+        loader.innerText = `🔍 Analyse du scan Brother : ${f.fileName}...`;
+        await processSingleComptaInvoiceSource({
+          base64: f.base64,
+          mimeType: f.mimeType,
+          driveFileId: f.driveFileId,
+          sourceName: f.fileName
+        });
+      }
+      renderComptaInvoicesQueue();
+    } catch (e) {
+      alert("Erreur récupération scans Brother : " + e.message);
+    } finally {
+      loader.style.display = "none";
+      loader.innerText = "🔍 Analyse comptable ACD (ventilation, TVA, Autodoc, doublons)...";
+    }
+  }
+
+  async function handleComptaInvoiceUpload(input) {
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    if (!ACD_STORE.loaded) await loadComptaAcdStore(false);
+
+    const loader = document.getElementById("loaderComptaInv");
+    loader.style.display = "block";
+
+    try {
+      for (const file of files) {
+        loader.innerText = `🔍 Analyse de : ${file.name}...`;
+        await new Promise((resolve) => {
+          prepareFile(file, async (b64, mime) => {
+            try {
+              let finalPdfB64 = b64;
+              if (mime !== "application/pdf") {
+                finalPdfB64 = await buildPdfFromImageBase64(b64, mime);
+              }
+              await processSingleComptaInvoiceSource({
+                base64: b64,
+                mimeType: mime,
+                pdfBase64ForArchive: finalPdfB64,
+                driveFileId: "",
+                sourceName: file.name
+              });
+            } catch (err) {
+              alert(`Erreur sur ${file.name} : ` + err.message);
+            }
+            resolve();
+          });
+        });
+      }
+      renderComptaInvoicesQueue();
+    } finally {
+      loader.style.display = "none";
+      input.value = "";
+    }
+  }
+
+  async function processSingleComptaInvoiceSource(src) {
+    const analyzed = await callApi({
+      action: "analyzeComptaInvoice",
+      base64: src.base64,
+      mimeType: src.mimeType
+    });
+
+    const fournisseur = cleanSingleLine(analyzed.fournisseur || "INCONNU").toUpperCase();
+    const compteTiers = resolveSupplierAccount(fournisseur);
+    const numPiece = cleanSingleLine(analyzed.numero_piece || "");
+    const dateFact = cleanSingleLine(analyzed.date_facture || "");
+    const typeDoc = analyzed.type_doc || "FACTURE";
+    const regimeTva = analyzed.regime_tva || "FRANCE_TVA";
+    const isAutodoc = fournisseur.includes("AUTODOC") || compteTiers === "F40AUTOD";
+
+    // Détection doublon (historique + file en cours)
+    let duplicateWarning = "";
+    const inHist = (ACD_STORE.invoiceHistory || []).find(h =>
+      h.numero === numPiece.toUpperCase() && (h.tiers === compteTiers || h.fournisseur === fournisseur)
+    );
+    const inQueue = ACD_INV_QUEUE.find(q =>
+      q.numeroPiece.toUpperCase() === numPiece.toUpperCase() && q.fournisseur === fournisseur
+    );
+    if (inHist) {
+      duplicateWarning = `🚨 DOUBLON DÉTECTÉ : La pièce ${numPiece} (${fournisseur}) a déjà été enregistrée le ${inHist.date} (${inHist.ttc.toFixed(2)} €).`;
+    } else if (inQueue) {
+      duplicateWarning = `🚨 DOUBLON DANS CE LOT : La pièce ${numPiece} (${fournisseur}) est déjà présente ci-dessous.`;
+    } else if (analyzed.immat_ou_ref_cle) {
+      const refCle = analyzed.immat_ou_ref_cle.toUpperCase();
+      const linkedDist = ["F40APRO", "F40MAURE"];
+      if (linkedDist.includes(compteTiers)) {
+        const crossDup = (ACD_STORE.invoiceHistory || []).find(h =>
+          linkedDist.includes(h.tiers) && h.tiers !== compteTiers && Math.abs(h.ttc - (Number(analyzed.total_ttc) || 0)) < 0.05
+        );
+        if (crossDup) {
+          duplicateWarning = `⚠️ ALERTE DOUBLON DISTRIBUTEUR LIÉ (A3 PRO / MAUREL) : Un montant identique (${crossDup.ttc.toFixed(2)} €) existe chez ${crossDup.fournisseur} (réf/immat ${refCle}).`;
+        }
+      }
+    }
+
+    ACD_INV_QUEUE.push({
+      uid: "inv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      sourceName: src.sourceName,
+      driveFileId: src.driveFileId || "",
+      pdfBase64: src.pdfBase64ForArchive || (src.mimeType === "application/pdf" ? src.base64 : ""),
+      typeDoc: typeDoc,
+      fournisseur: fournisseur,
+      compteTiers: compteTiers,
+      dateFacture: dateFact,
+      numeroPiece: numPiece,
+      regimeTva: regimeTva,
+      isAutodoc: isAutodoc,
+      totalHt: Number(analyzed.total_ht) || 0,
+      totalTva: Number(analyzed.total_tva) || 0,
+      totalTtc: Number(analyzed.total_ttc) || 0,
+      lignes: analyzed.lignes || [],
+      ambiguites: analyzed.ambiguites || [],
+      duplicateWarning: duplicateWarning,
+      forceDuplicate: false
+    });
+  }
+
+  function renderComptaInvoicesQueue() {
+    const container = document.getElementById("comptaInvoicesQueue");
+    if (!ACD_INV_QUEUE.length) {
+      container.innerHTML = "";
+      return;
+    }
+
+    const datalistHtml = `<datalist id="acdInvPlanDatalist">${(ACD_STORE.plan || []).map(c => `<option value="${c.compte}">${c.intitule}</option>`).join("")}</datalist>`;
+
+    container.innerHTML = datalistHtml + ACD_INV_QUEUE.map((inv, idx) => {
+      const isNonComptable = inv.typeDoc === "NON_COMPTABLE";
+      const missingTiers = !inv.compteTiers;
+      const hasAmbiguity = (inv.ambiguites || []).length > 0;
+      const borderCol = (isNonComptable || inv.duplicateWarning || missingTiers) ? "#ef4444" : (hasAmbiguity ? "#ff9800" : "#66bb6a");
+
+      const lignesHtml = (inv.lignes || []).map((l, lIdx) => `
+        <div class="row3" style="align-items:center; background:#163845; padding:6px; border-radius:8px; margin-top:6px;">
+          <div>
+            <label style="margin:0 0 2px; font-size:0.7rem;">Compte Charge</label>
+            <input type="text" value="${l.compte_charge}" list="acdInvPlanDatalist" onchange="updateInvQueueLine(${idx}, ${lIdx}, 'compte_charge', this.value)">
+          </div>
+          <div>
+            <label style="margin:0 0 2px; font-size:0.7rem;">HT (€)</label>
+            <input type="number" step="0.01" value="${Number(l.montant_ht || 0).toFixed(2)}" onchange="updateInvQueueLine(${idx}, ${lIdx}, 'montant_ht', this.value)">
+          </div>
+          <div>
+            <label style="margin:0 0 2px; font-size:0.7rem;">TVA (€) [${l.compte_tva || "Exo"}]</label>
+            <input type="number" step="0.01" value="${Number(l.montant_tva || 0).toFixed(2)}" onchange="updateInvQueueLine(${idx}, ${lIdx}, 'montant_tva', this.value)">
+          </div>
+        </div>
+      `).join("");
+
+      return `
+        <div class="card" style="border:2px solid ${borderCol};">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <span class="ck-tag" style="background:${inv.typeDoc === 'AVOIR' ? '#3b1215' : '#1b4859'}; color:${inv.typeDoc === 'AVOIR' ? '#ff8a80' : '#ffcc80'};">
+                ${inv.typeDoc} ${inv.isAutodoc ? '• RÈGLE AUTODOC' : ''} • ${inv.regimeTva}
+              </span>
+              <div style="font-size:0.74rem; color:var(--muted); margin-top:3px;">Source : ${inv.sourceName}</div>
+            </div>
+            <button type="button" class="btn-del" onclick="removeInvFromQueue(${idx})">✕ Ignorer</button>
+          </div>
+
+          ${isNonComptable ? `
+            <div class="ck-alert-banner" style="margin-top:8px; animation:none;">
+              🚫 <strong>Document non comptable détecté (BL / Devis / Bon de retour) :</strong> ne pas passer en comptabilité tant que la facture ou l'avoir officiel n'est pas reçu.
+            </div>` : ""}
+
+          ${inv.duplicateWarning ? `
+            <div class="ck-alert-banner" style="margin-top:8px; animation:none;">
+              <div>${inv.duplicateWarning}</div>
+              <label style="display:flex; align-items:center; gap:8px; margin-top:6px; color:#fff; cursor:pointer;">
+                <input type="checkbox" ${inv.forceDuplicate ? "checked" : ""} onchange="ACD_INV_QUEUE[${idx}].forceDuplicate = this.checked" style="width:auto;">
+                <span>Forcer l'export exceptionnellement</span>
+              </label>
+            </div>` : ""}
+
+          ${hasAmbiguity ? `
+            <div class="ck-badge-banner" style="margin-top:8px;">
+              ⚠️ <strong>Confirmation demandée :</strong> ${inv.ambiguites.join(" • ")} (vérifie le compte 60700000 vs 60630000 ci-dessous).
+            </div>` : ""}
+
+          <div class="row2" style="margin-top:8px;">
+            <div>
+              <label style="margin-top:0;">Fournisseur (pour nom fichier Drive)</label>
+              <input type="text" value="${inv.fournisseur.replace(/"/g, '&quot;')}" onchange="ACD_INV_QUEUE[${idx}].fournisseur = this.value.toUpperCase()">
+            </div>
+            <div>
+              <label style="margin-top:0; color:${missingTiers ? '#ff8a80' : 'var(--muted)'};">
+                Compte Tiers ACD ${missingTiers ? '(À CHOISIR !)' : ''}
+              </label>
+              <input type="text" value="${inv.compteTiers}" list="acdInvPlanDatalist" placeholder="Ex: F40..., F40DIVE"
+                style="${missingTiers ? 'border:2px solid #ef4444;' : ''}"
+                onchange="ACD_INV_QUEUE[${idx}].compteTiers = this.value.trim().toUpperCase()">
+            </div>
+          </div>
+
+          <div class="row3" style="margin-top:6px;">
+            <div>
+              <label style="margin-top:0;">Date (JJ/MM/AAAA)</label>
+              <input type="text" value="${inv.dateFacture}" onchange="ACD_INV_QUEUE[${idx}].dateFacture = this.value.trim()">
+            </div>
+            <div>
+              <label style="margin-top:0;">N° Pièce</label>
+              <input type="text" value="${inv.numeroPiece}" onchange="ACD_INV_QUEUE[${idx}].numeroPiece = this.value.trim()">
+            </div>
+            <div>
+              <label style="margin-top:0;">Total TTC (€)</label>
+              <input type="number" step="0.01" value="${inv.totalTtc.toFixed(2)}" onchange="ACD_INV_QUEUE[${idx}].totalTtc = parseFloat(this.value) || 0">
+            </div>
+          </div>
+
+          <div style="margin-top:8px;">
+            <strong style="font-size:0.78rem; color:var(--muted);">Ventilation comptable (HT + TVA par nature) :</strong>
+            ${lignesHtml}
+          </div>
+
+          ${!isNonComptable ? `
+            <button type="button" class="btn btn-laurent" id="btnValInv_${idx}" onclick="validateAndArchiveSingleInvoice(${idx})">
+              ✅ Générer écritures ACD + Classer PDF dans Drive (${(inv.dateFacture.split('/')[2] || 'Année')})
+            </button>` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateInvQueueLine(invIdx, lineIdx, field, val) {
+    const line = ACD_INV_QUEUE[invIdx].lignes[lineIdx];
+    if (!line) return;
+    if (field === "compte_charge") {
+      line.compte_charge = val.trim().toUpperCase();
+      line.compte_tva = line.compte_charge.startsWith("6070") ? "44566000" : (line.compte_charge === "60730000" ? "" : "44566100");
+    } else {
+      line[field] = parseFloat(val) || 0;
+    }
+  }
+
+  function removeInvFromQueue(idx) {
+    ACD_INV_QUEUE.splice(idx, 1);
+    renderComptaInvoicesQueue();
+  }
+
+  function fmtComma(n) {
+    return Math.abs(Number(n) || 0).toFixed(2).replace(".", ",");
+  }
+
+  function generateAcdLinesForInvoice(inv) {
+    const lines = [];
+    const date = inv.dateFacture;
+    const piece = inv.numeroPiece || "\u00A0";
+    const tiers = inv.compteTiers;
+    const isAvoir = inv.typeDoc === "AVOIR";
+
+    // === RÈGLE SPÉCIALE AUTODOC ===
+    if (inv.isAutodoc) {
+      const lib = isAvoir ? "NOTE DE CREDIT AUTODOC" : "AUTODOC";
+      if (inv.regimeTva === "INTRACOM") {
+        const ht = Math.abs(inv.totalHt || inv.totalTtc);
+        const tvaAuto = Math.round(ht * 0.20 * 100) / 100;
+        if (!isAvoir) {
+          lines.push([date, piece, "F40AUTOD", lib, "", "", "", fmtComma(ht)]);
+          lines.push([date, piece, "44566900", lib, "", "", fmtComma(tvaAuto), ""]);
+          lines.push([date, piece, "44571900", lib, "", "", "", fmtComma(tvaAuto)]);
+          lines.push([date, piece, "60711000", lib, "", "", fmtComma(ht), ""]);
+        } else {
+          lines.push([date, piece, "F40AUTOD", lib, "", "", fmtComma(ht), ""]);
+          lines.push([date, piece, "44566900", lib, "", "", "", fmtComma(tvaAuto)]);
+          lines.push([date, piece, "44571900", lib, "", "", fmtComma(tvaAuto), ""]);
+          lines.push([date, piece, "60711000", lib, "", "", "", fmtComma(ht)]);
+        }
+      } else {
+        const ht = Math.abs(inv.totalHt);
+        const tva = Math.abs(inv.totalTva);
+        const ttc = Math.abs(inv.totalTtc);
+        if (Math.abs((ht + tva) - ttc) > 0.02) {
+          throw new Error(`Déséquilibre arrondi Autodoc : HT (${ht}) + TVA (${tva}) ≠ TTC (${ttc})`);
+        }
+        if (!isAvoir) {
+          lines.push([date, piece, "F40AUTOD", lib, "", "", "", fmtComma(ttc)]);
+          if (tva > 0) lines.push([date, piece, "44566000", lib, "", "", fmtComma(tva), ""]);
+          lines.push([date, piece, "60700000", lib, "", "", fmtComma(ht), ""]);
+        } else {
+          lines.push([date, piece, "F40AUTOD", lib, "", "", fmtComma(ttc), ""]);
+          if (tva > 0) lines.push([date, piece, "44566000", lib, "", "", "", fmtComma(tva)]);
+          lines.push([date, piece, "60700000", lib, "", "", "", fmtComma(ht)]);
+        }
+      }
+      return lines;
+    }
+
+    // === RÈGLE TOUS FOURNISSEURS ===
+    const libBase = `${isAvoir ? "AVOIR" : "FACT"} ${inv.fournisseur}`.replace(/[^A-Z0-9\s\-]/gi, "").trim().toUpperCase().slice(0, 38);
+
+    if (inv.regimeTva === "INTRACOM") {
+      const ht = Math.abs(inv.totalHt || inv.totalTtc);
+      const tvaAuto = Math.round(ht * 0.20 * 100) / 100;
+      const compteCharge = (inv.lignes[0] && inv.lignes[0].compte_charge) ? inv.lignes[0].compte_charge : "60711000";
+      if (!isAvoir) {
+        lines.push([date, piece, tiers, libBase, "", "", "", fmtComma(ht)]);
+        lines.push([date, piece, "44566900", libBase, "", "", fmtComma(tvaAuto), ""]);
+        lines.push([date, piece, "44571900", libBase, "", "", "", fmtComma(tvaAuto)]);
+        lines.push([date, piece, compteCharge, libBase, "", "", fmtComma(ht), ""]);
+      } else {
+        lines.push([date, piece, tiers, libBase, "", "", fmtComma(ht), ""]);
+        lines.push([date, piece, "44566900", libBase, "", "", "", fmtComma(tvaAuto)]);
+        lines.push([date, piece, "44571900", libBase, "", "", fmtComma(tvaAuto), ""]);
+        lines.push([date, piece, compteCharge, libBase, "", "", "", fmtComma(ht)]);
+      }
+      return lines;
+    }
+
+    // Cas standard France (TTC au crédit du tiers, puis chaque charge suivie immédiatement de sa TVA)
+    const ttc = Math.abs(inv.totalTtc);
+    lines.push([date, piece, tiers, libBase, "", "", isAvoir ? fmtComma(ttc) : "", !isAvoir ? fmtComma(ttc) : ""]);
+
+    let sumChargesAndTva = 0;
+    (inv.lignes || []).forEach(l => {
+      const ht = Math.abs(Number(l.montant_ht) || 0);
+      const tva = Math.abs(Number(l.montant_tva) || 0);
+      if (ht < 0.005 && tva < 0.005) return;
+
+      const libLigne = `${l.libelle_ligne || "ACHAT"} ${inv.fournisseur}`.replace(/[^A-Z0-9\s\-]/gi, "").trim().toUpperCase().slice(0, 38);
+      if (ht > 0) {
+        lines.push([date, piece, l.compte_charge, libLigne, "", "", !isAvoir ? fmtComma(ht) : "", isAvoir ? fmtComma(ht) : ""]);
+        sumChargesAndTva += ht;
+      }
+      if (tva > 0 && l.compte_tva) {
+        lines.push([date, piece, l.compte_tva, libLigne, "", "", !isAvoir ? fmtComma(tva) : "", isAvoir ? fmtComma(tva) : ""]);
+        sumChargesAndTva += tva;
+      }
+    });
+
+    if (Math.abs(sumChargesAndTva - ttc) > 0.02) {
+      throw new Error(`Déséquilibre écriture : Total lignes (${sumChargesAndTva.toFixed(2)} €) ≠ Total TTC (${ttc.toFixed(2)} €). Ajuste les montants avant validation.`);
+    }
+
+    return lines;
+  }
+
+  async function validateAndArchiveSingleInvoice(idx) {
+    const inv = ACD_INV_QUEUE[idx];
+    if (!inv) return;
+    if (!inv.compteTiers) {
+      alert("⚠️ Merci de renseigner le compte tiers ACD (ex: F40... ou F40DIVE) avant de valider.");
+      return;
+    }
+    if (inv.duplicateWarning && !inv.forceDuplicate) {
+      alert("⚠️ Cette facture est signalée comme doublon. Coche « Forcer l'export exceptionnellement » si tu veux vraiment l'importer.");
+      return;
+    }
+
+    const btn = document.getElementById(`btnValInv_${idx}`);
+    btn.disabled = true;
+    btn.innerText = "⏳ Génération écritures & classement Drive...";
+
+    try {
+      const generatedLines = generateAcdLinesForInvoice(inv);
+
+      const res = await callApi({
+        action: "archiveAndRecordComptaInvoice",
+        payload: {
+          driveFileId: inv.driveFileId,
+          base64: inv.pdfBase64,
+          mimeType: "application/pdf",
+          compteTiers: inv.compteTiers,
+          fournisseur: inv.fournisseur,
+          numeroPiece: inv.numeroPiece,
+          dateFacture: inv.dateFacture,
+          totalTtc: inv.totalTtc
+        }
+      });
+
+      ACD_STORE.invoiceHistory = res.data.invoiceHistory || ACD_STORE.invoiceHistory;
+      ACD_STORE.brotherPendingCount = res.data.brotherPendingCount || 0;
+      const bBadge = document.getElementById("brotherBadgeCount");
+      if (bBadge) bBadge.innerText = ACD_STORE.brotherPendingCount > 0 ? `(${ACD_STORE.brotherPendingCount} en attente)` : "";
+
+      // Mémoriser le fournisseur s'il n'était pas connu
+      if (!resolveSupplierAccount(inv.fournisseur)) {
+        await callApi({
+          action: "saveComptaRule",
+          rule: { banque: "FACT", keyword: inv.fournisseur, compte: inv.compteTiers, libelle: inv.fournisseur }
+        });
+      }
+
+      ACD_INV_EXPORT_LINES = ACD_INV_EXPORT_LINES.concat(generatedLines);
+      ACD_INV_QUEUE.splice(idx, 1);
+      renderComptaInvoicesQueue();
+      renderComptaInvExportTable();
+
+      alert(`✅ Facture classée dans Drive (${res.yearFolder}) sous le nom :\n${res.savedFileName}`);
+    } catch (e) {
+      alert("❌ " + e.message);
+      btn.disabled = false;
+      btn.innerText = "✅ Générer écritures ACD + Classer PDF dans Drive";
+    }
+  }
+
+  function renderComptaInvExportTable() {
+    const sec = document.getElementById("comptaInvExportSection");
+    document.getElementById("comptaInvLinesCount").innerText = ACD_INV_EXPORT_LINES.length;
+    const tbody = document.getElementById("comptaInvPreviewBody");
+    tbody.innerHTML = ACD_INV_EXPORT_LINES.map(l => `
+      <tr>
+        <td>${l[0]}</td>
+        <td>${l[1] === "\u00A0" ? "&nbsp;" : l[1]}</td>
+        <td><strong>${l[2]}</strong></td>
+        <td>${l[3]}</td>
+        <td></td>
+        <td></td>
+        <td class="acd-num">${l[6]}</td>
+        <td class="acd-num">${l[7]}</td>
+      </tr>
+    `).join("");
+    sec.style.display = ACD_INV_EXPORT_LINES.length > 0 ? "block" : "none";
+  }
+
+  async function copyComptaInvoiceEntries(btn) {
+    if (!ACD_INV_EXPORT_LINES.length) return;
+    const tsv = ACD_INV_EXPORT_LINES.map(r => r.join("\t")).join("\n");
+    await navigator.clipboard.writeText(tsv);
+    const old = btn.innerText;
+    btn.innerText = "✅ Écritures copiées ! Colle directement dans ACD Compta";
+    setTimeout(() => { btn.innerText = old; }, 2800);
+  }
+
+  function clearComptaInvoiceExportList() {
+    ACD_INV_EXPORT_LINES = [];
+    renderComptaInvExportTable();
   }
 
   // =========================================================
@@ -4282,4 +4837,4 @@
   }
 </script>
 </body>
-</html>
+</html> 
