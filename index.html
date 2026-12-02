@@ -9,6 +9,7 @@
   <link rel="apple-touch-icon" href="./Logo Charlie Factur'Magic.jpg">
   <link rel="manifest" href="./manifest.json">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #0f2933; --card: #163845; --accent: #f5b027;
@@ -90,7 +91,7 @@
       padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 700;
     }
 
-    .container { padding: 12px; max-width: 680px; margin: auto; }
+    .container { padding: 12px; max-width: 720px; margin: auto; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
@@ -121,6 +122,7 @@
     .choice-card.gold { border-color: var(--accent); }
     .choice-card.purple { border-color: #ce93d8; }
     .choice-card.blue { border-color: #4fc3f7; }
+    .choice-card.orange { border-color: #ff9800; }
     .choice-card .icon { font-size: 2.3rem; display: block; margin-bottom: 6px; }
     .choice-card h3 { margin: 0 0 5px; font-size: 1.12rem; color: #fff; }
     .choice-card p { margin: 0; font-size: 0.83rem; color: var(--muted); }
@@ -278,6 +280,21 @@
     }
     .ck-mic-btn.recording { animation: ckPulse 1s infinite; background: #7f1d1d; }
 
+    /* === STYLES SPÉCIFIQUES INTÉGRATION COMPTA ACD === */
+    .acd-unknown-card {
+      background: #2b1215; border: 2px solid #ef4444; border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .acd-preview-table {
+      width: 100%; border-collapse: collapse; font-size: 0.74rem; margin-top: 8px;
+    }
+    .acd-preview-table th, .acd-preview-table td {
+      border: 1px solid #2b5869; padding: 5px 6px; text-align: left;
+    }
+    .acd-preview-table th { background: #0a1d24; color: var(--accent); }
+    .acd-preview-table tr:nth-child(even) { background: #0c222b; }
+    .acd-num { text-align: right !important; font-family: monospace; font-weight: 700; }
+
     .search-result-card {
       background: #0c222b; border: 1px solid #2b5869; border-radius: 10px;
       padding: 12px; margin-top: 10px;
@@ -417,7 +434,6 @@
 <!-- APPLICATION DÉVERROUILLÉE -->
 <div id="appContent" style="display:none;">
 
-  <!-- Bandeau alerte Dépannage Agri (ADMIN uniquement) -->
   <div id="alertLaurent" class="alert-box">
     <div class="top">
       <span>⚠️ Dépannage Agri : <span id="pendingLaurentCount">0</span> pièce(s) à importer dans Pennylane</span>
@@ -425,7 +441,6 @@
     <button onclick="triggerPennylaneExport()">📥 Générer Excel Pennylane</button>
   </div>
 
-  <!-- Bandeau alerte Garage MATEO (Jérôme + Charlie) -->
   <div id="alertGarage" class="alert-box">
     <div class="top">
       <span>🔧 Garage MATEO : <span id="pendingGarageCount">0</span> pièce(s) prêtes pour EBP</span>
@@ -438,7 +453,7 @@
   <div class="container">
 
     <!-- ========================================================= -->
-    <!-- PORTAIL D'ACCUEIL ADMIN (CHARLIE - 3 ACTIVITÉS)           -->
+    <!-- PORTAIL D'ACCUEIL ADMIN (CHARLIE - 4 CARTES)              -->
     <!-- ========================================================= -->
     <div id="tab-admin-portal" class="tab-content">
       <div class="choice-card green" onclick="selectAdminActivity('agri')">
@@ -457,6 +472,124 @@
         <span class="icon">🔧</span>
         <h3>Garage Mateo</h3>
         <p>Cockpit Atelier (OR, badges, dictée) & scan BL / Factures EBP</p>
+      </div>
+
+      <div class="choice-card orange" onclick="selectAdminActivity('compta')">
+        <span class="icon">📊</span>
+        <h3>Intégration Compta</h3>
+        <p>Mise en forme relevés BP & CA, factures fournisseurs & Plan Comptable ACD</p>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 9 : INTÉGRATION COMPTA ACD (GARAGE MATEO - ADMIN)  -->
+    <!-- ========================================================= -->
+    <div id="tab-compta-acd" class="tab-content">
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom:12px;">
+        <button type="button" id="cSubBtn-banque" class="btn btn-secondary btn-small" style="margin:0; border:2px solid #ff9800; color:#ffcc80;" onclick="switchComptaSubTab('banque')">🏦 Banque</button>
+        <button type="button" id="cSubBtn-factures" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchComptaSubTab('factures')">🧾 Factures</button>
+        <button type="button" id="cSubBtn-plan" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchComptaSubTab('plan')">📒 Plan ACD</button>
+      </div>
+
+      <!-- SOUS-ONGLET 9A : INTÉGRATION BANCAIRE (BP & CA) -->
+      <div id="cSub-banque">
+        <div class="card">
+          <div class="card-title" style="color:#ffcc80;">
+            <span>🏦 Intégration Bancaire — SAS Garage MATEO</span>
+          </div>
+
+          <label style="margin-top:0;">1. Choisir la banque du relevé Excel</label>
+          <div class="row2" style="margin-bottom:12px;">
+            <button type="button" id="btnBankBP" class="btn btn-primary btn-small" style="margin:0;" onclick="selectComptaBank('BP')">🏦 Banque Populaire (51210000)</button>
+            <button type="button" id="btnBankCA" class="btn btn-secondary btn-small" style="margin:0;" onclick="selectComptaBank('CA')">🌱 Crédit Agricole (51290000)</button>
+          </div>
+
+          <div class="drop-zone-xlsx" style="border-color:#ff9800;" onclick="document.getElementById('fileComptaBank').click()">
+            <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📥</span>
+            <strong style="color:#ffcc80;" id="bankDropLabel">Importer l'export Excel Banque Populaire (.xlsx / .xls / .csv)</strong>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;" id="bankDropSub">Colonnes : Date comptable, Libellé, Informations, Référence, Montant</div>
+          </div>
+          <input type="file" id="fileComptaBank" accept=".xlsx,.xls,.csv" onchange="handleComptaBankFile(this)">
+        </div>
+
+        <!-- ZONE DE VALIDATION DES LIGNES INCONNUES -->
+        <div id="acdUnknownSection" class="card" style="display:none; border:2px solid #ef4444;">
+          <div class="card-title" style="color:#ff8a80;">
+            <span>🚨 Opérations à identifier avant export (<span id="acdUnknownCount">0</span>)</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
+            Indique le compte comptable ACD à utiliser. Coche <b>« Mémoriser la règle »</b> pour que l'appli le fasse toute seule la prochaine fois.
+          </p>
+          <div id="acdUnknownList"></div>
+          <button type="button" class="btn btn-primary" onclick="reprocessBankWithResolutions()">🔄 Appliquer et recalculer les écritures</button>
+        </div>
+
+        <!-- RÉSULTAT & COPIE POUR ACD COMPTA -->
+        <div id="acdResultSection" class="card" style="display:none;">
+          <div class="card-title" style="color:#81c784;">
+            <span>✅ Écritures prêtes (<span id="acdEntriesCount">0</span> lignes — <span id="acdOpsCount">0</span> opérations)</span>
+          </div>
+          <div id="acdDedupInfo" style="display:none; font-size:0.78rem; color:#4fc3f7; margin-bottom:8px;"></div>
+
+          <button type="button" class="btn btn-laurent" style="margin-top:0; font-size:1.02rem;" onclick="copyAcdBankEntries(this)">📋 Copier toutes les écritures (8 colonnes)</button>
+
+          <div style="overflow-x:auto; max-height:380px; margin-top:12px;">
+            <table class="acd-preview-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>N° Pièce</th>
+                  <th>Compte</th>
+                  <th>Libellé</th>
+                  <th>C5</th>
+                  <th>C6</th>
+                  <th class="acd-num">Débit</th>
+                  <th class="acd-num">Crédit</th>
+                </tr>
+              </thead>
+              <tbody id="acdPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET 9B : INTÉGRATION FACTURES (À VENIR) -->
+      <div id="cSub-factures" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="color:#ffcc80;">
+            <span>🧾 Intégration Factures Fournisseurs (ACD)</span>
+          </div>
+          <p style="font-size:0.85rem; color:var(--muted);">
+            Cet espace utilisera directement ton <b>Plan Comptable ACD</b> enregistré dans l'onglet voisin pour générer les écritures d'achats, TVA et frais de port. Prêt dès que tu me donnes tes règles factures !
+          </p>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET 9C : PLAN COMPTABLE ACD -->
+      <div id="cSub-plan" class="tab-content-inner" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="color:#ffcc80;">
+            <span>📒 Plan Comptable ACD — SAS Garage MATEO</span>
+          </div>
+
+          <div class="drop-zone-xlsx" style="border-color:#ff9800;" onclick="document.getElementById('filePlanComptablePdf').click()">
+            <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📄</span>
+            <strong style="color:#ffcc80;">Importer / Mettre à jour « Plan comptable.pdf » (ACD)</strong>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">Extrait automatiquement tous les comptes Clients, Fournisseurs et Généraux vers Google Sheets</div>
+          </div>
+          <input type="file" id="filePlanComptablePdf" accept="application/pdf" onchange="handlePlanComptablePdf(this)">
+
+          <div id="loaderPlanPdf" class="loader" style="color:#ffcc80;">⏳ Lecture des pages du Plan Comptable ACD...</div>
+
+          <div class="memo-status-bar">
+            <span id="acdPlanStatus">⏳ Chargement du plan comptable...</span>
+            <button type="button" class="btn-reload-memo" onclick="loadComptaAcdStore(true)">🔄 Actualiser</button>
+          </div>
+
+          <label style="margin-top:12px;">Rechercher un compte dans le plan ACD</label>
+          <input type="text" id="acdPlanSearchInput" placeholder="Ex: F40AUTOD, 411, SALAIRE, 6275..." oninput="filterAcdPlanList()">
+          <div id="acdPlanListBox" style="margin-top:8px; max-height:320px; overflow-y:auto;"></div>
+        </div>
       </div>
     </div>
 
@@ -683,7 +816,6 @@
         <button type="button" id="vSubBtn-vend" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchVigneSubTab('vend')">🍇 Vendanges</button>
       </div>
 
-      <!-- SOUS-ONGLET 5A : COMPTA, TVA ANNUELLE, RENTABILITÉ RÉCOLTE & MICRO-BA -->
       <div id="vSub-compta">
         <div class="card">
           <div class="card-title" style="color:#ce93d8;">
@@ -783,7 +915,6 @@
         </div>
       </div>
 
-      <!-- SOUS-ONGLET 5B : PHYTOVITI, CARNET TRAVAUX & STOCK PHYTO -->
       <div id="vSub-phyto" style="display:none;">
         <div class="card">
           <div class="card-title" style="color:#81c784;">
@@ -832,7 +963,6 @@
         </div>
       </div>
 
-      <!-- SOUS-ONGLET 5C : POINTEUSE & SUIVI DES VENDANGES -->
       <div id="vSub-vend" style="display:none;">
         <div class="card">
           <div class="card-title" style="color:#ce93d8;">
@@ -1074,13 +1204,11 @@
     <!-- ONGLET 8 : GARAGE MATEO (BL EBP + COCKPIT ATELIER)        -->
     <!-- ========================================================= -->
     <div id="tab-garage" class="tab-content">
-      <!-- Barre d'onglets interne Garage Mateo (Charlie + Jérôme uniquement) -->
       <div id="garageSubNav" style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom:12px;">
         <button type="button" id="gSubBtn-cockpit" class="btn btn-secondary btn-small" style="margin:0; border:2px solid #4fc3f7; color:#4fc3f7;" onclick="switchGarageSubTab('cockpit')">🔧 Cockpit Atelier</button>
         <button type="button" id="gSubBtn-bl" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchGarageSubTab('bl')">📦 BL / Factures EBP</button>
       </div>
 
-      <!-- SOUS-VUE 8A : COCKPIT ATELIER GARAGE MATEO -->
       <div id="gSub-cockpit">
         <div id="cockpitTopBar" class="card" style="padding:10px 12px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1097,7 +1225,6 @@
 
         <div id="ckLoader" class="loader" style="color:#4fc3f7;">🔧 Chargement du Cockpit Atelier...</div>
 
-        <!-- VUE ACCUEIL & EBP -->
         <div id="ckVueAccueil" style="display:none;">
           <div id="ckZoneUrgences"></div>
           <div id="ckZoneBadges"></div>
@@ -1111,7 +1238,6 @@
           <div id="ckGrilleAccueil"></div>
         </div>
 
-        <!-- VUE ATELIER MÉCANICIENS -->
         <div id="ckVueAtelier" style="display:none;">
           <div class="card" style="padding:10px 12px;">
             <label style="margin-top:0;">Filtrer par compagnon :</label>
@@ -1123,7 +1249,6 @@
         </div>
       </div>
 
-      <!-- SOUS-VUE 8B : SCAN BL / FACTURES FOURNISSEURS EBP -->
       <div id="gSub-bl" style="display:none;">
         <div class="scan-grid">
           <div class="scan-box garage-border" onclick="document.getElementById('camGarage').click()">
@@ -1347,6 +1472,10 @@
       nav.style.display = "none";
       switchTab("garage");
       refreshStatus();
+    } else if (act === "compta") {
+      nav.style.display = "none";
+      switchTab("compta-acd");
+      loadComptaAcdStore(false);
     }
   }
 
@@ -1531,6 +1660,658 @@
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+  }
+  // =========================================================
+  // MODULE INTÉGRATION COMPTA ACD (BANQUE POPULAIRE + CRÉDIT AGRICOLE + PLAN)
+  // =========================================================
+  let ACD_STORE = { loaded: false, plan: [], rules: [], caHistoryKeys: [] };
+  let ACD_SELECTED_BANK = "BP";
+  let ACD_LAST_RAW_OPS = [];
+  let ACD_FINAL_LINES = [];
+  let ACD_PENDING_CA_KEYS = [];
+
+  const BP_STATIC_RULES = [
+    { kw: ["AUTODOC"], compte: "F40AUTOD" },
+    { kw: ["AMAZON", "AMZN"], compte: "F40AMAZ" },
+    { kw: ["INTERMARCHE", "CARREFOUR MARKE", "SUPER U", "CERTAS ESSO", "RELAIS LEZIGNAN"], compte: "F40CARB" },
+    { kw: ["MGP*OPISTO", "OPISTO"], compte: "F40OPIST" },
+    { kw: ["GOOGLE", "REPROG AUTO", "OXYMOTEURS", "DAP CAR", "LA CLE RAPIDE", "CHAUSSEA", "SAVAB PRE AUTO", "OVOKO", "VIR SEPA MIC", "SP PICHLER OUTI", "SARL AM AUTO"], compte: "F40DIVE" },
+    { kw: ["FRANCE ATTELAGE"], compte: "F40FATTE" },
+    { kw: ["LA POSTE"], compte: "F40POST" },
+    { kw: ["TELE MERCURE"], compte: "F40TMSS" },
+    { kw: ["MOBILEPRO", "SMSFR"], compte: "F40SMS" },
+    { kw: ["TURBO ABP"], compte: "F40BERF" },
+    { kw: ["DRIVE LIVRAISON"], compte: "F40RESTO" },
+    { kw: ["EBAY"], compte: "F40EBAY" },
+    { kw: ["C C T B S"], compte: "F40CC" },
+    { kw: ["LEXCOM"], compte: "F40LEXC" },
+    { kw: ["BP SUD"], compte: "F40BPCE" },
+    { kw: ["AMIGEST"], compte: "F40AMIGE" },
+    { kw: ["SOPARTEX"], compte: "F40SOP" },
+    { kw: ["MAUREL DISTRIBUTION"], compte: "F40MAURE" },
+    { kw: ["CHIMIREC"], compte: "F40CHIM" },
+    { kw: ["AUTO SERVICE LEZIGNAN"], compte: "F40ASL" },
+    { kw: ["SCALA NARBONNE"], compte: "F40SCALA" },
+    { kw: ["MECCANOCAR"], compte: "F40MECA" },
+    { kw: ["BAISSE SAS"], compte: "F40BAI" },
+    { kw: ["A3PRO"], compte: "F40APRO" },
+    { kw: ["NEOPARTS"], compte: "F40ADIST" },
+    { kw: ["BLEUZE"], compte: "F40BLEU" },
+    { kw: ["CHRONO PNEU"], compte: "F40STJOR" },
+    { kw: ["LANGUEDOC AUTOM"], compte: "F40LANG" },
+    { kw: ["FGA LEZIGNAN"], compte: "F40FGA" },
+    { kw: ["ORANGE"], compte: "F40ORAN" },
+    { kw: ["VISTAPRINT"], compte: "F40VISTA" },
+    { kw: ["ECH PRET"], compte: "16440000" },
+    { kw: ["URSSAF"], compte: "43100000" },
+    { kw: ["IRP AUTO"], compte: "43720000" },
+    { kw: ["SIST"], compte: "43750000" },
+    { kw: ["ALPRO"], compte: "43860000" },
+    { kw: ["DRFIP OCCITANIE", "SIV CARTE GRISE"], compte: "44200000" },
+    { kw: ["DIRECTION GENERALE DES", "DGFIP"], compte: "44210000" },
+    { kw: ["REGARD ENCAISSEMENTS"], compte: "46710000" },
+    { kw: ["ABEILLE"], compte: "61600000" },
+    { kw: ["BPCE VIE"], compte: "61601000" },
+    { kw: ["DEPOT AUTOMATE GPZB"], compte: "53000000" },
+    { kw: ["REM CHQ"], compte: "58200000" },
+    { kw: ["RYTHMEO", "FRAIS VIR INTERNET", "FRAIS PAI CB", "FRAIS MEP PRLV SEPA", "ARRETE COMPTE"], compte: "62750000" },
+    { kw: ["ASP AGENCE COMPTABLE"], compte: "74100000" },
+    { kw: ["INTERETS BRUTS"], compte: "76800000" }
+  ];
+
+  const CA_STATIC_RULES = [
+    { kw: ["PAYE SAS INFACO", "INFACO"], compte: "F40INFA", lib: "EFFET INFACO" },
+    { kw: ["PAYE MP SA", "MP SA"], compte: "F40MPSA", lib: "EFFET MP SA" },
+    { kw: ["CHASSAING"], compte: "F40CHAS", lib: "VIR GARAGE CHASSAING" },
+    { kw: ["PUNKY"], compte: "F40PUNK", lib: "VIR PUNKY" },
+    { kw: ["PRATX"], compte: "F40PR", lib: "VIR PAPETERIE PRATX" },
+    { kw: ["DISTRIBUTION AUTOMAT"], compte: "F40DISTR", lib: "VIR DISTRIBUTION AUTOMAT" },
+    { kw: ["AUTO MEDITERRANEE"], compte: "F40AUTOM", lib: "VIR AUTO MEDITERRANEE" },
+    { kw: ["AURIOL TORM"], compte: "F40AURI", lib: "VIR SARL ETS AURIOL TORM" },
+    { kw: ["RM AUTOMOBILES"], compte: "F40RMAUT", lib: "VIR RM AUTOMOBILES" },
+    { kw: ["MP2 ENVIRONNEMENT"], compte: "F40MP", lib: "VIR MP2 ENVIRONNEMENT" },
+    { kw: ["OPISTO"], compte: "F40OPIST", lib: "CB OPISTO 31" },
+    { kw: ["SCI CLES", "CLES LOYER"], compte: "F40CLES", lib: "VIR WEB CLES LOYER" },
+    { kw: ["ETAI", "INFOPRO"], compte: "F40ORDI", lib: "PREL ETAI" },
+    { kw: ["AVEM"], compte: "F40AVEM", lib: "PREL AVEM" },
+    { kw: ["CARREFOUR MARKET"], compte: "F40CARB", lib: "CB CARREFOUR MARKET LEZ" },
+    { kw: ["BEMBE"], compte: "F40RESTO", lib: "CB CHEZ BEMBE" },
+    { kw: ["CUSTOMSAPE", "GECKO PROD"], compte: "F40DIVE", lib: "" },
+    { kw: ["CHARLOTTE LAFONT", "C LAFONT"], compte: "42100005", lib: "VIR SALAIRE C LAFONT" },
+    { kw: ["NICOLAS SECCO", "N SECCO"], compte: "42100008", lib: "VIR SALAIRE N SECCO" },
+    { kw: ["THIERRY MATEO", "T MATEO"], compte: "42100010", lib: "VIR SALAIRE T MATEO" },
+    { kw: ["JEROME FRAISSE", "J FRAISSE"], compte: "42100011", lib: "VIR SALAIRE J FRAISSE" },
+    { kw: ["JULIAN FILLOL", "J FILLOL"], compte: "42100016", lib: "VIR SALAIRE J FILLOL" },
+    { kw: ["MATHIEU BERNA", "BERNA MATHIEU"], compte: "42100017", lib: "STC BERNA MATHIEU" },
+    { kw: ["RODRIGO", "RODRIGUES"], compte: "42100018", lib: "VIR SALAIRE R RODRIGUES" },
+    { kw: ["JEAN-PHILIPPE GALLISA", "JP GALLISA", "GALLISA"], compte: "42100019", lib: "VIR SALAIRE JP GALLISA" },
+    { kw: ["ARNAUD CUSSET", "CUSSET"], compte: "42100020", lib: "VIR SALAIRE ARNAUD CUSSET" },
+    { kw: ["SIV CARTE GRISE"], compte: "44200000", lib: "CB SIV CARTE GRISE 31 T" },
+    { kw: ["FABREZANAISE"], compte: "62310000", lib: "SPONSORING A.S. FABREZANAISE" },
+    { kw: ["LOCATION EQUIPEMENT"], compte: "61351000", lib: "PREL LOCATION EQUIPEMENT" },
+    { kw: ["ABONNEMENT LOGICIEL TPE"], compte: "61351000", lib: "PREL ABONNEMENT LOGICIEL TPE" },
+    { kw: ["COM CARTE"], compte: "62751000", lib: "PREL COM CARTE" },
+    { kw: ["COMPTE SERVICE PRO", "COTISATION COMPTE"], compte: "62750000", lib: "PREL COTISATION COMPTE PRO" }
+  ];
+
+  function switchComptaSubTab(sub) {
+    ["banque", "factures", "plan"].forEach(k => {
+      document.getElementById("cSub-" + k).style.display = (k === sub) ? "block" : "none";
+      const btn = document.getElementById("cSubBtn-" + k);
+      btn.style.border = (k === sub) ? "2px solid #ff9800" : "1px solid #2b5869";
+      btn.style.color = (k === sub) ? "#ffcc80" : "#fff";
+    });
+  }
+
+  function selectComptaBank(bank) {
+    ACD_SELECTED_BANK = bank;
+    const isBP = bank === "BP";
+    document.getElementById("btnBankBP").className = isBP ? "btn btn-primary btn-small" : "btn btn-secondary btn-small";
+    document.getElementById("btnBankCA").className = !isBP ? "btn btn-primary btn-small" : "btn btn-secondary btn-small";
+    document.getElementById("btnBankBP").style.margin = "0";
+    document.getElementById("btnBankCA").style.margin = "0";
+    document.getElementById("bankDropLabel").innerText = isBP
+      ? "Importer l'export Excel Banque Populaire (.xlsx / .xls / .csv)"
+      : "Importer l'export Excel Crédit Agricole (.xlsx / .xls / .csv)";
+    document.getElementById("bankDropSub").innerText = isBP
+      ? "Colonnes : Date comptable, Libellé, Informations, Référence, Montant"
+      : "Colonnes : Date d'opération, Libellé, Débit euros, Crédit euros (dédoublonnage auto)";
+    document.getElementById("acdUnknownSection").style.display = "none";
+    document.getElementById("acdResultSection").style.display = "none";
+  }
+
+  async function loadComptaAcdStore(notify) {
+    try {
+      const data = await callApi({ action: "getComptaAcdData" });
+      ACD_STORE = { loaded: true, plan: data.plan || [], rules: data.rules || [], caHistoryKeys: data.caHistoryKeys || [] };
+      document.getElementById("acdPlanStatus").innerHTML = `✅ Plan ACD : <b>${ACD_STORE.plan.length}</b> comptes • <b>${ACD_STORE.rules.length}</b> règles apprises`;
+      filterAcdPlanList();
+      if (notify) alert("✅ Plan comptable ACD actualisé !");
+    } catch (e) {
+      document.getElementById("acdPlanStatus").innerText = "⚠️ Erreur chargement plan ACD";
+    }
+  }
+
+  function filterAcdPlanList() {
+    const q = normalizeStr(document.getElementById("acdPlanSearchInput").value);
+    const box = document.getElementById("acdPlanListBox");
+    if (!box) return;
+    const list = q.length < 2
+      ? ACD_STORE.plan.slice(0, 30)
+      : ACD_STORE.plan.filter(c => normalizeStr(c.compte).includes(q) || normalizeStr(c.intitule).includes(q)).slice(0, 50);
+
+    box.innerHTML = list.length === 0
+      ? `<div style="font-size:0.82rem; color:var(--muted);">Aucun compte trouvé (importe d'abord le PDF ACD ci-dessus).</div>`
+      : list.map(c => `
+        <div class="pnl-line" style="font-size:0.82rem;">
+          <span><strong style="color:var(--accent);">${c.compte}</strong> — ${c.intitule}</span>
+          <span style="color:var(--muted); font-size:0.74rem;">${c.cat}</span>
+        </div>`).join("");
+  }
+
+  async function handlePlanComptablePdf(input) {
+    const file = input.files[0];
+    if (!file) return;
+    document.getElementById("loaderPlanPdf").style.display = "block";
+    try {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const mapComptes = new Map();
+      let currentCat = "Généraux";
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const rowsByY = {};
+        content.items.forEach(it => {
+          const y = Math.round(it.transform[5] / 3) * 3;
+          if (!rowsByY[y]) rowsByY[y] = [];
+          rowsByY[y].push({ x: it.transform[4], str: it.str.trim() });
+        });
+
+        const sortedYs = Object.keys(rowsByY).map(Number).sort((a, b) => b - a);
+        sortedYs.forEach(y => {
+          const lineItems = rowsByY[y].sort((a, b) => a.x - b.x).filter(i => i.str !== "");
+          if (!lineItems.length) return;
+          const fullLine = lineItems.map(i => i.str).join(" ");
+          if (fullLine.includes("Clients") && fullLine.length < 25) { currentCat = "Clients"; return; }
+          if (fullLine.includes("Fournisseurs") && fullLine.length < 25) { currentCat = "Fournisseurs"; return; }
+          if (fullLine.includes("Généraux") && fullLine.length < 25) { currentCat = "Généraux"; return; }
+
+          const first = lineItems[0].str;
+          if (/^(F40[A-Z0-9]+|C41[A-Z0-9]+|[1-8][0-9]{2,7}|411[A-Z0-9]+|GA00)$/i.test(first)) {
+            const intituleParts = lineItems.slice(1)
+              .filter(i => i.x < 330 && !/^(R|A|T|☑|411|1)$/.test(i.str))
+              .map(i => i.str);
+            mapComptes.set(first.toUpperCase(), {
+              compte: first.toUpperCase(),
+              intitule: intituleParts.join(" ").trim(),
+              cat: currentCat
+            });
+          }
+        });
+      }
+
+      const comptesArr = Array.from(mapComptes.values());
+      if (comptesArr.length === 0) throw new Error("Aucun compte détecté dans ce PDF.");
+
+      const res = await callApi({ action: "savePlanComptableAcd", comptes: comptesArr });
+      ACD_STORE = { loaded: true, plan: res.data.plan || [], rules: res.data.rules || [], caHistoryKeys: res.data.caHistoryKeys || [] };
+      document.getElementById("acdPlanStatus").innerHTML = `✅ Plan ACD enregistré : <b>${res.count}</b> comptes`;
+      filterAcdPlanList();
+      alert(`✅ ${res.count} comptes ACD importés dans ton Google Sheet !`);
+    } catch (e) {
+      alert("Erreur import PDF : " + e.message);
+    } finally {
+      document.getElementById("loaderPlanPdf").style.display = "none";
+      input.value = "";
+    }
+  }
+
+  function parseFrenchAmount(val) {
+    if (typeof val === "number") return val;
+    const s = String(val || "").replace(/€/g, "").replace(/\s|\u00A0/g, "").replace(",", ".");
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function parseDateKey(dateStr) {
+    const m = String(dateStr || "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : "0000-00-00";
+  }
+
+  function cleanSingleLine(s) {
+    return String(s || "").replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim();
+  }
+
+  async function handleComptaBankFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    if (!ACD_STORE.loaded) await loadComptaAcdStore(false);
+
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: "array", cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+    let headerIdx = -1;
+    for (let i = 0; i < Math.min(25, matrix.length); i++) {
+      const rowStr = matrix[i].map(c => normalizeStr(c)).join("|");
+      if (rowStr.includes("date") && rowStr.includes("libelle")) {
+        headerIdx = i;
+        break;
+      }
+    }
+    if (headerIdx === -1) {
+      alert("En-têtes Date / Libellé introuvables dans ce fichier.");
+      input.value = "";
+      return;
+    }
+
+    const headers = matrix[headerIdx].map(h => normalizeStr(h));
+    const isCA = headers.some(h => h.includes("debit") || h.includes("credit"));
+    if (isCA && ACD_SELECTED_BANK !== "CA") selectComptaBank("CA");
+    if (!isCA && ACD_SELECTED_BANK !== "BP") selectComptaBank("BP");
+
+    const colDate = headers.findIndex(h => h.includes("date"));
+    const colLib = headers.findIndex(h => h.includes("libelle"));
+    const colInfo = headers.findIndex(h => h.includes("information"));
+    const colMontant = headers.findIndex(h => h.includes("montant"));
+    const colDebit = headers.findIndex(h => h.includes("debit"));
+    const colCredit = headers.findIndex(h => h.includes("credit"));
+
+    const rawOps = [];
+    for (let r = headerIdx + 1; r < matrix.length; r++) {
+      const row = matrix[r];
+      const dateStr = normalizeDateString(row[colDate]);
+      if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) continue;
+
+      const libRaw = String(row[colLib] || "");
+      const infoRaw = colInfo >= 0 ? String(row[colInfo] || "") : "";
+      let amount = 0;
+
+      if (ACD_SELECTED_BANK === "BP") {
+        amount = parseFrenchAmount(row[colMontant]);
+      } else {
+        const deb = colDebit >= 0 ? parseFrenchAmount(row[colDebit]) : 0;
+        const cred = colCredit >= 0 ? parseFrenchAmount(row[colCredit]) : 0;
+        amount = cred > 0 ? cred : (deb > 0 ? -deb : 0);
+      }
+      if (Math.abs(amount) < 0.001) continue;
+
+      rawOps.push({
+        idx: r,
+        date: dateStr,
+        dateSort: parseDateKey(dateStr),
+        libRaw: libRaw,
+        infoRaw: infoRaw,
+        amount: Math.round(amount * 100) / 100
+      });
+    }
+
+    ACD_LAST_RAW_OPS = rawOps;
+    input.value = "";
+    processComptaBankOps();
+  }
+
+  function findLearnedRule(bank, searchUpper) {
+    return (ACD_STORE.rules || []).find(r =>
+      (r.banque === "ALL" || r.banque === bank) && searchUpper.includes(r.keyword.toUpperCase())
+    );
+  }
+
+  function processComptaBankOps() {
+    if (ACD_SELECTED_BANK === "BP") {
+      processBanquePopulaireOps();
+    } else {
+      processCreditAgricoleOps();
+    }
+  }
+
+  // === MOTEUR BANQUE POPULAIRE (51210000 - VIRGULE - TRI DÉCROISSANT) ===
+  function processBanquePopulaireOps() {
+    const sorted = [...ACD_LAST_RAW_OPS].sort((a, b) => {
+      if (a.dateSort !== b.dateSort) return b.dateSort.localeCompare(a.dateSort);
+      return a.idx - b.idx;
+    });
+
+    const unknowns = [];
+    const lines = [];
+
+    sorted.forEach(op => {
+      const lib = cleanSingleLine(op.libRaw);
+      const info = cleanSingleLine(op.infoRaw);
+      const libUp = lib.toUpperCase();
+      const infoUp = info.toUpperCase();
+      const combinedUp = libUp + " " + infoUp;
+
+      // 1. N° Pièce par priorité
+      let piece = "\u00A0";
+      if (infoUp.includes("JEROME FRAISSE") || infoUp.includes("1181")) {
+        piece = "JF";
+      } else if (infoUp.includes("THIERRY MATEO") || infoUp.includes("9298")) {
+        piece = "TM";
+      } else if (!combinedUp.includes("REGARD ENCAISSEMENTS")) {
+        const mFac = combinedUp.match(/\b(?:FACTURE|FACT|FAC|FA|FC)\s*([0-9\s]{4,8})\b/);
+        if (mFac) {
+          const digits = mFac[1].replace(/\s+/g, "");
+          if (digits.length >= 4 && digits.length <= 6) piece = "FA" + digits;
+        } else if (op.amount > 0) {
+          const m5 = combinedUp.match(/\b(1[234]\d{3})\b/);
+          if (m5) piece = "FA" + m5[1];
+        }
+      }
+
+      // 2. Libellé enrichi pour frais liés
+      let finalLib = lib;
+      if ((libUp.includes("FRAIS PAI CB DI HORS EEE") || libUp.includes("FRAIS MEP PRLV SEPA")) && info) {
+        finalLib = `${lib} : ${info}`;
+      }
+
+      // 3. Recherche du compte
+      let compte = "";
+      const learned = findLearnedRule("BP", combinedUp);
+      if (learned) {
+        compte = learned.compte;
+      } else if (combinedUp.includes("FRAISSE") && combinedUp.includes("DIVIDENDE")) {
+        compte = "45700000";
+      } else if (op.amount > 0 && libUp.includes("GARAGE MATEO")) {
+        compte = "58000000";
+      } else if (op.amount < 0 && libUp.includes("ONEY")) {
+        compte = "62750000";
+      } else {
+        for (const r of BP_STATIC_RULES) {
+          if (r.kw.some(k => combinedUp.includes(k))) {
+            compte = r.compte;
+            break;
+          }
+        }
+        if (!compte && op.amount > 0) {
+          compte = "58500000";
+        }
+      }
+
+      if (!compte) {
+        unknowns.push({ op, suggestionKw: libUp.slice(0, 28), defaultLib: finalLib });
+        return;
+      }
+
+      const amtStr = Math.abs(op.amount).toFixed(2).replace(".", ",");
+      if (op.amount < 0) {
+        lines.push([op.date, piece, compte, finalLib, "", "", amtStr, ""]);
+        lines.push([op.date, piece, "51210000", finalLib, "", "", "", amtStr]);
+      } else {
+        lines.push([op.date, piece, compte, finalLib, "", "", "", amtStr]);
+        lines.push([op.date, piece, "51210000", finalLib, "", "", amtStr, ""]);
+      }
+    });
+
+    renderComptaPreview(lines, unknowns, sorted.length - unknowns.length, 0);
+  }
+
+  // === MOTEUR CRÉDIT AGRICOLE (51290000 - POINT DÉCIMAL - DÉDOUBLONNAGE & FRAIS 0,45) ===
+  function processCreditAgricoleOps() {
+    const histSet = new Set(ACD_STORE.caHistoryKeys || []);
+    const seenInFile = {};
+    const newOps = [];
+    let skippedCount = 0;
+
+    ACD_LAST_RAW_OPS.forEach(op => {
+      const cleanRaw = cleanSingleLine(op.libRaw).toUpperCase();
+      const baseKey = `${op.date}|${op.amount.toFixed(2)}|${cleanRaw}`;
+      seenInFile[baseKey] = (seenInFile[baseKey] || 0) + 1;
+      const uniqueKey = `${baseKey}#${seenInFile[baseKey]}`;
+      op.uniqueKey = uniqueKey;
+
+      if (histSet.has(uniqueKey)) {
+        skippedCount++;
+      } else {
+        newOps.push(op);
+      }
+    });
+
+    // Repérer les bénéficiaires de virements sortants pour rattacher les frais de 0,45 €
+    const virBenefByDate = {};
+    newOps.forEach(op => {
+      if (op.amount < -0.50) {
+        const up = cleanSingleLine(op.libRaw).toUpperCase();
+        if (up.includes("VIR") || up.includes("VIREMENT")) {
+          let benef = up.replace(/^.*?(VIREMENT|VIR)\s+(SEPA|WEB|INST)?\s*/i, "").split(/\s{2,}|-|FACT|FA\d/)[0].trim();
+          if (benef) {
+            if (!virBenefByDate[op.date]) virBenefByDate[op.date] = [];
+            virBenefByDate[op.date].push(benef.slice(0, 24));
+          }
+        }
+      }
+    });
+
+    const unknowns = [];
+    const lines = [];
+    const validKeys = [];
+
+    newOps.forEach(op => {
+      const rawLines = String(op.libRaw || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const flat = cleanSingleLine(op.libRaw);
+      const flatUp = flat.toUpperCase();
+
+      let piece = "";
+      let compte = "";
+      let libNorm = flatUp;
+
+      const learned = findLearnedRule("CA", flatUp);
+      if (learned) {
+        compte = learned.compte;
+        libNorm = learned.libelle || flatUp;
+      }
+      // 1. Remises cartes TPE
+      else if (flatUp.includes("REMISE CARTE") && flatUp.includes("2400465")) {
+        compte = "58400000"; libNorm = "CB REMISE CARTE 2400465";
+      } else if (flatUp.includes("REMISE CARTE") && flatUp.includes("0681753")) {
+        compte = "58300000"; libNorm = "CB REMISE CARTE 0681753";
+      }
+      // 2. Frais de virement SEPA 0,45 €
+      else if (Math.abs(op.amount + 0.45) < 0.001 && (flatUp.includes("FRAIS") || flatUp.includes("SEPA"))) {
+        compte = "62750000";
+        const benefs = virBenefByDate[op.date] || [];
+        const bName = benefs.length > 0 ? benefs.shift() : "SEPA";
+        libNorm = `FRAIS VIR ${bName}`;
+      }
+      // 3. Rétrocessions commerciales (1 par avoir, jamais regroupées)
+      else if (flatUp.includes("RETRO") && flatUp.includes("COMMERCIAL")) {
+        const mAvoir = flatUp.match(/\b(\d{10,15})\b/);
+        piece = mAvoir ? mAvoir[1] : "";
+        if (Math.abs(op.amount - 3.24) < 0.05 || flatUp.includes("TPE") || flatUp.includes("LOGICIEL")) {
+          compte = "61351000";
+          libNorm = `RETRO COMMERCIALE LOGICIEL TPE ${piece}`.trim();
+        } else {
+          compte = "62750000";
+          libNorm = `RETRO COMMERCIALE FRAIS SEPA ${piece}`.trim();
+        }
+      }
+      // 4. Prélèvement TVA DGFIP
+      else if (flatUp.includes("3310CA3") || (flatUp.includes("TVA") && flatUp.includes("DGFIP"))) {
+        compte = "44551000";
+        const mTva = flatUp.match(/TVA-(\d{6})/);
+        libNorm = mTva ? `PREL DGFIP TVA ${mTva[1]}` : "PREL DGFIP TVA";
+      }
+      // 5. Acompte IS
+      else if (flatUp.includes("IS1-") || flatUp.includes("ACOMPTE IS")) {
+        compte = "44400000"; libNorm = "PREL DGFIP ACOMPTE IS1";
+      }
+      // 6. Dividendes
+      else if (flatUp.includes("DIVIDENDE")) {
+        compte = "45700000"; libNorm = "VIR THIERRY MATEO DIVIDENDES";
+      }
+      // 7. Virement interne SAS Garage Mateo
+      else if (flatUp.includes("GARAGE MATEO")) {
+        compte = "58000000"; libNorm = "VIR WEB SAS GARAGE MATEO";
+      }
+      // 8. Prêt référence 835A...
+      else if (flatUp.includes("835A2604016") || flatUp.includes("ECHEANCE PRET")) {
+        const mPret = flatUp.match(/\b(835A\d+)\b/);
+        piece = mPret ? mPret[1] : "";
+        compte = "16440000"; libNorm = "ECH PRET";
+      }
+      // 9. Salaires & saisies sur salaire
+      else if (flatUp.includes("SAISIE") && flatUp.includes("GALLISA")) {
+        const mChq = flatUp.match(/CHEQUE\s*(?:N°|NO|N)?\s*(\d{5,8})/);
+        piece = mChq ? mChq[1] : "";
+        compte = "42100019"; libNorm = `CHQ ${piece} SAISIE SALAIRE GALLISA`.trim();
+      }
+      // 10. Table statique fournisseurs / salariés / charges
+      else {
+        for (const r of CA_STATIC_RULES) {
+          if (r.kw.some(k => flatUp.includes(k))) {
+            compte = r.compte;
+            libNorm = r.lib || flatUp.slice(0, 35);
+            break;
+          }
+        }
+        // 11. Virements reçus clients / CUMA / Agilor
+        if (!compte && op.amount > 0 && (flatUp.includes("VIR") || flatUp.includes("AGILOR") || flatUp.includes("CUMA"))) {
+          compte = "58500000";
+          libNorm = rawLines[0] ? rawLines[0].toUpperCase().slice(0, 38) : flatUp.slice(0, 38);
+        }
+      }
+
+      // Extraction N° Pièce si non encore trouvé
+      if (!piece) {
+        const mChq = flatUp.match(/CHEQUE\s*(?:N°|NO|N)?\s*(\d{5,8})/);
+        const mFac = flatUp.match(/\b(F\d{6,10}|FA\d{4,6})\b/);
+        if (mChq) piece = mChq[1];
+        else if (mFac) piece = mFac[1];
+      }
+
+      if (!compte) {
+        const mChq = flatUp.match(/CHEQUE\s*(?:N°|NO|N)?\s*(\d{5,8})/);
+        unknowns.push({
+          op,
+          suggestionKw: mChq ? `CHEQUE ${mChq[1]}` : flatUp.slice(0, 28),
+          defaultLib: mChq ? `CHQ ${mChq[1]}` : flatUp.slice(0, 35)
+        });
+        return;
+      }
+
+      validKeys.push(op.uniqueKey);
+      const amtStr = Math.abs(op.amount).toFixed(2);
+      if (op.amount < 0) {
+        lines.push([op.date, piece, compte, libNorm, "", "", amtStr, ""]);
+        lines.push([op.date, piece, "51290000", libNorm, "", "", "", amtStr]);
+      } else {
+        lines.push([op.date, piece, compte, libNorm, "", "", "", amtStr]);
+        lines.push([op.date, piece, "51290000", libNorm, "", "", amtStr, ""]);
+      }
+    });
+
+    ACD_PENDING_CA_KEYS = validKeys;
+    renderComptaPreview(lines, unknowns, newOps.length - unknowns.length, skippedCount);
+  }
+
+  function renderComptaPreview(lines, unknowns, okOpsCount, skippedCount) {
+    ACD_FINAL_LINES = lines;
+
+    const unkSec = document.getElementById("acdUnknownSection");
+    const unkList = document.getElementById("acdUnknownList");
+    if (unknowns.length > 0) {
+      document.getElementById("acdUnknownCount").innerText = unknowns.length;
+      unkList.innerHTML = unknowns.map((u, idx) => `
+        <div class="acd-unknown-card" data-idx="${idx}">
+          <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.86rem;">
+            <span>${u.op.date} — ${cleanSingleLine(u.op.libRaw).slice(0, 48)}</span>
+            <span style="color:${u.op.amount < 0 ? '#ff8a80' : '#81c784'};">${u.op.amount.toFixed(2)} €</span>
+          </div>
+          ${u.op.infoRaw ? `<div style="font-size:0.75rem; color:var(--muted); margin-top:2px;">${cleanSingleLine(u.op.infoRaw)}</div>` : ""}
+          <div class="row2" style="margin-top:8px;">
+            <div>
+              <label style="margin-top:0;">Compte ACD (ex: F40..., 411..., 606...)</label>
+              <input type="text" class="unk-compte" list="acdPlanDatalist" placeholder="Saisir ou chercher...">
+            </div>
+            <div>
+              <label style="margin-top:0;">Libellé écriture</label>
+              <input type="text" class="unk-lib" value="${u.defaultLib.replace(/"/g, '&quot;')}">
+            </div>
+          </div>
+          <div style="margin-top:6px; display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" class="unk-save" checked style="width:auto;">
+            <span style="font-size:0.76rem; color:#ffcc80;">Mémoriser avec le mot-clé :</span>
+            <input type="text" class="unk-kw" value="${u.suggestionKw.replace(/"/g, '&quot;')}" style="padding:4px 8px; font-size:0.78rem; flex:1;">
+          </div>
+        </div>
+      `).join("") + `<datalist id="acdPlanDatalist">${(ACD_STORE.plan || []).map(c => `<option value="${c.compte}">${c.intitule}</option>`).join("")}</datalist>`;
+      unkSec.style.display = "block";
+    } else {
+      unkSec.style.display = "none";
+    }
+
+    const resSec = document.getElementById("acdResultSection");
+    document.getElementById("acdEntriesCount").innerText = lines.length;
+    document.getElementById("acdOpsCount").innerText = okOpsCount;
+
+    const dedupEl = document.getElementById("acdDedupInfo");
+    if (ACD_SELECTED_BANK === "CA" && skippedCount > 0) {
+      dedupEl.innerText = `ℹ️ Dédoublonnage Crédit Agricole : ${skippedCount} opération(s) déjà exportée(s) précédemment ont été ignorées.`;
+      dedupEl.style.display = "block";
+    } else {
+      dedupEl.style.display = "none";
+    }
+
+    const tbody = document.getElementById("acdPreviewBody");
+    tbody.innerHTML = lines.slice(0, 120).map(l => `
+      <tr>
+        <td>${l[0]}</td>
+        <td>${l[1] === "\u00A0" ? "&nbsp;" : l[1]}</td>
+        <td><strong>${l[2]}</strong></td>
+        <td>${l[3]}</td>
+        <td></td>
+        <td></td>
+        <td class="acd-num">${l[6]}</td>
+        <td class="acd-num">${l[7]}</td>
+      </tr>
+    `).join("");
+
+    resSec.style.display = lines.length > 0 ? "block" : "none";
+  }
+
+  async function reprocessBankWithResolutions() {
+    const cards = document.querySelectorAll("#acdUnknownList .acd-unknown-card");
+    for (const card of cards) {
+      const compte = card.querySelector(".unk-compte").value.trim().toUpperCase();
+      const lib = card.querySelector(".unk-lib").value.trim();
+      const kw = card.querySelector(".unk-kw").value.trim().toUpperCase();
+      const save = card.querySelector(".unk-save").checked;
+      if (!compte) continue;
+
+      ACD_STORE.rules.push({ banque: ACD_SELECTED_BANK, keyword: kw, compte: compte, libelle: lib });
+      if (save && kw) {
+        try {
+          await callApi({ action: "saveComptaRule", rule: { banque: ACD_SELECTED_BANK, keyword: kw, compte: compte, libelle: lib } });
+        } catch (e) { console.error(e); }
+      }
+    }
+    processComptaBankOps();
+  }
+
+  async function copyAcdBankEntries(btn) {
+    if (!ACD_FINAL_LINES.length) return;
+    if (document.getElementById("acdUnknownSection").style.display === "block") {
+      if (!confirm("⚠️ Il reste des opérations non affectées encadrées en rouge. Copier quand même les lignes validées ?")) return;
+    }
+
+    const tsv = ACD_FINAL_LINES.map(row => row.join("\t")).join("\n");
+    await navigator.clipboard.writeText(tsv);
+
+    const old = btn.innerText;
+    btn.innerText = "✅ Écritures copiées ! Colle directement dans ACD Compta";
+
+    if (ACD_SELECTED_BANK === "CA" && ACD_PENDING_CA_KEYS.length > 0) {
+      try {
+        const res = await callApi({ action: "saveCaExportHistory", keys: ACD_PENDING_CA_KEYS });
+        ACD_STORE.caHistoryKeys = res.data.caHistoryKeys || ACD_STORE.caHistoryKeys;
+      } catch (e) { console.error(e); }
+    }
+
+    setTimeout(() => { btn.innerText = old; }, 2800);
   }
 
   // =========================================================
