@@ -2009,7 +2009,7 @@
         finalLib = `${lib} : ${info}`;
       }
 
-      // 3. Recherche du compte
+      // 3. Recherche du compte (Priorité : règles apprises -> Plan Comptable ACD -> table fixe)
       let compte = "";
       const learned = findLearnedRule("BP", combinedUp);
       if (learned) {
@@ -2026,6 +2026,15 @@
             compte = r.compte;
             break;
           }
+        }
+        // Vérifie si un compte F40... du Plan Comptable ACD correspond au libellé
+        if (!compte && op.amount < 0 && ACD_STORE.plan.length > 0) {
+          const matchPlan = ACD_STORE.plan.find(p =>
+            p.compte.startsWith("F40") &&
+            p.intitule.length >= 4 &&
+            combinedUp.includes(p.intitule.toUpperCase())
+          );
+          if (matchPlan) compte = matchPlan.compte;
         }
         if (!compte && op.amount > 0) {
           compte = "58500000";
