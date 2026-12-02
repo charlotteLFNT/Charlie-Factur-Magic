@@ -1825,6 +1825,7 @@
     { kw: ["WURTH"], compte: "F40WURT" },
     { kw: ["ALLOPNEUS"], compte: "F40ALLP" },
     { kw: ["AMAZON", "AMZN"], compte: "F40AMAZ" },
+    { kw: ["CCTBS", "C C T B S"], compte: "F40CC" },
     { kw: ["OVOKO", "PICHLER"], compte: "F40DIVE" }
   ];
 
@@ -2518,6 +2519,11 @@
     const typeDoc = analyzed.type_doc || "FACTURE";
     const regimeTva = analyzed.regime_tva || "FRANCE_TVA";
     const isAutodoc = fournisseur.includes("AUTODOC") || compteTiers === "F40AUTOD";
+    const isCctbs = fournisseur.includes("CCTBS") || fournisseur.includes("C C T B S") || compteTiers === "F40CC";
+ if (isCctbs && typeDoc !== "NON_COMPTABLE" && dateFact) {
+   const mD = dateFact.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+   if (mD) numPiece = `${mD[2]}/${mD[3].slice(-2)}`;
+ }
 
     // Détection doublon (historique + file en cours)
     let duplicateWarning = "";
@@ -2612,7 +2618,7 @@
 
           ${isNonComptable ? `
             <div class="ck-alert-banner" style="margin-top:8px; animation:none;">
-              🚫 <strong>Document non comptable détecté (BL / Devis / Bon de retour) :</strong> ne pas passer en comptabilité tant que la facture ou l'avoir officiel n'est pas reçu.
+              🚫 <strong>Document non comptable détecté :</strong> Relevé fournisseur (hors CCTBS), facture unitaire CCTBS, bon de livraison ou devis — ignoré pour éviter tout doublon.
             </div>` : ""}
 
           ${inv.duplicateWarning ? `
