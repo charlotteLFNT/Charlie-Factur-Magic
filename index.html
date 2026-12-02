@@ -2436,28 +2436,62 @@
     });
   }
 
+  async function extractTextFromPdfBase64(b64) {
+    try {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+      let fullText = "";
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const pageStr = content.items.map(it => it.str).join(" ");
+        fullText += `\n--- PAGE ${p}/${pdf.numPages} ---\n` + pageStr;
+      }
+      return fullText.trim();
+    } catch (e) {
+      return "";
+    }
+  }
+
   async function loadBrotherScans() {
     if (!ACD_STORE.loaded) await loadComptaAcdStore(false);
     const loader = document.getElementById("loaderComptaInv");
-    loader.innerText = "🖨️ Récupération des fichiers scannés par le Brother ADS-1700W...";
+    loader.innerText = "🖨️ Listage des fichiers dans « A SAISIR »...";
     loader.style.display = "block";
     try {
       const res = await callApi({ action: "fetchBrotherScans" });
       const files = res.files || [];
       if (files.length === 0) {
-        alert("ℹ️ Aucun nouveau scan en attente dans le dossier « A SAISIR ».");
+        alert("ℹ️ Aucun nouveau fichier en attente dans le dossier « A SAISIR ».");
         return;
       }
-      for (const f of files) {
-        loader.innerText = `🔍 Analyse du scan Brother : ${f.fileName}...`;
-        await processSingleComptaInvoiceSource({
-          base64: f.base64,
-          mimeType: f.mimeType,
-          driveFileId: f.driveFileId,
-          sourceName: f.fileName
-        });
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        try {
+          loader.innerText = `📥 Lecture (${i + 1}/${files.length}) : ${f.fileName}...`;
+          const content = await callApi({ action: "getBrotherScanContent", driveFileId: f.driveFileId });
+          loader.innerText = `🔍 Analyse IA (${i + 1}/${files.length}) : ${f.fileName}...`;
+
+          let extractedText = "";
+          if (content.mimeType === "application/pdf") {
+            extractedText = await extractTextFromPdfBase64(content.base64);
+          }
+
+          await processSingleComptaInvoiceSource({
+            base64: extractedText.length > 80 ? "" : content.base64,
+            mimeType: content.mimeType,
+            extractedText: extractedText,
+            driveFileId: f.driveFileId,
+            sourceName: f.fileName
+          });
+          renderComptaInvoicesQueue();
+        } catch (errFile) {
+          alert(`⚠️ Erreur sur ${f.fileName} : ` + errFile.message);
+        }
       }
-      renderComptaInvoicesQueue();
     } catch (e) {
       alert("Erreur récupération scans Brother : " + e.message);
     } finally {
@@ -2475,22 +2509,28 @@
     loader.style.display = "block";
 
     try {
-      for (const file of files) {
-        loader.innerText = `🔍 Analyse de : ${file.name}...`;
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        loader.innerText = `🔍 Analyse (${i + 1}/${files.length}) : ${file.name}...`;
         await new Promise((resolve) => {
           prepareFile(file, async (b64, mime) => {
             try {
               let finalPdfB64 = b64;
+              let extractedText = "";
               if (mime !== "application/pdf") {
                 finalPdfB64 = await buildPdfFromImageBase64(b64, mime);
+              } else {
+                extractedText = await extractTextFromPdfBase64(b64);
               }
               await processSingleComptaInvoiceSource({
-                base64: b64,
+                base64: extractedText.length > 80 ? "" : b64,
                 mimeType: mime,
+                extractedText: extractedText,
                 pdfBase64ForArchive: finalPdfB64,
                 driveFileId: "",
                 sourceName: file.name
               });
+              renderComptaInvoicesQueue();
             } catch (err) {
               alert(`Erreur sur ${file.name} : ` + err.message);
             }
@@ -2498,7 +2538,6 @@
           });
         });
       }
-      renderComptaInvoicesQueue();
     } finally {
       loader.style.display = "none";
       input.value = "";
@@ -2508,24 +2547,25 @@
   async function processSingleComptaInvoiceSource(src) {
     const analyzed = await callApi({
       action: "analyzeComptaInvoice",
-      base64: src.base64,
-      mimeType: src.mimeType
+      base64: src.base64 || "",
+      mimeType: src.mimeType,
+      extractedText: src.extractedText || ""
     });
 
     const fournisseur = cleanSingleLine(analyzed.fournisseur || "INCONNU").toUpperCase();
     const compteTiers = resolveSupplierAccount(fournisseur);
-    const numPiece = cleanSingleLine(analyzed.numero_piece || "");
+    let numPiece = cleanSingleLine(analyzed.numero_piece || "");
     const dateFact = cleanSingleLine(analyzed.date_facture || "");
     const typeDoc = analyzed.type_doc || "FACTURE";
     const regimeTva = analyzed.regime_tva || "FRANCE_TVA";
     const isAutodoc = fournisseur.includes("AUTODOC") || compteTiers === "F40AUTOD";
-    const isCctbs = fournisseur.includes("CCTBS") || fournisseur.includes("C C T B S") || compteTiers === "F40CC";
- if (isCctbs && typeDoc !== "NON_COMPTABLE" && dateFact) {
-   const mD = dateFact.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-   if (mD) numPiece = `${mD[2]}/${mD[3].slice(-2)}`;
- }
 
-    // Détection doublon (historique + file en cours)
+    const isCctbs = fournisseur.includes("CCTBS") || fournisseur.includes("C C T B S") || compteTiers === "F40CC";
+    if (isCctbs && typeDoc !== "NON_COMPTABLE" && dateFact) {
+      const mD = dateFact.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (mD) numPiece = `${mD[2]}/${mD[3].slice(-2)}`;
+    }
+
     let duplicateWarning = "";
     const inHist = (ACD_STORE.invoiceHistory || []).find(h =>
       h.numero === numPiece.toUpperCase() && (h.tiers === compteTiers || h.fournisseur === fournisseur)
@@ -2550,11 +2590,19 @@
       }
     }
 
+    // Préparer les articles à arbitrer (Pièce 60700000 vs Matériel 60630000)
+    const suspects = (analyzed.articles_a_valider || []).map(a => ({
+      designation: cleanSingleLine(a.designation || "Article atelier"),
+      montant_ht: Math.round((Number(a.montant_ht) || 0) * 100) / 100,
+      taux_tva: Number(a.taux_tva) || 20,
+      choix: "60700000" // Par défaut dans 60700000 tant que l'utilisateur n'a pas basculé en Matériel
+    }));
+
     ACD_INV_QUEUE.push({
       uid: "inv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       sourceName: src.sourceName,
       driveFileId: src.driveFileId || "",
-      pdfBase64: src.pdfBase64ForArchive || (src.mimeType === "application/pdf" ? src.base64 : ""),
+      pdfBase64: src.pdfBase64ForArchive || "",
       typeDoc: typeDoc,
       fournisseur: fournisseur,
       compteTiers: compteTiers,
@@ -2565,11 +2613,55 @@
       totalHt: Number(analyzed.total_ht) || 0,
       totalTva: Number(analyzed.total_tva) || 0,
       totalTtc: Number(analyzed.total_ttc) || 0,
+      baseLignes: JSON.parse(JSON.stringify(analyzed.lignes || [])),
       lignes: analyzed.lignes || [],
-      ambiguites: analyzed.ambiguites || [],
+      articlesSuspects: suspects,
       duplicateWarning: duplicateWarning,
       forceDuplicate: false
     });
+  }
+
+  function toggleSuspectArticleChoice(invIdx, artIdx, targetCompte) {
+    const inv = ACD_INV_QUEUE[invIdx];
+    if (!inv || !inv.articlesSuspects[artIdx]) return;
+    inv.articlesSuspects[artIdx].choix = targetCompte;
+
+    // Recalculer dynamiquement les lignes 60700000 (TVA 44566000) et 60630000 (TVA 44566100)
+    let matHt = 0;
+    let matTva = 0;
+    inv.articlesSuspects.forEach(a => {
+      if (a.choix === "60630000") {
+        matHt += a.montant_ht;
+        matTva += Math.round(a.montant_ht * (a.taux_tva / 100) * 100) / 100;
+      }
+    });
+    matHt = Math.round(matHt * 100) / 100;
+    matTva = Math.round(matTva * 100) / 100;
+
+    const newLines = JSON.parse(JSON.stringify(inv.baseLignes));
+    const idx607 = newLines.findIndex(l => l.compte_charge === "60700000");
+
+    if (idx607 >= 0 && matHt > 0) {
+      newLines[idx607].montant_ht = Math.max(0, Math.round((newLines[idx607].montant_ht - matHt) * 100) / 100);
+      newLines[idx607].montant_tva = Math.max(0, Math.round((newLines[idx607].montant_tva - matTva) * 100) / 100);
+    }
+
+    // Supprimer les lignes 60700000 devenues nulles si toute la facture est du matériel
+    const cleanedLines = newLines.filter(l => !(l.compte_charge === "60700000" && l.montant_ht < 0.005));
+
+    if (matHt > 0) {
+      cleanedLines.push({
+        nature: "ATELIER",
+        compte_charge: "60630000",
+        compte_tva: "44566100",
+        montant_ht: matHt,
+        montant_tva: matTva,
+        libelle_ligne: "MATERIEL ATELIER"
+      });
+    }
+
+    inv.lignes = cleanedLines;
+    renderComptaInvoicesQueue();
   }
 
   function renderComptaInvoicesQueue() {
@@ -2584,8 +2676,27 @@
     container.innerHTML = datalistHtml + ACD_INV_QUEUE.map((inv, idx) => {
       const isNonComptable = inv.typeDoc === "NON_COMPTABLE";
       const missingTiers = !inv.compteTiers;
-      const hasAmbiguity = (inv.ambiguites || []).length > 0;
-      const borderCol = (isNonComptable || inv.duplicateWarning || missingTiers) ? "#ef4444" : (hasAmbiguity ? "#ff9800" : "#66bb6a");
+      const hasSuspects = (inv.articlesSuspects || []).length > 0;
+      const borderCol = (isNonComptable || inv.duplicateWarning || missingTiers) ? "#ef4444" : (hasSuspects ? "#ff9800" : "#66bb6a");
+
+      const suspectsHtml = hasSuspects ? `
+        <div class="ck-badge-banner" style="margin-top:8px;">
+          <div style="font-weight:800; margin-bottom:6px;">🛠️ Articles détectés : Pièce (60700000) ou Matériel / Atelier (60630000) ?</div>
+          ${inv.articlesSuspects.map((a, aIdx) => `
+            <div style="background:#163845; padding:7px; border-radius:8px; margin-bottom:6px; border:1px solid #2b5869;">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#fff; margin-bottom:5px;">
+                <span>${a.designation}</span>
+                <strong>${a.montant_ht.toFixed(2)} € HT</strong>
+              </div>
+              <div class="row2" style="gap:6px;">
+                <button type="button" class="ck-chk-btn ${a.choix === '60700000' ? 'selected-FAIT' : ''}"
+                  onclick="toggleSuspectArticleChoice(${idx}, ${aIdx}, '60700000')">🔩 Pièce (60700000)</button>
+                <button type="button" class="ck-chk-btn ${a.choix === '60630000' ? 'selected-PREVOIR' : ''}"
+                  onclick="toggleSuspectArticleChoice(${idx}, ${aIdx}, '60630000')">🛠️ Matériel (60630000)</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>` : "";
 
       const lignesHtml = (inv.lignes || []).map((l, lIdx) => `
         <div class="row3" style="align-items:center; background:#163845; padding:6px; border-radius:8px; margin-top:6px;">
@@ -2630,10 +2741,7 @@
               </label>
             </div>` : ""}
 
-          ${hasAmbiguity ? `
-            <div class="ck-badge-banner" style="margin-top:8px;">
-              ⚠️ <strong>Confirmation demandée :</strong> ${inv.ambiguites.join(" • ")} (vérifie le compte 60700000 vs 60630000 ci-dessous).
-            </div>` : ""}
+          ${suspectsHtml}
 
           <div class="row2" style="margin-top:8px;">
             <div>
