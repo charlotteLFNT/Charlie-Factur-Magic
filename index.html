@@ -1827,6 +1827,7 @@
     { kw: ["AMAZON", "AMZN"], compte: "F40AMAZ" },
     { kw: ["CCTBS", "C C T B S"], compte: "F40CC" },
     { kw: ["OVOKO", "PICHLER"], compte: "F40DIVE" }
+    { kw: ["BAISSE", "DAPAM"], compte: "F40BAI" },
   ];
 
   function switchComptaSubTab(sub) {
@@ -2552,7 +2553,10 @@
       extractedText: src.extractedText || ""
     });
 
-    const fournisseur = cleanSingleLine(analyzed.fournisseur || "INCONNU").toUpperCase();
+    let fournisseur = cleanSingleLine(analyzed.fournisseur || "INCONNU").toUpperCase();
+    if (fournisseur.includes("DAPAM") || fournisseur.includes("BAISSE") || fournisseur.includes("BAÏSSE")) {
+      fournisseur = "BAISSE AUTO";
+    }
     const compteTiers = resolveSupplierAccount(fournisseur);
     let numPiece = cleanSingleLine(analyzed.numero_piece || "");
     const dateFact = cleanSingleLine(analyzed.date_facture || "");
