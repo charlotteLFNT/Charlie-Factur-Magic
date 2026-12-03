@@ -456,31 +456,33 @@
   <div class="container">
 
     <!-- ========================================================= -->
-    <!-- PORTAIL D'ACCUEIL ADMIN (CHARLIE - 4 CARTES)              -->
+    <!-- PORTAIL D'ACCUEIL ADMIN (CHARLIE - GRILLE 2x2 CARRÉE)     -->
     <!-- ========================================================= -->
     <div id="tab-admin-portal" class="tab-content">
-      <div class="choice-card green" onclick="selectAdminActivity('agri')">
-        <span class="icon">🚜</span>
-        <h3>Dépannage Agri</h3>
-        <p>OR manuscrits, chiffrage BL/Factures Pennylane, tarifs & rentabilité</p>
-      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="choice-card green" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:12px 10px;" onclick="selectAdminActivity('agri')">
+          <span class="icon" style="font-size:2.2rem; margin-bottom:6px;">🚜</span>
+          <h3 style="font-size:1rem; margin-bottom:4px;">Dépannage Agri</h3>
+          <p style="font-size:0.74rem; line-height:1.25;">OR, chiffrage Pennylane & tarifs</p>
+        </div>
 
-      <div class="choice-card purple" onclick="selectAdminActivity('vigne')">
-        <span class="icon">🍇</span>
-        <h3>Entreprise Vigne</h3>
-        <p>Analyse de rentabilité viticole & déclaration annuelle TVA (CA12)</p>
-      </div>
+        <div class="choice-card purple" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:12px 10px;" onclick="selectAdminActivity('vigne')">
+          <span class="icon" style="font-size:2.2rem; margin-bottom:6px;">🍇</span>
+          <h3 style="font-size:1rem; margin-bottom:4px;">Entreprise Vigne</h3>
+          <p style="font-size:0.74rem; line-height:1.25;">Rentabilité, Phytoviti & TVA</p>
+        </div>
 
-      <div class="choice-card blue" onclick="selectAdminActivity('garage')">
-        <span class="icon">🔧</span>
-        <h3>Garage Mateo</h3>
-        <p>Scan OR (anti-oubli & facture EBP), Réception véhicule & BL EBP</p>
-      </div>
+        <div class="choice-card blue" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:12px 10px;" onclick="selectAdminActivity('garage')">
+          <span class="icon" style="font-size:2.2rem; margin-bottom:6px;">🔧</span>
+          <h3 style="font-size:1rem; margin-bottom:4px;">Garage Mateo</h3>
+          <p style="font-size:0.74rem; line-height:1.25;">Scan OR, réception & BL EBP</p>
+        </div>
 
-      <div class="choice-card orange" onclick="selectAdminActivity('compta')">
-        <span class="icon">📊</span>
-        <h3>Intégration Compta</h3>
-        <p>Mise en forme relevés BP & CA, factures fournisseurs & Plan Comptable ACD</p>
+        <div class="choice-card orange" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:12px 10px;" onclick="selectAdminActivity('compta')">
+          <span class="icon" style="font-size:2.2rem; margin-bottom:6px;">📊</span>
+          <h3 style="font-size:1rem; margin-bottom:4px;">Intégration Compta</h3>
+          <p style="font-size:0.74rem; line-height:1.25;">Banque BP/CA, factures & ACD</p>
+        </div>
       </div>
     </div>
 
