@@ -4830,3 +4830,1948 @@
     }
   }
   
+// =========================================================
+  // MODULE COCKPIT ATELIER GARAGE MATEO (CHARLIE + JÉRÔME)
+  // =========================================================
+  let COCKPIT_DATA = { ors: [], equipe: [], badgesLibres: [], alertesBadges: [] };
+  let COCKPIT_CURRENT_OR = null;
+  let ckRecognition = null;
+  let ckActiveView = "accueil";
+
+  function switchCockpitView(view) {
+    ckActiveView = view;
+    const btnAcc = document.getElementById("ckTabBtn-accueil");
+    const btnAtl = document.getElementById("ckTabBtn-atelier");
+    btnAcc.className = view === "accueil" ? "btn btn-garage btn-small" : "btn btn-secondary btn-small";
+    btnAtl.className = view === "atelier" ? "btn btn-garage btn-small" : "btn btn-secondary btn-small";
+    btnAcc.style.width = "auto"; btnAcc.style.margin = "0";
+    btnAtl.style.width = "auto"; btnAtl.style.margin = "0";
+
+    document.getElementById("ckVueAccueil").style.display = view === "accueil" ? "block" : "none";
+    document.getElementById("ckVueAtelier").style.display = view === "atelier" ? "block" : "none";
+  }
+
+  async function loadCockpitData() {
+    document.getElementById("ckLoader").style.display = "block";
+    try {
+      COCKPIT_DATA = await callApi({ action: "getCockpitData" });
+      peuplerCockpitMecanos();
+      renderCockpitAccueil();
+      renderCockpitAtelier();
+      switchCockpitView(ckActiveView);
+    } catch (e) {
+      alert("Erreur Cockpit : " + e.message);
+    } finally {
+      document.getElementById("ckLoader").style.display = "none";
+    }
+  }
+
+  async function syncCockpitDrive() {
+    document.getElementById("ckLoader").innerText = "📥 Lecture des nouveaux PDF OR dans Drive...";
+    document.getElementById("ckLoader").style.display = "block";
+    try {
+      COCKPIT_DATA = await callApi({ action: "scannerNouveauxOR" });
+      peuplerCockpitMecanos();
+      renderCockpitAccueil();
+      renderCockpitAtelier();
+      switchCockpitView(ckActiveView);
+    } catch (e) {
+      alert("Erreur Sync OR : " + e.message);
+    } finally {
+      document.getElementById("ckLoader").style.display = "none";
+      document.getElementById("ckLoader").innerText = "🔧 Chargement du Cockpit Atelier...";
+    }
+  }
+
+  function peuplerCockpitMecanos() {
+    const sel = document.getElementById("ckFiltreMecano");
+    const valActuelle = sel.value;
+    sel.innerHTML = '<option value="TOUS">Tous les véhicules</option>';
+    (COCKPIT_DATA.equipe || []).filter(e => e.role === "Atelier").forEach(m => {
+      sel.innerHTML += `<option value="${m.prenom}">${m.prenom}</option>`;
+    });
+    if (currentUser && currentUser.role === "ATELIER") {
+      const existe = Array.from(sel.options).some(o => o.value === currentUser.name);
+      sel.value = existe ? currentUser.name : "TOUS";
+    } else {
+      sel.value = valActuelle || "TOUS";
+    }
+  }
+
+  function renderCockpitAccueil() {
+    const zoneUrg = document.getElementById("ckZoneUrgences");
+    const zoneBad = document.getElementById("ckZoneBadges");
+    const grilleAttendus = document.getElementById("ckGrilleAttendus");
+    const grilleAccueil = document.getElementById("ckGrilleAccueil");
+    zoneUrg.innerHTML = ""; zoneBad.innerHTML = ""; grilleAttendus.innerHTML = ""; grilleAccueil.innerHTML = "";
+
+    if ((COCKPIT_DATA.alertesBadges || []).length > 0) {
+      const liste = COCKPIT_DATA.alertesBadges.map(b => `Badge #${b.numero} (${b.statut} depuis ${b.jours} j)`).join(" • ");
+      zoneBad.innerHTML = `<div class="ck-badge-banner">🔑 <strong>Vérification Badges Traceurs (≥ 6 jours) :</strong> ${liste}</div>`;
+    }
+
+    const mecanos = (COCKPIT_DATA.equipe || []).filter(e => e.role === "Atelier");
+    const optsBadges = (COCKPIT_DATA.badgesLibres || []).map(b => `<option value="${b}">Badge #${b}</option>`).join("");
+
+    const orsAttendus = (COCKPIT_DATA.ors || []).filter(o => o.statut === "Attendu");
+    const orsPresents = (COCKPIT_DATA.ors || []).filter(o => o.statut !== "Attendu");
+
+    document.getElementById("ckBlocAttendus").style.display = orsAttendus.length > 0 ? "block" : "none";
+
+    orsAttendus.forEach(or => {
+      grilleAttendus.innerHTML += `
+        <div class="ck-card attendu">
+          <div class="ck-card-header">
+            <div>
+              <span class="ck-immat">${or.immat}</span>
+              <div class="ck-vehicule">${or.vehicule}</div>
+              <div class="ck-or-num">${or.idOR} • ${or.client}</div>
+            </div>
+            <span class="ck-tag statut Attendu">Attendu</span>
+          </div>
+          <div style="font-size:0.84rem; color:var(--muted);"><strong>Prévu :</strong> ${or.travauxBruts}</div>
+          <div style="margin-top:10px; padding-top:10px; border-top:1px solid #1e4656;">
+            <select id="ckSelBadArr_${or.rowIndex}">
+              <option value="">-- Choisir le badge clé --</option>
+              ${optsBadges}
+            </select>
+            <button type="button" class="btn btn-laurent" onclick="validerArriveeCockpit(${or.rowIndex}, '${or.idOR}')">🚗 Véhicule arrivé → Envoyer en atelier</button>
+          </div>
+        </div>`;
+    });
+
+    if (orsPresents.length === 0) {
+      grilleAccueil.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:0.86rem;">Aucun véhicule présent en atelier pour le moment.</div>`;
+    }
+
+    orsPresents.forEach(or => {
+      const isUrgent = (or.urgenceFlag === "OUI" && or.urgenceDecision === "En attente");
+      if (isUrgent) {
+        zoneUrg.innerHTML += `
+          <div class="ck-alert-banner">
+            <div style="font-size:0.98rem; font-weight:800;">🚨 URGENCE CHIFFRAGE : ${or.immat} (${or.vehicule}) — ${or.client}</div>
+            <p style="margin:6px 0; font-size:0.86rem;"><strong>Signalé par ${or.mecano} :</strong> "${or.urgenceDetail}"</p>
+            <div class="row2" style="margin-top:8px;">
+              <button type="button" class="btn btn-laurent" style="margin-top:0;" onclick="validerUrgenceCockpit(${or.rowIndex}, 'Accord client OK')">✅ Accord client OK</button>
+              <button type="button" class="btn btn-danger" style="margin-top:0;" onclick="validerUrgenceCockpit(${or.rowIndex}, 'Refusé')">❌ Refusé</button>
+            </div>
+          </div>`;
+      }
+
+      const optsMecano = mecanos.map(m => `<option value="${m.prenom}" ${or.mecano === m.prenom ? "selected" : ""}>${m.prenom}</option>`).join("");
+      let blocRapport = "";
+      if (or.rapportIA) {
+        blocRapport = `
+          <div style="margin-top:10px;">
+            <strong style="font-size:0.82rem; color:#81c784;">✨ Rapport IA prêt pour EBP :</strong>
+            <div class="ck-ebp-box" id="ckIa_${or.rowIndex}">${or.rapportIA}</div>
+            <button type="button" class="btn btn-primary" onclick="copierTexteCockpit('ckIa_${or.rowIndex}', this)">📋 Copier pour coller dans EBP</button>
+            <details style="margin-top:8px; font-size:0.8rem; color:var(--muted);">
+              <summary style="cursor:pointer;">Voir la dictée vocale brute du mécanicien</summary>
+              <div class="ck-ebp-box" style="font-size:0.8rem; color:var(--muted);">${or.dicteeBrute || "Aucune dictée"}</div>
+            </details>
+          </div>`;
+      }
+
+      grilleAccueil.innerHTML += `
+        <div class="ck-card ${isUrgent ? "urgent" : ""} ${or.statut === "Terminé" ? "termine" : ""}">
+          <div class="ck-card-header">
+            <div>
+              <span class="ck-immat">${or.immat}</span>
+              <div class="ck-vehicule">${or.vehicule}</div>
+              <div class="ck-or-num">${or.idOR} • ${or.client}</div>
+            </div>
+            <span class="ck-tag statut ${or.statut}">${or.statut}</span>
+          </div>
+          <div class="ck-tags">
+            <span class="ck-tag">👨‍🔧 ${or.mecano}</span>
+            ${or.badge ? `<span class="ck-tag badge">🔑 Badge #${or.badge}</span>` : ""}
+            ${or.lienPhotos ? `<a href="${or.lienPhotos}" target="_blank" class="ck-tag" style="text-decoration:none;">📷 Photos</a>` : ""}
+          </div>
+          <div style="font-size:0.84rem; color:var(--muted); margin-top:8px;"><strong>Demandé :</strong> ${or.travauxBruts}</div>
+          ${blocRapport}
+
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid #1e4656;">
+            <div class="row2">
+              <select id="ckSelMec_${or.rowIndex}">
+                <option value="À attribuer">-- Compagnon --</option>
+                ${optsMecano}
+              </select>
+              <select id="ckSelBad_${or.rowIndex}">
+                <option value="${or.badge || ""}">${or.badge ? "Badge #" + or.badge : "-- Badge clé --"}</option>
+                ${optsBadges}
+              </select>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="attribuerCockpit(${or.rowIndex}, '${or.idOR}')">Affecter véhicule & badge</button>
+            ${or.statut === "Terminé" ? `<button type="button" class="btn btn-laurent" onclick="archiverCockpit(${or.rowIndex}, '${or.badge}')">📁 Facturé dans EBP → Archiver & Libérer badge</button>` : ""}
+          </div>
+        </div>`;
+    });
+  }
+
+  function renderCockpitAtelier() {
+    const grille = document.getElementById("ckGrilleAtelier");
+    const filtre = document.getElementById("ckFiltreMecano").value;
+    grille.innerHTML = "";
+
+    const list = (COCKPIT_DATA.ors || [])
+      .filter(or => or.statut !== "Attendu")
+      .filter(or => filtre === "TOUS" || or.mecano === filtre);
+
+    if (list.length === 0) {
+      grille.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:0.86rem;">Aucun véhicule affecté dans cette vue.</div>`;
+      return;
+    }
+
+    list.forEach(or => {
+      const nbTotal = (or.checklist || []).length;
+      const nbFaits = (or.checklist || []).filter(c => c.statut !== "A_FAIRE").length;
+      grille.innerHTML += `
+        <div class="ck-card ${or.urgenceFlag === "OUI" ? "urgent" : ""} ${or.statut === "Terminé" ? "termine" : ""}" onclick="ouvrirModalCockpit(${or.rowIndex})" style="cursor:pointer;">
+          <div class="ck-card-header">
+            <div>
+              <span class="ck-immat">${or.immat}</span>
+              <div class="ck-vehicule">${or.vehicule}</div>
+              <div class="ck-or-num">${or.idOR} • ${or.mecano}</div>
+            </div>
+            <span class="ck-tag badge">${or.badge ? "🔑 #" + or.badge : "Sans badge"}</span>
+          </div>
+          <div style="font-weight:700; color:#81c784; font-size:0.88rem; margin:6px 0;">
+            📋 Points validés : ${nbFaits} / ${nbTotal}
+          </div>
+          <button type="button" class="btn btn-garage">Ouvrir la fiche de travail →</button>
+        </div>`;
+    });
+  }
+
+  function ouvrirModalCockpit(rowIndex) {
+    COCKPIT_CURRENT_OR = JSON.parse(JSON.stringify(COCKPIT_DATA.ors.find(o => o.rowIndex === rowIndex)));
+    document.getElementById("ckModTitre").innerText = `${COCKPIT_CURRENT_OR.immat} — ${COCKPIT_CURRENT_OR.vehicule}`;
+    document.getElementById("ckModSousTitre").innerText = `${COCKPIT_CURRENT_OR.idOR} | Client : ${COCKPIT_CURRENT_OR.client} ${COCKPIT_CURRENT_OR.badge ? "| Clé Badge #" + COCKPIT_CURRENT_OR.badge : ""}`;
+    document.getElementById("ckModDictee").value = COCKPIT_CURRENT_OR.dicteeBrute || "";
+    document.getElementById("ckModUrgenceTexte").value = COCKPIT_CURRENT_OR.urgenceDetail || "";
+    document.getElementById("ckModLienPhotos").href = COCKPIT_CURRENT_OR.lienPhotos || "#";
+
+    const boxRetour = document.getElementById("ckModAlerteRetour");
+    if (COCKPIT_CURRENT_OR.urgenceDecision && COCKPIT_CURRENT_OR.urgenceDecision !== "En attente") {
+      boxRetour.style.display = "block";
+      boxRetour.style.background = COCKPIT_CURRENT_OR.urgenceDecision === "Accord client OK" ? "#143d22" : "#3b1215";
+      boxRetour.style.color = COCKPIT_CURRENT_OR.urgenceDecision === "Accord client OK" ? "#81c784" : "#fecaca";
+      boxRetour.innerText = `Réponse Accueil sur l'urgence : ${COCKPIT_CURRENT_OR.urgenceDecision}`;
+    } else {
+      boxRetour.style.display = "none";
+    }
+
+    renderChecklistCockpit();
+    document.getElementById("ckModalAtelier").style.display = "block";
+  }
+
+  function fermerModalCockpit() {
+    document.getElementById("ckModalAtelier").style.display = "none";
+    COCKPIT_CURRENT_OR = null;
+  }
+
+  function renderChecklistCockpit() {
+    const cont = document.getElementById("ckModChecklist");
+    cont.innerHTML = "";
+    (COCKPIT_CURRENT_OR.checklist || []).forEach((item, idx) => {
+      cont.innerHTML += `
+        <div class="ck-checklist-item" id="ckChkItem_${idx}">
+          <div style="font-weight:600; font-size:0.9rem;">${idx + 1}. ${item.texte}</div>
+          <div class="ck-checklist-actions">
+            <button type="button" class="ck-chk-btn ${item.statut === "FAIT" ? "selected-FAIT" : ""}" onclick="setStatutPointCockpit(${idx}, 'FAIT')">✅ Fait</button>
+            <button type="button" class="ck-chk-btn ${item.statut === "PREVOIR" ? "selected-PREVOIR" : ""}" onclick="setStatutPointCockpit(${idx}, 'PREVOIR')">⏳ À prévoir</button>
+            <button type="button" class="ck-chk-btn ${item.statut === "RAS" ? "selected-RAS" : ""}" onclick="setStatutPointCockpit(${idx}, 'RAS')">❌ RAS</button>
+          </div>
+        </div>`;
+    });
+  }
+
+  function setStatutPointCockpit(idx, statut) {
+    COCKPIT_CURRENT_OR.checklist[idx].statut = statut;
+    renderChecklistCockpit();
+  }
+
+  async function enregistrerTravailCockpit(terminer) {
+    if (terminer) {
+      let manquant = false;
+      (COCKPIT_CURRENT_OR.checklist || []).forEach((item, idx) => {
+        if (item.statut === "A_FAIRE") {
+          document.getElementById(`ckChkItem_${idx}`).classList.add("missing");
+          manquant = true;
+        }
+      });
+      if (manquant) {
+        alert("⚠️ Impossible de terminer : merci de répondre à tous les points encadrés en rouge !");
+        return;
+      }
+    }
+
+    const btn = document.getElementById("ckBtnTerminerOR");
+    btn.disabled = true;
+    try {
+      COCKPIT_DATA = await callApi({
+        action: "cockpitSaveAtelier",
+        payload: {
+          rowIndex: COCKPIT_CURRENT_OR.rowIndex,
+          checklist: COCKPIT_CURRENT_OR.checklist,
+          dicteeBrute: document.getElementById("ckModDictee").value,
+          terminer: terminer
+        }
+      });
+      fermerModalCockpit();
+      renderCockpitAccueil();
+      renderCockpitAtelier();
+    } catch (e) {
+      alert("Erreur : " + e.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function envoyerUrgenceCockpit() {
+    const detail = document.getElementById("ckModUrgenceTexte").value.trim();
+    if (!detail) { alert("Merci de dicter ou décrire l'urgence avant d'alerter l'accueil."); return; }
+    try {
+      COCKPIT_DATA = await callApi({
+        action: "cockpitAlerteUrgence",
+        payload: {
+          rowIndex: COCKPIT_CURRENT_OR.rowIndex,
+          idOR: COCKPIT_CURRENT_OR.idOR,
+          immat: COCKPIT_CURRENT_OR.immat,
+          vehicule: COCKPIT_CURRENT_OR.vehicule,
+          mecano: COCKPIT_CURRENT_OR.mecano,
+          detailUrgence: detail
+        }
+      });
+      alert("🚨 Alerte envoyée à Jérôme et Charlie !");
+      fermerModalCockpit();
+      renderCockpitAccueil();
+      renderCockpitAtelier();
+    } catch (e) {
+      alert("Erreur : " + e.message);
+    }
+  }
+
+  async function validerArriveeCockpit(rowIndex, idOR) {
+    const badge = document.getElementById(`ckSelBadArr_${rowIndex}`).value;
+    try {
+      COCKPIT_DATA = await callApi({ action: "cockpitVehiculeArrive", rowIndex: rowIndex, numeroBadge: badge, idOR: idOR });
+      renderCockpitAccueil();
+      renderCockpitAtelier();
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  async function attribuerCockpit(rowIndex, idOR) {
+    const mecano = document.getElementById(`ckSelMec_${rowIndex}`).value;
+    const badge = document.getElementById(`ckSelBad_${rowIndex}`).value;
+    try {
+      COCKPIT_DATA = await callApi({ action: "cockpitAttribuer", rowIndex: rowIndex, mecano: mecano, numeroBadge: badge, idOR: idOR });
+      renderCockpitAccueil();
+      renderCockpitAtelier();
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  async function validerUrgenceCockpit(rowIndex, decision) {
+    try {
+      COCKPIT_DATA = await callApi({ action: "cockpitRepondreUrgence", rowIndex: rowIndex, decision: decision });
+      renderCockpitAccueil();
+      renderCockpitAtelier();
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  async function archiverCockpit(rowIndex, badge) {
+    if (!confirm("Confirmer que la facture est faite dans EBP et archiver cet OR ?")) return;
+    try {
+      COCKPIT_DATA = await callApi({ action: "cockpitArchiverOR", rowIndex: rowIndex, numeroBadge: badge });
+      renderCockpitAccueil();
+      renderCockpitAtelier();
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  function copierTexteCockpit(elementId, btn) {
+    const texte = document.getElementById(elementId).innerText;
+    navigator.clipboard.writeText(texte);
+    const old = btn.innerText;
+    btn.innerText = "✅ Copié ! Fais Ctrl+V dans EBP";
+    setTimeout(() => btn.innerText = old, 2500);
+  }
+
+  function toggleCockpitDictee(textareaId, btnId) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("La dictée vocale n'est pas supportée sur ce navigateur (utilise Chrome ou Edge).");
+      return;
+    }
+    const btn = document.getElementById(btnId);
+    if (ckRecognition) {
+      ckRecognition.stop();
+      ckRecognition = null;
+      btn.classList.remove("recording");
+      btn.innerText = "🎤 APPUYER POUR DICTER";
+      return;
+    }
+    ckRecognition = new SpeechRecognition();
+    ckRecognition.lang = "fr-FR";
+    ckRecognition.continuous = true;
+    ckRecognition.interimResults = false;
+
+    btn.classList.add("recording");
+    btn.innerText = "🔴 ÉCOUTE EN COURS... (Appuyer pour stopper)";
+
+    ckRecognition.onresult = (event) => {
+      const zone = document.getElementById(textareaId);
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          zone.value += (zone.value ? " " : "") + event.results[i][0].transcript;
+        }
+      }
+    };
+    ckRecognition.onend = () => {
+      btn.classList.remove("recording");
+      btn.innerText = "🎤 APPUYER POUR DICTER";
+      ckRecognition = null;
+    };
+    ckRecognition.start();
+  }
+
+  // =========================================================
+  // MÉMOIRE PARTAGÉE & ANALYSEUR EXCEL PENNYLANE
+  // =========================================================
+  function normalizeDateString(val) {
+    if (!val) return "";
+    if (val instanceof Date && !isNaN(val)) {
+      const d = String(val.getDate()).padStart(2, "0");
+      const m = String(val.getMonth() + 1).padStart(2, "0");
+      const y = val.getFullYear();
+      return `${d}/${m}/${y}`;
+    }
+    return String(val).trim();
+  }
+
+  function parsePennylaneDateToYM(val) {
+    const s = normalizeDateString(val);
+    if (!s) return null;
+    const m1 = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (m1) return `${m1[3]}-${m1[2]}`;
+    const m2 = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m2) return `${m2[1]}-${m2[2]}`;
+    return null;
+  }
+
+  function formatYM(ym) {
+    if (!ym || ym === "ALL") return "Cumul annuel complet";
+    const [y, m] = ym.split("-");
+    return `${MONTH_NAMES[m] || m} ${y}`;
+  }
+
+  function formatEur(n) {
+    return (Number(n) || 0).toFixed(2).replace(".", ",") + " €";
+  }
+
+  function mergeByKey(existingArr, newArr, keyFn) {
+    const map = new Map();
+    (existingArr || []).forEach(item => map.set(keyFn(item), item));
+    (newArr || []).forEach(item => map.set(keyFn(item), item));
+    return Array.from(map.values());
+  }
+
+  function replaceLinesForInvoices(existingLines, newLines) {
+    const newInvIds = new Set(newLines.map(l => String(l["Identifiant facture"] || "")));
+    const kept = (existingLines || []).filter(l => !newInvIds.has(String(l["Identifiant facture"] || "")));
+    return kept.concat(newLines);
+  }
+
+  async function fetchPennylaneMemory(target, forceNotify) {
+    const statusEl = document.getElementById(target + "MemoStatus");
+    statusEl.innerText = "⏳ Chargement depuis la mémoire...";
+    try {
+      const res = await callApi({ action: "loadPennylaneMemory", target: target });
+      const store = pennylaneStore[target];
+      store.loaded = true;
+      if (res.found && res.store) {
+        store.updatedAt = res.updatedAt || "";
+        store.salesHeaders = res.store.salesHeaders || [];
+        store.salesLines = res.store.salesLines || [];
+        store.purchaseHeaders = res.store.purchaseHeaders || [];
+        store.purchaseLines = res.store.purchaseLines || [];
+        store.transactions = res.store.transactions || [];
+        store.analyticalPurchases = res.store.analyticalPurchases || [];
+        statusEl.innerHTML = `✅ Mémoire chargée <span style="color:#81c784;">(MAJ : ${store.updatedAt})</span>`;
+        refreshPennylaneBadgesAndMonths(target);
+        if (forceNotify) alert("✅ Données rechargées depuis ton Google Sheet !");
+      } else {
+        statusEl.innerText = "ℹ️ Aucun export mémorisé pour le moment.";
+        if (forceNotify) alert("Aucun export enregistré pour le moment. Importe tes fichiers Excel une première fois.");
+      }
+    } catch (e) {
+      statusEl.innerText = "⚠️ Erreur lecture mémoire";
+      if (forceNotify) alert("Erreur : " + e.message);
+    }
+  }
+
+  async function persistPennylaneMemory(target) {
+    const statusEl = document.getElementById(target + "MemoStatus");
+    statusEl.innerText = "💾 Sauvegarde dans la mémoire partagée...";
+    const store = pennylaneStore[target];
+    try {
+      const payloadStore = {
+        salesHeaders: store.salesHeaders,
+        salesLines: store.salesLines,
+        purchaseHeaders: store.purchaseHeaders,
+        purchaseLines: store.purchaseLines,
+        transactions: store.transactions,
+        analyticalPurchases: store.analyticalPurchases
+      };
+      const res = await callApi({ action: "savePennylaneMemory", target: target, store: payloadStore });
+      store.updatedAt = res.updatedAt || "";
+      store.loaded = true;
+      statusEl.innerHTML = `✅ Mémoire à jour <span style="color:#81c784;">(${store.updatedAt})</span>`;
+    } catch (e) {
+      statusEl.innerText = "⚠️ Calcul affiché (erreur sauvegarde mémoire)";
+      console.error(e);
+    }
+  }
+
+  async function handlePennylaneUpload(input, target) {
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+
+    const store = pennylaneStore[target];
+
+    for (const file of files) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array", cellDates: true });
+
+      if (wb.SheetNames.includes("Transactions bancaires")) {
+        const rawTx = XLSX.utils.sheet_to_json(wb.Sheets["Transactions bancaires"], { defval: "" });
+        const cleanTx = rawTx.map(t => ({
+          "Date": normalizeDateString(t["Date"]),
+          "Libellé": String(t["Libellé"] || ""),
+          "Montant": Number(t["Montant"] || 0),
+          "Tiers": String(t["Tiers"] || ""),
+          "Justifié": String(t["Justifié"] || "")
+        }));
+        store.transactions = mergeByKey(store.transactions, cleanTx, t => `${t["Date"]}|${t["Montant"]}|${t["Libellé"]}`);
+      } else if (wb.SheetNames.includes("Factures") && wb.SheetNames.includes("Lignes de facture")) {
+        const rawHeaders = XLSX.utils.sheet_to_json(wb.Sheets["Factures"], { defval: "" });
+        const rawLines = XLSX.utils.sheet_to_json(wb.Sheets["Lignes de facture"], { defval: "" });
+        const rawAnal = wb.SheetNames.includes("Analytique")
+          ? XLSX.utils.sheet_to_json(wb.Sheets["Analytique"], { defval: "" })
+          : [];
+
+        const isSales = rawHeaders.length > 0 && ("Statut" in rawHeaders[0] || "Brouillon" in rawHeaders[0]);
+
+        if (isSales) {
+          const cleanHeaders = rawHeaders.map(h => ({
+            "Identifiant facture": String(h["Identifiant facture"] || ""),
+            "Numéro de facture": String(h["Numéro de facture"] || ""),
+            "Date": normalizeDateString(h["Date"]),
+            "Tiers": String(h["Tiers"] || ""),
+            "Total HT": Number(h["Total HT"] || 0),
+            "Total TVA": Number(h["Total TVA"] || 0),
+            "Total TTC": Number(h["Total TTC"] || 0),
+            "Statut": String(h["Statut"] || ""),
+            "Brouillon": String(h["Brouillon"] || ""),
+            "Date de paiement": normalizeDateString(h["Date de paiement"])
+          }));
+          const cleanLines = rawLines.map(l => ({
+            "Identifiant facture": String(l["Identifiant facture"] || ""),
+            "Date": normalizeDateString(l["Date"]),
+            "Libellé": String(l["Libellé"] || ""),
+            "Identifiant source produit": String(l["Identifiant source produit"] || ""),
+            "Compte comptable": String(l["Compte comptable"] || ""),
+            "Montant HT": Number(l["Montant HT"] || 0),
+            "TVA": Number(l["TVA"] || 0),
+            "Montant TTC": Number(l["Montant TTC"] || 0)
+          }));
+          store.salesHeaders = mergeByKey(store.salesHeaders, cleanHeaders, h => h["Identifiant facture"]);
+          store.salesLines = replaceLinesForInvoices(store.salesLines, cleanLines);
+        } else {
+          const cleanHeaders = rawHeaders.map(h => ({
+            "Identifiant facture": String(h["Identifiant facture"] || ""),
+            "Numéro de facture": String(h["Numéro de facture"] || ""),
+            "Date": normalizeDateString(h["Date"]),
+            "Tiers": String(h["Tiers"] || ""),
+            "Total HT": Number(h["Total HT"] || 0),
+            "Total TVA": Number(h["Total TVA"] || 0),
+            "Total TTC": Number(h["Total TTC"] || 0),
+            "Montant restant (TTC)": Number(h["Montant restant (TTC)"] || 0),
+            "Date de paiement": normalizeDateString(h["Date de paiement"])
+          }));
+          const cleanLines = rawLines.map(l => ({
+            "Identifiant facture": String(l["Identifiant facture"] || ""),
+            "Date": normalizeDateString(l["Date"]),
+            "Compte comptable": String(l["Compte comptable"] || ""),
+            "Montant HT": Number(l["Montant HT"] || 0),
+            "TVA": Number(l["TVA"] || 0),
+            "Montant TTC": Number(l["Montant TTC"] || 0)
+          }));
+          const cleanAnal = rawAnal.map(a => ({
+            "Identifiant facture": String(a["Identifiant facture"] || ""),
+            "Numéro de compte": String(a["Numéro de compte"] || ""),
+            "Débit": Number(a["Débit"] || 0),
+            "Crédit": Number(a["Crédit"] || 0)
+          }));
+
+          store.purchaseHeaders = mergeByKey(store.purchaseHeaders, cleanHeaders, h => h["Identifiant facture"]);
+          store.purchaseLines = replaceLinesForInvoices(store.purchaseLines, cleanLines);
+          if (cleanAnal.length > 0) {
+            store.analyticalPurchases = replaceLinesForInvoices(store.analyticalPurchases, cleanAnal);
+          }
+        }
+      }
+    }
+
+    input.value = "";
+    refreshPennylaneBadgesAndMonths(target);
+    await persistPennylaneMemory(target);
+  }
+
+  function refreshPennylaneBadgesAndMonths(target) {
+    const store = pennylaneStore[target];
+    const badgesEl = document.getElementById(target + "LoadedBadges");
+    badgesEl.innerHTML = "";
+
+    if (store.salesHeaders.length > 0) {
+      badgesEl.innerHTML += `<span class="file-badge">✅ Ventes (${store.salesHeaders.length} fact.)</span>`;
+    }
+    if (store.purchaseHeaders.length > 0) {
+      badgesEl.innerHTML += `<span class="file-badge">✅ Achats (${store.purchaseHeaders.length} fact.)</span>`;
+    }
+    if (store.transactions.length > 0) {
+      badgesEl.innerHTML += `<span class="file-badge">✅ Transactions (${store.transactions.length})</span>`;
+    }
+
+    if (target === "agri") {
+      const ymSet = new Set();
+      store.salesHeaders.forEach(r => {
+        const ym1 = parsePennylaneDateToYM(r["Date"]);
+        const ym2 = parsePennylaneDateToYM(r["Date de paiement"]);
+        if (ym1) ymSet.add(ym1);
+        if (ym2) ymSet.add(ym2);
+      });
+      store.purchaseHeaders.forEach(r => {
+        const ym = parsePennylaneDateToYM(r["Date"]);
+        if (ym) ymSet.add(ym);
+      });
+
+      const sortedYMs = Array.from(ymSet).sort().reverse();
+      const sel = document.getElementById("agriMonthSelect");
+      const prevVal = sel.value;
+      sel.innerHTML = `<option value="ALL">📅 Cumul annuel complet</option>`;
+      sortedYMs.forEach(ym => {
+        sel.innerHTML += `<option value="${ym}">${formatYM(ym)}</option>`;
+      });
+
+      if (prevVal && (prevVal === "ALL" || sortedYMs.includes(prevVal))) {
+        sel.value = prevVal;
+      } else if (sortedYMs.length > 0) {
+        sel.value = sortedYMs[0];
+      }
+
+      document.getElementById("agriControls").style.display = "block";
+      renderAgriProfitability();
+    } else {
+      renderVigneProfitability();
+    }
+  }
+
+  function classifyAgriSaleLine(line) {
+    const src = String(line["Identifiant source produit"] || "").trim().toUpperCase();
+    const lib = String(line["Libellé"] || "").trim().toLowerCase();
+    const compte = String(line["Compte comptable"] || "").trim();
+
+    if (src === "MO" || compte === "706000" || lib.includes("main d'oeuvre") || lib.includes("main-d'oeuvre")) {
+      return "MO";
+    }
+    if (src === "DÉPLACEMENT1" || src === "DEPLACEMENT1" || compte === "706100" || lib.includes("déplacement")) {
+      return "DEP";
+    }
+    if (compte.startsWith("706")) {
+      return "MO";
+    }
+    return "PIECES";
+  }
+
+  const URSSAF_HISTORIQUE_AGRI = {
+    "2025-11": { march: 301, prest: 840, cotis: 218 },
+    "2026-01": { march: 0, prest: 840, cotis: 185 },
+    "2026-02": { march: 1039, prest: 1000, cotis: 353 },
+    "2026-03": { march: 361, prest: 640, cotis: 187 },
+    "2026-04": { march: 1342, prest: 350, cotis: 249 },
+    "2026-05": { march: 4862, prest: 1975, cotis: 1058 },
+    "2026-06": { march: 3014, prest: 2200, cotis: 871 },
+    "2026-07": { march: 735, prest: 285, cotis: 156 },
+    "2026-08": { march: 1178, prest: 885, cotis: 346 },
+    "2026-09": { march: 0, prest: 0, cotis: 0 }
+  };
+
+  function renderAgriProfitability() {
+    const store = pennylaneStore.agri;
+    const ym = document.getElementById("agriMonthSelect").value;
+    document.getElementById("agriPeriodTitle").innerText = "📊 Résultat — " + formatYM(ym);
+
+    const invDateYM = {};
+    const validInvoiceIds = new Set();
+    const paidInvoiceIdsForMonth = new Set();
+
+    store.salesHeaders.forEach(inv => {
+      const id = String(inv["Identifiant facture"] || "");
+      const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
+      if (isDraft) return;
+
+      const dYM = parsePennylaneDateToYM(inv["Date"]);
+      invDateYM[id] = dYM;
+      if (ym === "ALL" || dYM === ym) validInvoiceIds.add(id);
+
+      const payYM = parsePennylaneDateToYM(inv["Date de paiement"]);
+      if (String(inv["Statut"]).toLowerCase() === "encaissée" && (ym === "ALL" || payYM === ym)) {
+        paidInvoiceIdsForMonth.add(id);
+      }
+    });
+
+    let caPieces = 0, caMO = 0, caDep = 0;
+    let encaisseMarch = 0, encaissePrest = 0;
+
+    Object.entries(URSSAF_HISTORIQUE_AGRI).forEach(([histYM, h]) => {
+      if (histYM >= "2026-08") return;
+      if (ym === "ALL" || ym === histYM) {
+        caPieces += h.march;
+        caMO += h.prest;
+      }
+    });
+
+    store.salesLines.forEach(l => {
+      const id = String(l["Identifiant facture"] || "");
+      const dYM = invDateYM[id] || parsePennylaneDateToYM(l["Date"]);
+      const mt = Number(l["Montant HT"] || l["Montant TTC"] || 0);
+      const cat = classifyAgriSaleLine(l);
+
+      if (validInvoiceIds.has(id) && dYM && dYM >= "2026-08") {
+        if (cat === "MO") caMO += mt;
+        else if (cat === "DEP") caDep += mt;
+        else caPieces += mt;
+      }
+
+      if (paidInvoiceIdsForMonth.has(id)) {
+        if (cat === "PIECES") encaisseMarch += mt;
+        else encaissePrest += mt;
+      }
+    });
+
+    const caTotal = caPieces + caMO + caDep;
+
+    let achatsPieces = 0;
+    let fraisGeneraux = 0;
+
+    store.purchaseLines.forEach(l => {
+      const pYM = parsePennylaneDateToYM(l["Date"]);
+      if (ym !== "ALL" && pYM !== ym) return;
+
+      const compte = String(l["Compte comptable"] || "").trim();
+      const tiers = String(l["Tiers"] || "").trim().toUpperCase();
+      const ttc = Number(l["Montant TTC"] || 0);
+
+      if (compte.startsWith("645") || tiers.includes("URSSAF")) {
+        return;
+      } else if (compte.startsWith("601") || compte.startsWith("607")) {
+        achatsPieces += ttc;
+      } else {
+        fraisGeneraux += ttc;
+      }
+    });
+
+    let cbNonJustifiees = 0;
+    const missingReceipts = [];
+    store.transactions.forEach(tx => {
+      const tYM = parsePennylaneDateToYM(tx["Date"]);
+      if (ym !== "ALL" && tYM !== ym) return;
+      const mt = Number(tx["Montant"] || 0);
+      if (mt < 0 && String(tx["Justifié"]).trim().toLowerCase() === "non") {
+        cbNonJustifiees += Math.abs(mt);
+        missingReceipts.push(`${tx["Libellé"]} (${Math.abs(mt).toFixed(2)} €)`);
+      }
+    });
+
+    let cotisURSSAF = 0;
+    if (ym === "ALL") {
+      Object.entries(URSSAF_HISTORIQUE_AGRI).forEach(([histYM, h]) => {
+        if (histYM.startsWith("2026-")) cotisURSSAF += h.cotis;
+      });
+      store.salesLines.forEach(l => {
+        const id = String(l["Identifiant facture"] || "");
+        const dYM = invDateYM[id] || parsePennylaneDateToYM(l["Date"]);
+        if (validInvoiceIds.has(id) && dYM && dYM >= "2026-10") {
+          const mt = Number(l["Montant HT"] || l["Montant TTC"] || 0);
+          const cat = classifyAgriSaleLine(l);
+          cotisURSSAF += mt * (cat === "PIECES" ? URSSAF_MARCH_RATE : URSSAF_PREST_RATE);
+        }
+      });
+    } else if (URSSAF_HISTORIQUE_AGRI[ym]) {
+      cotisURSSAF = URSSAF_HISTORIQUE_AGRI[ym].cotis;
+    } else {
+      cotisURSSAF = (caPieces * URSSAF_MARCH_RATE) + ((caMO + caDep) * URSSAF_PREST_RATE);
+    }
+
+    const margePieces = caPieces - achatsPieces;
+    const beneficeNet = caTotal - achatsPieces - fraisGeneraux - cbNonJustifiees - cotisURSSAF;
+
+    const body = document.getElementById("agriPnlBody");
+    body.innerHTML = `
+      <div class="pnl-section-title">Chiffre d'affaires (URSSAF Janv-Juil + Pennylane)</div>
+      <div class="pnl-line"><span>Vente de pièces & fournitures (707)</span><strong>${formatEur(caPieces)}</strong></div>
+      <div class="pnl-line"><span>Main-d'œuvre (706000)</span><strong>${formatEur(caMO)}</strong></div>
+      <div class="pnl-line"><span>Forfaits déplacement (706100)</span><strong>${formatEur(caDep)}</strong></div>
+      <div class="pnl-line total"><span>Total CA</span><span style="color:var(--accent);">${formatEur(caTotal)}</span></div>
+
+      <div class="pnl-section-title">Achats & Charges de la période (TTC)</div>
+      <div class="pnl-line"><span>Achats de pièces (601 / 607)</span><span style="color:#ff8a80;">- ${formatEur(achatsPieces)}</span></div>
+      <div class="pnl-line sub"><span>↳ Marge brute sur pièces</span><span>${formatEur(margePieces)}</span></div>
+      <div class="pnl-line"><span>Frais généraux facturés (outillage, entretien...)</span><span style="color:#ff8a80;">- ${formatEur(fraisGeneraux)}</span></div>
+      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture dans Pennylane</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
+      <div class="pnl-line"><span>Cotisations URSSAF du mois (réelles ou estimées)</span><span style="color:#ff8a80;">- ${formatEur(cotisURSSAF)}</span></div>
+
+      <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
+        <span>Bénéfice net réel</span>
+        <span style="color:${beneficeNet >= 0 ? '#81c784' : '#ff8a80'};">${beneficeNet >= 0 ? '+' : ''}${formatEur(beneficeNet)}</span>
+      </div>
+      ${missingReceipts.length > 0 ? `<div style="margin-top:10px; font-size:0.76rem; color:#ffcc80; background:#2b2110; padding:8px; border-radius:8px;">⚠️ Justificatifs manquants détectés : ${missingReceipts.join(" • ")}</div>` : ''}
+    `;
+
+    const histMonth = URSSAF_HISTORIQUE_AGRI[ym];
+    const roundMarch = histMonth ? histMonth.march : Math.round(encaisseMarch);
+    const roundPrest = histMonth ? histMonth.prest : Math.round(encaissePrest);
+    const cotisMarch = Math.round(roundMarch * URSSAF_MARCH_RATE);
+    const cotisPrest = Math.round(roundPrest * URSSAF_PREST_RATE);
+
+    document.getElementById("urssafSubtitle").innerText = histMonth
+      ? `✅ Déclaration déjà effectuée pour : ${formatYM(ym)}`
+      : `Basé sur les ${paidInvoiceIdsForMonth.size} facture(s) encaissée(s) sur : ${formatYM(ym)}`;
+
+    const elMarch = document.getElementById("uValMarch");
+    elMarch.innerText = roundMarch + " €";
+    elMarch.dataset.raw = String(roundMarch);
+    document.getElementById("uCotisMarch").innerText = `Cotisations (12,4 %) : ~${cotisMarch} €`;
+
+    const elPrest = document.getElementById("uValPrest");
+    elPrest.innerText = roundPrest + " €";
+    elPrest.dataset.raw = String(roundPrest);
+    document.getElementById("uCotisPrest").innerText = `Cotisations (21,3 %) : ~${cotisPrest} €`;
+
+    document.getElementById("uTotalCotis").innerText = histMonth
+      ? `${histMonth.cotis} € (payé)`
+      : `${cotisMarch + cotisPrest} €`;
+    document.getElementById("agriResultsCard").style.display = "block";
+  }
+
+  function toggleUrssafPanel() {
+    const p = document.getElementById("urssafPanel");
+    p.style.display = (p.style.display === "" || p.style.display === "none") ? "block" : "none";
+  }
+
+  // =========================================================
+  // MODULE ENTREPRISE VIGNE
+  // =========================================================
+  let vigneAllData = { parcelles: [], stock: [], carnetPending: [], vendanges: [] };
+
+  function switchVigneSubTab(sub) {
+    ["compta", "phyto", "vend"].forEach(k => {
+      document.getElementById("vSub-" + k).style.display = (k === sub) ? "block" : "none";
+      document.getElementById("vSubBtn-" + k).style.border = (k === sub) ? "2px solid #ce93d8" : "1px solid #2b5869";
+    });
+    if (sub === "phyto" || sub === "vend") loadVigneAllData();
+  }
+
+  async function loadVigneAllData() {
+    try {
+      vigneAllData = await callApi({ action: "getVigneData" });
+      renderPhytovitiPendingAndStock();
+      renderVendangesUI();
+      renderLaurentParcellesAndStock();
+    } catch (e) { console.error(e); }
+  }
+
+  function openLaurentCarnetVigne() {
+    const today = new Date();
+    document.getElementById("lvDate").value = String(today.getDate()).padStart(2, "0") + "/" + String(today.getMonth() + 1).padStart(2, "0") + "/" + today.getFullYear();
+    switchTab("laurent-vigne");
+    loadVigneAllData();
+  }
+
+  function toggleLaurentVigneType() {
+    const t = document.getElementById("lvType").value;
+    document.getElementById("lvBlocTravail").style.display = (t === "TRAVAIL") ? "block" : "none";
+    document.getElementById("lvBlocTraitement").style.display = (t === "TRAITEMENT") ? "block" : "none";
+  }
+
+  function renderLaurentParcellesAndStock() {
+    const box = document.getElementById("lvParcellesList");
+    if (box) {
+      box.innerHTML = (vigneAllData.parcelles || []).map(p => `
+        <label style="display:flex; align-items:center; gap:8px; margin:4px 0; color:#fff; font-size:0.84rem; cursor:pointer;">
+          <input type="checkbox" class="lv-parc-chk" value="${p.id}" data-nom="${p.nom}" data-surf="${p.surface}" onchange="recalcLaurentSurface()">
+          <span><b>${p.nom}</b> (${p.cepage} • ${p.surface.toFixed(2)} ha)</span>
+        </label>
+      `).join("");
+    }
+
+    const sel = document.getElementById("lvProduitSelect");
+    if (sel) {
+      sel.innerHTML = `<option value="">-- Choisir un produit --</option>` +
+        (vigneAllData.stock || []).map(s => `<option value="${s.nom}" data-unite="${s.unite}" data-qte="${s.qte}">${s.nom} (Stock: ${s.qte} ${s.unite})</option>`).join("");
+    }
+  }
+
+  function recalcLaurentSurface() {
+    let tot = 0;
+    document.querySelectorAll(".lv-parc-chk:checked").forEach(c => { tot += Number(c.dataset.surf) || 0; });
+    document.getElementById("lvSurfaceTot").innerText = tot.toFixed(2).replace(".", ",") + " ha";
+    recalcLaurentDoseHa();
+  }
+
+  function recalcLaurentDoseHa() {
+    let surf = 0;
+    document.querySelectorAll(".lv-parc-chk:checked").forEach(c => { surf += Number(c.dataset.surf) || 0; });
+    const qte = parseFloat(document.getElementById("lvQteProduit").value) || 0;
+    const sel = document.getElementById("lvProduitSelect");
+    const opt = sel.options[sel.selectedIndex];
+    const unite = opt ? (opt.dataset.unite || "L") : "L";
+    const disp = document.getElementById("lvDoseHaDisplay");
+    if (surf > 0 && qte > 0) {
+      disp.value = (qte / surf).toFixed(2).replace(".", ",") + " " + unite + "/ha";
+    } else {
+      disp.value = "";
+    }
+  }
+
+  async function submitLaurentCarnetVigne() {
+    const type = document.getElementById("lvType").value;
+    const ids = [], noms = [];
+    let surf = 0;
+    document.querySelectorAll(".lv-parc-chk:checked").forEach(c => {
+      ids.push(c.value); noms.push(c.dataset.nom); surf += Number(c.dataset.surf) || 0;
+    });
+    if (ids.length === 0) return alert("Sélectionne au moins une parcelle !");
+
+    const prodSel = document.getElementById("lvProduitSelect");
+    const opt = prodSel.options[prodSel.selectedIndex];
+    const produitNom = prodSel.value;
+    const unite = opt ? (opt.dataset.unite || "L") : "";
+    const qte = parseFloat(document.getElementById("lvQteProduit").value) || 0;
+
+    const btn = document.getElementById("btnSaveCarnetVigne");
+    btn.disabled = true; btn.innerText = "⏳ Enregistrement...";
+    try {
+      const res = await callApi({
+        action: "saveCarnetVigne",
+        entry: {
+          date: document.getElementById("lvDate").value,
+          type: type,
+          parcellesIds: ids.join(", "),
+          parcellesNoms: noms.join(", "),
+          surface: Math.round(surf * 10000) / 10000,
+          detail: type === "TRAVAIL" ? document.getElementById("lvTravailSelect").value : produitNom,
+          produitNom: produitNom,
+          qte: type === "TRAITEMENT" ? qte : 0,
+          unite: type === "TRAITEMENT" ? unite : "",
+          doseHa: type === "TRAITEMENT" ? document.getElementById("lvDoseHaDisplay").value : "",
+          notes: document.getElementById("lvNotes").value
+        }
+      });
+      vigneAllData = res.vigneData;
+      alert("✅ Intervention enregistrée dans le carnet pour Charlie !");
+      document.querySelectorAll(".lv-parc-chk").forEach(c => c.checked = false);
+      document.getElementById("lvQteProduit").value = "";
+      document.getElementById("lvNotes").value = "";
+      recalcLaurentSurface();
+      renderLaurentParcellesAndStock();
+    } catch (e) { alert("Erreur : " + e.message); }
+    finally { btn.disabled = false; btn.innerText = "📤 Enregistrer pour Charlie (Phytoviti)"; }
+  }
+
+  function renderPhytovitiPendingAndStock() {
+    const listEl = document.getElementById("phytovitiPendingList");
+    const stockEl = document.getElementById("phytoStockList");
+    if (!listEl || !stockEl) return;
+
+    const items = vigneAllData.carnetPending || [];
+    if (items.length === 0) {
+      listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--muted);">✅ Tout est à jour sur Phytoviti !</div>`;
+    } else {
+      listEl.innerHTML = items.map(it => {
+        let alertHtml = "";
+        if (it.type === "TRAITEMENT") {
+          const prodInfo = (vigneAllData.stock || []).find(s => s.nom.toUpperCase() === it.detail.toUpperCase());
+          alertHtml = prodInfo
+            ? `<div style="margin-top:6px; padding:8px; background:#2b1a36; border-left:3px solid #ce93d8; border-radius:6px; font-size:0.78rem;">
+                <div>🧪 <b>Fonction :</b> ${prodInfo.fonction || "Non précisée"} ${prodInfo.amm ? "(AMM " + prodInfo.amm + ")" : ""}</div>
+                <div>📋 <b>Usage Phytoviti :</b> ${prodInfo.usage || "Vigne"}</div>
+                <div>⚖️ <b>Dose :</b> ${it.qte} ${it.unite} soit <b>${it.doseHa}</b> ${prodInfo.doseMax ? "(Max: " + prodInfo.doseMax + ")" : ""}</div>
+              </div>`
+            : `<div style="margin-top:6px; padding:6px; background:#2b2110; color:#ffcc80; border-radius:6px; font-size:0.76rem;">⚠️ Produit hors stock : ${it.detail} (${it.qte} ${it.unite} • ${it.doseHa})</div>`;
+        }
+        return `
+          <div class="piece-item" style="border-left-color:${it.type === 'TRAITEMENT' ? '#ce93d8' : '#81c784'};">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${it.date} — ${it.type === 'TRAITEMENT' ? '🧪 ' + it.detail : '✂️ ' + it.detail}</strong>
+              <button type="button" class="btn-del" style="background:var(--ok);" onclick="validatePhytovitiLine(${it.row})">✅ Saisi</button>
+            </div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:3px;">Parcelles (${it.surface.toFixed(2)} ha) : ${it.parcellesNoms}</div>
+            ${it.notes ? `<div style="font-size:0.76rem; color:#fff; margin-top:2px;">📝 ${it.notes}</div>` : ""}
+            ${alertHtml}
+          </div>`;
+      }).join("");
+    }
+
+    const stocks = vigneAllData.stock || [];
+    stockEl.innerHTML = stocks.length === 0
+      ? `<div style="font-size:0.84rem; color:var(--muted);">Aucun produit enregistré. Scanne un BL ci-dessus.</div>`
+      : stocks.map(s => `
+        <div class="pnl-line" style="flex-direction:column; gap:2px;">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${s.nom} ${s.amm ? '<span style="font-size:0.72rem; color:var(--muted);">(AMM ' + s.amm + ')</span>' : ''}</strong>
+            <strong style="color:${s.qte <= 0 ? '#ff8a80' : '#81c784'};">${s.qte} ${s.unite}</strong>
+          </div>
+          <div style="font-size:0.75rem; color:#e1bee7;">${s.fonction} • ${s.usage}</div>
+        </div>
+      `).join("");
+  }
+
+  async function validatePhytovitiLine(row) {
+    try {
+      const res = await callApi({ action: "markPhytovitiDone", row: row });
+      vigneAllData = res.vigneData;
+      renderPhytovitiPendingAndStock();
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  function handlePhytoBLFile(input) {
+    if (!input.files[0]) return;
+    document.getElementById("loaderPhytoBL").style.display = "block";
+    document.getElementById("resultPhytoBL").style.display = "none";
+
+    prepareFile(input.files[0], async (b64, mime) => {
+      try {
+        const res = await callApi({ action: "analyzePhytoBL", base64: b64, mimeType: mime });
+        document.getElementById("phytoFournisseur").value = res.fournisseur || "";
+        const cont = document.getElementById("phytoBLContainer");
+        cont.innerHTML = (res.produits || []).map(p => `
+          <div class="piece-item" style="border-left-color:#ce93d8;">
+            <input type="text" class="ph-nom" value="${(p.nom || "").replace(/"/g, '&quot;')}" placeholder="Nom produit">
+            <div class="row2" style="margin-top:6px;">
+              <input type="text" class="ph-amm" value="${p.amm || ""}" placeholder="N° AMM">
+              <div class="row2" style="gap:4px;">
+                <input type="number" step="0.01" class="ph-qte" value="${p.qte || 0}">
+                <input type="text" class="ph-unite" value="${p.unite || "L"}">
+              </div>
+            </div>
+            <input type="text" class="ph-fonc" style="margin-top:6px;" value="${(p.fonction || "").replace(/"/g, '&quot;')}" placeholder="Fonction (Mildiou, Oïdium...)">
+            <input type="text" class="ph-usage" style="margin-top:6px; font-size:0.82rem;" value="${(p.usage_phytoviti || "").replace(/"/g, '&quot;')}" placeholder="Usage Phytoviti">
+            <input type="hidden" class="ph-max" value="${p.dose_max || ""}">
+            <input type="hidden" class="ph-dar" value="${p.dar || 0}">
+          </div>
+        `).join("");
+        document.getElementById("resultPhytoBL").style.display = "block";
+      } catch (e) { alert("Erreur : " + e.message); }
+      finally { document.getElementById("loaderPhytoBL").style.display = "none"; input.value = ""; }
+    });
+  }
+
+  async function savePhytoBLToSheet() {
+    const items = [];
+    document.querySelectorAll("#phytoBLContainer .piece-item").forEach(div => {
+      items.push({
+        nom: div.querySelector(".ph-nom").value,
+        amm: div.querySelector(".ph-amm").value,
+        qte: parseFloat(div.querySelector(".ph-qte").value) || 0,
+        unite: div.querySelector(".ph-unite").value,
+        fonction: div.querySelector(".ph-fonc").value,
+        usage_phytoviti: div.querySelector(".ph-usage").value,
+        dose_max: div.querySelector(".ph-max").value,
+        dar: parseInt(div.querySelector(".ph-dar").value, 10) || 0
+      });
+    });
+    try {
+      const res = await callApi({ action: "savePhytoStock", fournisseur: document.getElementById("phytoFournisseur").value, produits: items });
+      vigneAllData = res.vigneData;
+      document.getElementById("resultPhytoBL").style.display = "none";
+      renderPhytovitiPendingAndStock();
+      alert("✅ Stock phyto et fiches Phytoviti mis à jour !");
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  function renderVendangesUI() {
+    const today = new Date();
+    const dStr = String(today.getDate()).padStart(2, "0") + "/" + String(today.getMonth() + 1).padStart(2, "0") + "/" + today.getFullYear();
+    const dateInp = document.getElementById("vendDate");
+    if (dateInp && !dateInp.value) dateInp.value = dStr;
+
+    const pBox = document.getElementById("vendParcellesBox");
+    if (pBox) {
+      pBox.innerHTML = (vigneAllData.parcelles || []).map(p => `
+        <label style="display:flex; align-items:center; gap:8px; margin:3px 0; color:#fff; font-size:0.82rem; cursor:pointer;">
+          <input type="checkbox" class="vend-parc-chk" value="${p.nom} (${p.cepage})">
+          <span><b>${p.nom}</b> — ${p.cepage} (${p.surface.toFixed(2)} ha)</span>
+        </label>
+      `).join("");
+    }
+
+    const histEl = document.getElementById("vendHistoriqueList");
+    if (histEl) {
+      const list = vigneAllData.vendanges || [];
+      histEl.innerHTML = list.length === 0
+        ? `<div style="font-size:0.84rem; color:var(--muted);">Aucune journée enregistrée.</div>`
+        : list.map(v => `
+          <div class="pnl-line" style="flex-direction:column; gap:2px;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${v.date} (${v.debut || "--"} → ${v.fin || "--"})</strong>
+              <strong style="color:#81c784;">${v.dureeNet.toFixed(2)} h</strong>
+            </div>
+            <div style="font-size:0.76rem; color:var(--muted);">${v.mode} • ${v.parcelles || "Parcelles non précisées"}</div>
+            ${v.equipe ? `<div style="font-size:0.74rem; color:#ce93d8;">👥 ${v.equipe}</div>` : ""}
+          </div>
+        `).join("");
+    }
+  }
+
+  function stampNow(fieldId) {
+    const now = new Date();
+    document.getElementById(fieldId).value = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    recalcVendangeHours();
+  }
+
+  function parseHHMM(s) {
+    const m = String(s || "").trim().match(/^(\d{1,2})[:hH](\d{2})$/);
+    return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : null;
+  }
+
+  function recalcVendangeHours() {
+    const d = parseHHMM(document.getElementById("vendDebut").value);
+    const f = parseHHMM(document.getElementById("vendFin").value);
+    const pd = parseHHMM(document.getElementById("vendPauseDeb").value);
+    const pf = parseHHMM(document.getElementById("vendPauseFin").value);
+
+    let netMin = 0;
+    if (d !== null && f !== null && f > d) {
+      netMin = f - d;
+      if (pd !== null && pf !== null && pf > pd) netMin -= (pf - pd);
+    }
+    const hrs = Math.max(0, Math.round((netMin / 60) * 100) / 100);
+    document.getElementById("vendDureeDisplay").innerText = hrs.toFixed(2).replace(".", ",") + " h";
+    document.getElementById("vendDureeDisplay").dataset.raw = String(hrs);
+  }
+
+  async function saveVendangeDay() {
+    const parcs = [];
+    document.querySelectorAll(".vend-parc-chk:checked").forEach(c => parcs.push(c.value));
+    recalcVendangeHours();
+    try {
+      const res = await callApi({
+        action: "saveVendangePointage",
+        data: {
+          date: document.getElementById("vendDate").value,
+          debut: document.getElementById("vendDebut").value,
+          pauseDebut: document.getElementById("vendPauseDeb").value,
+          pauseFin: document.getElementById("vendPauseFin").value,
+          fin: document.getElementById("vendFin").value,
+          dureeNet: parseFloat(document.getElementById("vendDureeDisplay").dataset.raw) || 0,
+          parcelles: parcs.join(", "),
+          mode: document.getElementById("vendMode").value,
+          equipe: document.getElementById("vendEquipe").value
+        }
+      });
+      vigneAllData = res.vigneData;
+      renderVendangesUI();
+      alert("✅ Journée de vendanges enregistrée !");
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  let vigne2026RecettesHT = 0;
+
+  function inferRecolteFromDate(dateStr) {
+    const ym = parsePennylaneDateToYM(dateStr);
+    if (!ym) return "2026";
+    const [yStr, mStr] = ym.split("-");
+    const y = parseInt(yStr, 10);
+    const m = parseInt(mStr, 10);
+    return String(m >= 10 ? y + 1 : y);
+  }
+
+  function renderVigneProfitability() {
+    const store = pennylaneStore.vigne;
+    document.getElementById("vigneTvaSection").style.display = "block";
+    document.getElementById("vigneRecolteSection").style.display = "block";
+
+    const yearSet = new Set(["2026"]);
+    store.salesHeaders.forEach(h => { const ym = parsePennylaneDateToYM(h["Date"]); if (ym) yearSet.add(ym.split("-")[0]); });
+    store.purchaseHeaders.forEach(h => { const ym = parsePennylaneDateToYM(h["Date"]); if (ym) yearSet.add(ym.split("-")[0]); });
+    const ySel = document.getElementById("vigneTvaYearSelect");
+    const prevY = ySel.value;
+    ySel.innerHTML = Array.from(yearSet).sort().reverse().map(y => `<option value="${y}">Année civile ${y} (Janvier → Décembre)</option>`).join("");
+    if (prevY && yearSet.has(prevY)) ySel.value = prevY;
+
+    const targetRecolte = document.getElementById("vigneRecolteSelect").value;
+    let produitsHT = 0;
+    vigne2026RecettesHT = 0;
+
+    store.salesHeaders.forEach(inv => {
+      const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
+      if (isDraft) return;
+      const ht = Number(inv["Total HT"] || 0);
+      const ym = parsePennylaneDateToYM(inv["Date"]);
+      if (ym && ym.startsWith("2026-")) vigne2026RecettesHT += ht;
+
+      const rec = inferRecolteFromDate(inv["Date"]);
+      if (targetRecolte === "ALL" || rec === targetRecolte) produitsHT += ht;
+    });
+
+    let chargesHT = 0;
+    store.purchaseHeaders.forEach(inv => {
+      const rec = inferRecolteFromDate(inv["Date"]);
+      if (targetRecolte === "ALL" || rec === targetRecolte) {
+        chargesHT += Number(inv["Total HT"] || 0);
+      }
+    });
+
+    let cbNonJustifiees = 0;
+    store.transactions.forEach(tx => {
+      const rec = inferRecolteFromDate(tx["Date"]);
+      if (targetRecolte !== "ALL" && rec !== targetRecolte) return;
+      const mt = Number(tx["Montant"] || 0);
+      const lib = String(tx["Libellé"] || "").toUpperCase();
+      if (mt < 0 && lib.includes("CARTE") && String(tx["Justifié"]).trim().toLowerCase() === "non") {
+        cbNonJustifiees += Math.abs(mt);
+      }
+    });
+
+    const resultat = produitsHT - chargesHT - cbNonJustifiees;
+    document.getElementById("vignePnlBody").innerHTML = `
+      <div class="pnl-line"><span>Produits & ventes récolte (HT)</span><strong style="color:#ce93d8;">${formatEur(produitsHT)}</strong></div>
+      <div class="pnl-line"><span>Charges & achats récolte (HT)</span><span style="color:#ff8a80;">- ${formatEur(chargesHT)}</span></div>
+      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
+      <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
+        <span>Résultat de la récolte (HT)</span>
+        <span style="color:${resultat >= 0 ? '#81c784' : '#ff8a80'};">${resultat >= 0 ? '+' : ''}${formatEur(resultat)}</span>
+      </div>
+    `;
+
+    updateMicroBaGauge();
+    computeAnnualVigneTVA();
+  }
+
+  function updateMicroBaGauge() {
+    const r24 = parseFloat(document.getElementById("microBa2024").value) || 0;
+    const r25 = parseFloat(document.getElementById("microBa2025").value) || 0;
+    const r26 = vigne2026RecettesHT;
+    const moyenne = Math.round(((r24 + r25 + r26) / 3) * 100) / 100;
+    const PLAFOND_MICRO_BA = 120000;
+    const pct = Math.min(100, Math.round((moyenne / PLAFOND_MICRO_BA) * 100));
+    const col = pct >= 85 ? "#ff8a80" : (pct >= 70 ? "#f5b027" : "#81c784");
+
+    document.getElementById("microBaGaugeResult").innerHTML = `
+      <div style="font-size:0.8rem; display:flex; justify-content:space-between; margin-bottom:4px;">
+        <span>Moyenne triennale (2024–2026)</span>
+        <strong>${formatEur(moyenne)} / 120 000 € (${pct}%)</strong>
+      </div>
+      <div style="background:#163845; height:8px; border-radius:4px; overflow:hidden;">
+        <div style="width:${pct}%; background:${col}; height:100%;"></div>
+      </div>
+      <div style="font-size:0.74rem; color:var(--muted); margin-top:6px;">
+        Recettes 2026 prises en compte : <b>${formatEur(r26)}</b> • Marge restante : <b>${formatEur(Math.max(0, PLAFOND_MICRO_BA - moyenne))}</b>
+      </div>
+    `;
+  }
+
+  function computeAnnualVigneTVA() {
+    const store = pennylaneStore.vigne;
+    const targetYear = document.getElementById("vigneTvaYearSelect").value || "2026";
+
+    const validSalesIds = new Set();
+    store.salesHeaders.forEach(inv => {
+      const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
+      const ym = parsePennylaneDateToYM(inv["Date"]);
+      if (!isDraft && ym && ym.startsWith(targetYear + "-")) {
+        validSalesIds.add(String(inv["Identifiant facture"] || ""));
+      }
+    });
+
+    let baseTaxableHT = 0, baseNonTaxableHT = 0, tvaCollectee = 0;
+    store.salesLines.forEach(l => {
+      if (!validSalesIds.has(String(l["Identifiant facture"] || ""))) return;
+      const ht = Number(l["Montant HT"] || 0);
+      const tva = Number(l["TVA"] || 0);
+      if (Math.abs(tva) > 0.001) { baseTaxableHT += ht; tvaCollectee += tva; }
+      else { baseNonTaxableHT += ht; }
+    });
+
+    const paidPurchaseIds = new Set();
+    const yearPurchaseIds = new Set();
+    store.purchaseHeaders.forEach(inv => {
+      const id = String(inv["Identifiant facture"] || "");
+      const ym = parsePennylaneDateToYM(inv["Date"]);
+      if (ym && ym.startsWith(targetYear + "-")) yearPurchaseIds.add(id);
+
+      const hasPayDate = String(inv["Date de paiement"] || "").trim() !== "";
+      const restant = Number(inv["Montant restant (TTC)"] || 0);
+      if (hasPayDate || Math.abs(restant) < 0.01) paidPurchaseIds.add(id);
+    });
+
+    let tvaDedBiens = 0, tvaDedServicesPayes = 0, tvaDedServicesEnAttente = 0;
+    store.purchaseLines.forEach(l => {
+      const id = String(l["Identifiant facture"] || "");
+      if (!yearPurchaseIds.has(id)) return;
+      const compte = String(l["Compte comptable"] || "").trim();
+      const tva = Number(l["TVA"] || 0);
+      if (Math.abs(tva) < 0.001) return;
+
+      const isService = compte.startsWith("61") || compte.startsWith("62");
+      if (isService) {
+        if (paidPurchaseIds.has(id)) tvaDedServicesPayes += tva;
+        else tvaDedServicesEnAttente += tva;
+      } else {
+        tvaDedBiens += tva;
+      }
+    });
+
+    const roundBaseTax = Math.round(baseTaxableHT);
+    const roundBaseNonTax = Math.round(baseNonTaxableHT);
+    const roundColl = Math.round(tvaCollectee);
+    const roundDedBiens = Math.round(tvaDedBiens);
+    const roundDedServ = Math.round(tvaDedServicesPayes);
+    const roundDedAttente = Math.round(tvaDedServicesEnAttente);
+    const soldeTva = roundColl - (roundDedBiens + roundDedServ);
+
+    const elBaseTax = document.getElementById("tvaBaseTax");
+    elBaseTax.innerText = roundBaseTax + " €"; elBaseTax.dataset.raw = String(roundBaseTax);
+    const elBaseNonTax = document.getElementById("tvaBaseNonTax");
+    elBaseNonTax.innerText = roundBaseNonTax + " €"; elBaseNonTax.dataset.raw = String(roundBaseNonTax);
+
+    document.getElementById("tvaCollecteeVal").innerText = roundColl + " €";
+    document.getElementById("tvaDedBiensVal").innerText = "- " + roundDedBiens + " €";
+    document.getElementById("tvaDedServVal").innerText = "- " + roundDedServ + " €";
+
+    const attenteLine = document.getElementById("tvaDedAttenteLine");
+    if (roundDedAttente > 0) {
+      attenteLine.style.display = "flex";
+      document.getElementById("tvaDedAttenteVal").innerText = roundDedAttente + " € (déductible au paiement)";
+    } else {
+      attenteLine.style.display = "none";
+    }
+
+    const banner = document.getElementById("tvaFinalBanner");
+    const lbl = document.getElementById("tvaFinalLabel");
+    const amt = document.getElementById("tvaFinalAmount");
+    const sub = document.getElementById("tvaFinalSub");
+
+    if (soldeTva > 0) {
+      banner.style.borderColor = "#ff8a80"; lbl.innerText = "TVA nette à payer (" + targetYear + ")";
+      amt.style.color = "#ff8a80"; amt.innerText = soldeTva + " €";
+      sub.innerText = "TVA collectée supérieure à la TVA déductible";
+    } else {
+      banner.style.borderColor = "#81c784"; lbl.innerText = "Crédit de TVA (" + targetYear + ")";
+      amt.style.color = "#81c784"; amt.innerText = Math.abs(soldeTva) + " €";
+      sub.innerText = "Remboursement annuel ou report possible sur la CA12";
+    }
+  }
+
+  function normalizeStr(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  }
+
+  function findCatalogMatches(refLue, desLue) {
+    const refN = normalizeStr(refLue);
+    const desN = normalizeStr(desLue);
+    if (!refN && !desN) return [];
+
+    if (refN) {
+      const exact = laurentCatalog.filter(p => normalizeStr(p.id) === refN);
+      if (exact.length > 0) return exact;
+    }
+
+    return laurentCatalog.filter(p => {
+      const pId = normalizeStr(p.id);
+      const pNom = normalizeStr(p.nom);
+      const matchRef = refN && refN.length >= 2 && (pId.includes(refN) || refN.includes(pId));
+      const matchDes = desN && desN.length >= 3 && pNom.includes(desN);
+      return matchRef || matchDes;
+    }).slice(0, 10);
+  }
+
+  function filterTarifsAndGain() {
+    const q = normalizeStr(document.getElementById("tarifSearchInput").value);
+    const box = document.getElementById("tarifSearchResults");
+    box.innerHTML = "";
+    if (q.length < 2) return;
+
+    const matches = laurentCatalog.filter(p =>
+      normalizeStr(p.id).includes(q) || normalizeStr(p.nom).includes(q)
+    ).slice(0, 25);
+
+    if (matches.length === 0) {
+      box.innerHTML = `<div style="font-size:0.84rem; color:var(--muted); padding:10px 4px;">Aucune pièce trouvée dans la base.</div>`;
+      return;
+    }
+
+    matches.forEach(p => {
+      const paTtc = Math.round((Number(p.pa_ht || 0) * 1.2) * 100) / 100;
+      const card = document.createElement("div");
+      card.className = "search-result-card";
+      card.innerHTML = `
+        <div class="search-result-top">
+          <div style="flex:1; min-width:0;">
+            <div class="ref">${p.id}${p.fournisseur ? " • " + p.fournisseur : ""}</div>
+            <div class="name">${p.nom}</div>
+          </div>
+          <div class="price">${p.pv.toFixed(2)} €</div>
+        </div>
+        <button type="button" class="btn-gain" onclick="toggleGainPanel(this, ${paTtc}, ${p.pv})">💰 Voir le gain & simuler remise</button>
+        <div class="gain-panel">
+          <label style="margin-top:0;">Remise éventuelle sur prix de vente (%)</label>
+          <input type="number" class="gain-remise-input" value="0" min="0" max="100" step="1" oninput="updateGainPanel(this, ${paTtc}, ${p.pv})">
+          <div style="margin-top:8px;">
+            <div class="sim-row"><span>Prix d'achat TTC (décaissé) :</span><strong>${paTtc.toFixed(2)} €</strong></div>
+            <div class="sim-row"><span>Prix de vente après remise :</span><strong class="gp-pv-net">${p.pv.toFixed(2)} €</strong></div>
+            <div class="sim-row"><span>Charges URSSAF + CFP (12,4 %) :</span><span class="gp-urssaf">0,00 €</span></div>
+            <div class="sim-row total-revient"><span>Coût de revient total :</span><span class="gp-revient">0,00 €</span></div>
+            <div class="sim-row gp-marge-row marge-ok"><span>Gain net dans ta poche :</span><span class="gp-marge">0,00 €</span></div>
+          </div>
+        </div>
+      `;
+      box.appendChild(card);
+    });
+  }
+
+  function toggleGainPanel(btn, paTtc, pvCat) {
+    const panel = btn.nextElementSibling;
+    const isHidden = panel.style.display === "" || panel.style.display === "none";
+    panel.style.display = isHidden ? "block" : "none";
+    btn.innerText = isHidden ? "▲ Masquer le détail du gain" : "💰 Voir le gain & simuler remise";
+    if (isHidden) {
+      const inp = panel.querySelector(".gain-remise-input");
+      updateGainPanel(inp, paTtc, pvCat);
+    }
+  }
+
+  function updateGainPanel(inputEl, paTtc, pvCat) {
+    const panel = inputEl.closest(".gain-panel");
+    const remisePct = Math.max(0, Math.min(100, parseFloat(inputEl.value) || 0));
+
+    const pvRemise = Math.round(pvCat * (1 - remisePct / 100) * 100) / 100;
+    const urssaf = Math.round(pvRemise * URSSAF_MARCH_RATE * 100) / 100;
+    const revient = Math.round((paTtc + urssaf) * 100) / 100;
+    const gain = Math.round((pvRemise - revient) * 100) / 100;
+
+    panel.querySelector(".gp-pv-net").innerText = pvRemise.toFixed(2) + " €";
+    panel.querySelector(".gp-urssaf").innerText = urssaf.toFixed(2) + " €";
+    panel.querySelector(".gp-revient").innerText = revient.toFixed(2) + " €";
+
+    const margeRow = panel.querySelector(".gp-marge-row");
+    margeRow.className = "sim-row gp-marge-row " + (gain >= 0 ? "marge-ok" : "marge-bad");
+    panel.querySelector(".gp-marge").innerText = (gain >= 0 ? "+" : "") + gain.toFixed(2) + " €";
+  }
+
+  function renderAdminVersoLines(lines) {
+    const container = document.getElementById("adminVersoContainer");
+    container.innerHTML = "";
+    (lines || []).forEach(item => addAdminVersoLine(item));
+  }
+
+  function addAdminVersoLine(prefill = null) {
+    const container = document.getElementById("adminVersoContainer");
+    const refLue = prefill ? (prefill.id || prefill.ref_lue || "") : "";
+    const desLue = prefill ? (prefill.nom || prefill.designation_lue || "") : "";
+    const qte = prefill ? (prefill.qte || 1) : 1;
+
+    const matches = findCatalogMatches(refLue, desLue);
+    const best = matches.length > 0 ? matches[0] : null;
+    const finalId = prefill && prefill.id ? prefill.id : (best ? best.id : refLue);
+    const finalNom = prefill && prefill.nom ? prefill.nom : (best ? best.nom : desLue);
+    const finalPv = prefill && prefill.pv !== undefined ? Number(prefill.pv) : (best ? best.pv : 0);
+    const isMatched = Boolean(best || (prefill && prefill.matched));
+
+    let selectHtml = "";
+    if (matches.length > 1) {
+      const opts = matches.map((m, idx) =>
+        `<option value="${idx}">${m.id} — ${m.nom} (${m.pv.toFixed(2)} €)</option>`
+      ).join("");
+      selectHtml = `
+        <select style="margin-bottom:6px; font-size:0.82rem; padding:6px;" onchange="applyAdminVersoMatch(this)">
+          ${opts}
+        </select>`;
+    }
+
+    const div = document.createElement("div");
+    div.className = `piece-item ${isMatched ? 'matched-item' : 'unmatched-item'}`;
+    div.dataset.matches = JSON.stringify(matches);
+    div.innerHTML = `
+      <div class="verso-line-header">
+        <span>${isMatched ? '✅ Trouvé dans Base_Pièces' : '⚠️ Note manuscrite (hors base)'}</span>
+        <button type="button" class="btn-remove-line" onclick="this.closest('.piece-item').remove()">✕</button>
+      </div>
+      ${selectHtml}
+      <div class="copy-group" style="margin-bottom:6px;">
+        <input type="text" class="av-id" value="${finalId.replace(/"/g, '&quot;')}" placeholder="Réf. Pennylane">
+        <button type="button" class="btn-copy-cell" onclick="copyTextDirect(this.previousElementSibling.value, this)">📋</button>
+      </div>
+      <div class="copy-group" style="margin-bottom:6px;">
+        <input type="text" class="av-nom" value="${finalNom.replace(/"/g, '&quot;')}" placeholder="Désignation">
+        <button type="button" class="btn-copy-cell" onclick="copyTextDirect(this.previousElementSibling.value, this)">📋</button>
+      </div>
+      <div class="row2">
+        <div class="copy-group">
+          <input type="number" step="0.1" class="av-qte" value="${qte}" placeholder="Qté">
+          <button type="button" class="btn-copy-cell" onclick="copyTextDirect(this.previousElementSibling.value, this)">📋</button>
+        </div>
+        <div>
+          <input type="number" step="0.01" class="av-pv" value="${finalPv.toFixed(2)}" placeholder="PV €">
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  }
+
+  function applyAdminVersoMatch(selectEl) {
+    const item = selectEl.closest(".piece-item");
+    const matches = JSON.parse(item.dataset.matches || "[]");
+    const chosen = matches[Number(selectEl.value)];
+    if (!chosen) return;
+    item.querySelector(".av-id").value = chosen.id;
+    item.querySelector(".av-nom").value = chosen.nom;
+    item.querySelector(".av-pv").value = chosen.pv.toFixed(2);
+  }
+
+  function collectAdminVersoLines() {
+    const list = [];
+    document.querySelectorAll("#adminVersoContainer .piece-item").forEach(div => {
+      list.push({
+        id: div.querySelector(".av-id").value.trim(),
+        nom: div.querySelector(".av-nom").value.trim(),
+        qte: parseFloat(div.querySelector(".av-qte").value) || 1,
+        pv: parseFloat(div.querySelector(".av-pv").value) || 0,
+        matched: div.classList.contains("matched-item")
+      });
+    });
+    return list;
+  }
+
+  function openArchivedOR(index) {
+    const or = currentArchivedORs[index];
+    if (!or) return;
+    document.getElementById("orDate").value = or.date || "";
+    document.getElementById("orClient").value = or.client || "";
+    document.getElementById("orEngin").value = or.engin || "";
+    document.getElementById("orHeuresEngin").value = or.heures_engin || "";
+    document.getElementById("orHeuresMO").value = or.heures_mo || "";
+    const txtEl = document.getElementById("orTextePropre");
+    txtEl.value = or.texte_facture || "";
+    document.getElementById("orTexteBrut").value = or.texte_brut || "";
+    renderAdminVersoLines(or.pieces_verso || []);
+    document.getElementById("btnSaveOR").style.display = "none";
+    document.getElementById("resultOR").style.display = "block";
+    autoResizeTextarea(txtEl);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function removeArchivedOR(row) {
+    if (!confirm("Effacer cet OR de la liste ?")) return;
+    try {
+      const res = await callApi({ action: "deleteOR", row: row });
+      updateUI(res.status);
+    } catch (err) { alert("Erreur : " + err.message); }
+  }
+
+  function handleORFile(input) {
+    if (!input.files[0]) return;
+    document.getElementById("loaderOR").style.display = "block";
+    document.getElementById("resultOR").style.display = "none";
+
+    prepareFile(input.files[0], async (b64, mime) => {
+      try {
+        const res = await callApi({ action: "analyzeOR", base64: b64, mimeType: mime });
+        document.getElementById("orDate").value = res.date_travaux || "";
+        document.getElementById("orClient").value = res.client || "";
+        document.getElementById("orEngin").value = res.engin || "";
+        document.getElementById("orHeuresEngin").value = res.heures_engin || "";
+        document.getElementById("orHeuresMO").value = res.heures_mo || "";
+        const txtEl = document.getElementById("orTextePropre");
+        txtEl.value = res.texte_facture || "";
+        document.getElementById("orTexteBrut").value = res.texte_brut || "";
+        document.getElementById("adminVersoContainer").innerHTML = "";
+        document.getElementById("btnSaveOR").style.display = "block";
+        document.getElementById("resultOR").style.display = "block";
+        autoResizeTextarea(txtEl);
+      } catch (err) { alert("Erreur : " + err.message); }
+      finally { document.getElementById("loaderOR").style.display = "none"; input.value = ""; }
+    });
+  }
+
+  function handleAdminVersoFile(input) {
+    if (!input.files[0]) return;
+    document.getElementById("loaderORVerso").style.display = "block";
+
+    prepareFile(input.files[0], async (b64, mime) => {
+      try {
+        const res = await callApi({ action: "analyzeORVerso", base64: b64, mimeType: mime });
+        renderAdminVersoLines(res.pieces || []);
+      } catch (err) { alert("Erreur : " + err.message); }
+      finally { document.getElementById("loaderORVerso").style.display = "none"; input.value = ""; }
+    });
+  }
+
+  function copyORText() {
+    const header = [
+      document.getElementById("orEngin").value,
+      document.getElementById("orHeuresEngin").value ? "(" + document.getElementById("orHeuresEngin").value + ")" : "",
+      document.getElementById("orDate").value ? "- Intervention du " + document.getElementById("orDate").value : ""
+    ].filter(Boolean).join(" ");
+    const fullText = (header ? header + "\n" : "") + document.getElementById("orTextePropre").value;
+    navigator.clipboard.writeText(fullText).then(() => alert("✅ Bloc travaux copié !"));
+  }
+
+  async function saveORToSheet() {
+    try {
+      const res = await callApi({
+        action: "saveOR",
+        role: "ADMIN",
+        data: {
+          date_travaux: document.getElementById("orDate").value,
+          client: document.getElementById("orClient").value,
+          engin: document.getElementById("orEngin").value,
+          heures_engin: document.getElementById("orHeuresEngin").value,
+          heures_mo: document.getElementById("orHeuresMO").value,
+          texte_facture: document.getElementById("orTextePropre").value,
+          texte_brut: document.getElementById("orTexteBrut").value,
+          pieces_verso: collectAdminVersoLines()
+        }
+      });
+      updateUI(res.status);
+      alert("💾 OR et pièces archivés !");
+    } catch (err) { alert("Erreur : " + err.message); }
+  }
+
+  function handlePiecesFile(input) {
+    if (!input.files[0]) return;
+    document.getElementById("loaderPieces").style.display = "block";
+    document.getElementById("resultPieces").style.display = "none";
+
+    prepareFile(input.files[0], async (b64, mime) => {
+      try {
+        const res = await callApi({ action: "analyzeInvoice", base64: b64, mimeType: mime });
+        document.getElementById("fournisseurName").value = res.fournisseur || "";
+        const container = document.getElementById("piecesListContainer");
+        container.innerHTML = "";
+        (res.pieces || []).forEach(p => {
+          const pv = (Number(p.pa_ht || 0) * 1.8).toFixed(2);
+          container.innerHTML += `
+            <div class="piece-item">
+              <input type="text" class="p-nom" value="${(p.nom || "").replace(/"/g, '&quot;')}" placeholder="Désignation">
+              <div class="piece-grid">
+                <input type="text" class="p-id" value="${(p.id || "").replace(/"/g, '&quot;')}" placeholder="Référence">
+                <input type="number" step="0.01" class="p-pa" value="${p.pa_ht || 0}" oninput="this.parentElement.nextElementSibling.innerText='Vente Pennylane : '+(this.value*1.8).toFixed(2)+' €'">
+              </div>
+              <div style="font-size:0.78rem; color:var(--accent); margin-top:4px;">Vente Pennylane : ${pv} €</div>
+            </div>`;
+        });
+        document.getElementById("resultPieces").style.display = "block";
+      } catch (err) { alert("Erreur : " + err.message); }
+      finally { document.getElementById("loaderPieces").style.display = "none"; input.value = ""; }
+    });
+  }
+
+  async function savePiecesToBase() {
+    const fournisseur = document.getElementById("fournisseurName").value;
+    const items = [];
+    document.querySelectorAll("#piecesListContainer .piece-item").forEach(div => {
+      items.push({
+        id: div.querySelector(".p-id").value,
+        nom: div.querySelector(".p-nom").value,
+        pa_ht: parseFloat(div.querySelector(".p-pa").value) || 0,
+        unite: "unité"
+      });
+    });
+    try {
+      const res = await callApi({ action: "upsertPieces", fournisseur: fournisseur, pieces: items });
+      alert(`✅ Base mise à jour !\n• Nouvelles : ${res.created}\n• Modifiées : ${res.updated}`);
+      document.getElementById("resultPieces").style.display = "none";
+      updateUI(res.status);
+    } catch (err) { alert("Erreur : " + err.message); }
+  }
+
+  async function triggerPennylaneExport() {
+    const btn = document.querySelector("#alertLaurent button");
+    btn.innerText = "⏳ Génération Excel Pennylane...";
+    btn.disabled = true;
+    try {
+      const res = await callApi({ action: "exportPennylane" });
+      refreshStatus();
+      const box = document.getElementById("exportResult");
+      box.innerHTML = `✅ Fichier <b>Export_Pennylane_MAJ.xlsx</b> généré (${res.count} pièce(s)) !<br>
+        <a href="${res.downloadUrl}" target="_blank">⬇️ Télécharger pour Pennylane</a>`;
+      box.style.display = "block";
+    } catch (err) { alert("Erreur : " + err.message); }
+    finally { btn.disabled = false; btn.innerText = "📥 Générer Excel Pennylane"; }
+  }
+
+  function handleLaurentRecto(input) {
+    if (!input.files[0]) return;
+    document.getElementById("loaderLaurentEst").style.display = "block";
+
+    prepareFile(input.files[0], async (b64, mime) => {
+      try {
+        const res = await callApi({ action: "analyzeOR", base64: b64, mimeType: mime });
+        document.getElementById("lDate").value = res.date_travaux || "";
+        document.getElementById("lClient").value = res.client || "";
+        document.getElementById("lEngin").value = res.engin || "";
+        document.getElementById("lHeuresMO").value = parseFloat(res.heures_mo) || 0;
+        laurentRectoCache = {
+          heures_engin: res.heures_engin || "",
+          texte_brut: res.texte_brut || "",
+          texte_facture: res.texte_facture || ""
+        };
+        document.getElementById("statusLaurentRecto").innerText = "✅ Recto lu (" + (res.heures_mo || 0) + "h MO)";
+        document.getElementById("statusLaurentRecto").style.color = "#81c784";
+        recalcLaurentEstimation();
+      } catch (err) { alert("Erreur : " + err.message); }
+      finally { document.getElementById("loaderLaurentEst").style.display = "none"; input.value = ""; }
+    });
+  }
+
+  function handleLaurentVerso(input) {
+    if (!input.files[0]) return;
+    document.getElementById("loaderLaurentEst").style.display = "block";
+
+    prepareFile(input.files[0], async (b64, mime) => {
+      try {
+        const res = await callApi({ action: "analyzeORVerso", base64: b64, mimeType: mime });
+        const container = document.getElementById("laurentEstPiecesContainer");
+        container.innerHTML = "";
+        (res.pieces || []).forEach(p => addLaurentPieceLine(p));
+        document.getElementById("statusLaurentVerso").innerText = "✅ " + (res.pieces || []).length + " ligne(s) lue(s)";
+        document.getElementById("statusLaurentVerso").style.color = "#81c784";
+        recalcLaurentEstimation();
+      } catch (err) { alert("Erreur : " + err.message); }
+      finally { document.getElementById("loaderLaurentEst").style.display = "none"; input.value = ""; }
+    });
+  }
+
+  function addLaurentPieceLine(prefill = null) {
+    const container = document.getElementById("laurentEstPiecesContainer");
+    const refLue = prefill ? (prefill.id || prefill.ref_lue || "") : "";
+    const desLue = prefill ? (prefill.nom || prefill.designation_lue || "") : "";
+    const qte = prefill ? (prefill.qte || 1) : 1;
+
+    const matches = prefill && prefill.matched ? [] : findCatalogMatches(refLue, desLue);
+    const best = matches.length > 0 ? matches[0] : null;
+    const finalId = prefill && prefill.id ? prefill.id : (best ? best.id : refLue);
+    const finalNom = prefill && prefill.nom ? prefill.nom : (best ? best.nom : desLue);
+    const finalPv = prefill && prefill.pv !== undefined ? Number(prefill.pv) : (best ? best.pv : 0);
+    const isMatched = Boolean(best || (prefill && prefill.matched));
+
+    let selectHtml = "";
+    if (matches.length > 1) {
+      const opts = matches.map((m, idx) =>
+        `<option value="${idx}">${m.id} — ${m.nom} (${m.pv.toFixed(2)} €)</option>`
+      ).join("");
+      selectHtml = `
+        <select style="margin-bottom:6px; font-size:0.82rem; padding:6px;" onchange="applyLaurentEstMatch(this)">
+          ${opts}
+        </select>`;
+    }
+
+    const div = document.createElement("div");
+    div.className = `piece-item ${isMatched ? 'matched-item' : 'unmatched-item'}`;
+    div.dataset.matches = JSON.stringify(matches);
+    div.innerHTML = `
+      <div class="verso-line-header">
+        <span>${isMatched ? '✅ Tarif base trouvé' : '⚠️ Prix inconnu (à saisir si besoin)'}</span>
+        <button type="button" class="btn-remove-line" onclick="this.closest('.piece-item').remove(); recalcLaurentEstimation();">✕</button>
+      </div>
+      ${selectHtml}
+      <div class="piece-grid" style="margin-top:0; margin-bottom:6px;">
+        <input type="text" class="le-id" value="${finalId.replace(/"/g, '&quot;')}" placeholder="Réf.">
+        <input type="text" class="le-nom" value="${finalNom.replace(/"/g, '&quot;')}" placeholder="Désignation">
+      </div>
+      <div class="row2">
+        <div>
+          <label style="margin:0 0 2px;">Quantité</label>
+          <input type="number" step="0.1" class="le-qte" value="${qte}" oninput="recalcLaurentEstimation()">
+        </div>
+        <div>
+          <label style="margin:0 0 2px;">Prix unitaire (€)</label>
+          <input type="number" step="0.01" class="le-pv" value="${finalPv.toFixed(2)}" oninput="recalcLaurentEstimation()">
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+    recalcLaurentEstimation();
+  }
+
+  function applyLaurentEstMatch(selectEl) {
+    const item = selectEl.closest(".piece-item");
+    const matches = JSON.parse(item.dataset.matches || "[]");
+    const chosen = matches[Number(selectEl.value)];
+    if (!chosen) return;
+    item.querySelector(".le-id").value = chosen.id;
+    item.querySelector(".le-nom").value = chosen.nom;
+    item.querySelector(".le-pv").value = chosen.pv.toFixed(2);
+    recalcLaurentEstimation();
+  }
+
+  function recalcLaurentEstimation() {
+    const tarifMO = getSpecialTarif("MO");
+    const heuresMO = parseFloat(document.getElementById("lHeuresMO").value) || 0;
+    let total = heuresMO * tarifMO;
+
+    document.querySelectorAll("#laurentEstPiecesContainer .piece-item").forEach(div => {
+      const qte = parseFloat(div.querySelector(".le-qte").value) || 0;
+      const pv = parseFloat(div.querySelector(".le-pv").value) || 0;
+      total += qte * pv;
+    });
+
+    document.getElementById("lTotalEstime").innerText = total.toFixed(2).replace(".", ",") + " €";
+  }
+
+  async function sendORToCharlie() {
+    const btn = document.getElementById("btnSendToCharlie");
+    btn.disabled = true;
+    btn.innerText = "⏳ Envoi en cours à Charlie...";
+
+    const pieces = [];
+    document.querySelectorAll("#laurentEstPiecesContainer .piece-item").forEach(div => {
+      pieces.push({
+        id: div.querySelector(".le-id").value.trim(),
+        nom: div.querySelector(".le-nom").value.trim(),
+        qte: parseFloat(div.querySelector(".le-qte").value) || 1,
+        pv: parseFloat(div.querySelector(".le-pv").value) || 0,
+        matched: div.classList.contains("matched-item")
+      });
+    });
+
+    try {
+      await callApi({
+        action: "saveOR",
+        role: "LAURENT",
+        data: {
+          date_travaux: document.getElementById("lDate").value,
+          client: document.getElementById("lClient").value,
+          engin: document.getElementById("lEngin").value,
+          heures_engin: laurentRectoCache.heures_engin || "",
+          heures_mo: document.getElementById("lHeuresMO").value,
+          texte_facture: laurentRectoCache.texte_facture || "",
+          texte_brut: laurentRectoCache.texte_brut || "",
+          pieces_verso: pieces
+        }
+      });
+      alert("✅ OR envoyé à Charlie pour facturation !");
+      document.getElementById("laurentEstPiecesContainer").innerHTML = "";
+      document.getElementById("lClient").value = "";
+      document.getElementById("lEngin").value = "";
+      document.getElementById("lHeuresMO").value = 0;
+      document.getElementById("statusLaurentRecto").innerText = "Travaux & heures";
+      document.getElementById("statusLaurentRecto").style.color = "var(--muted)";
+      document.getElementById("statusLaurentVerso").innerText = "Pièces, dép., fourn.";
+      document.getElementById("statusLaurentVerso").style.color = "var(--muted)";
+      recalcLaurentEstimation();
+    } catch (err) {
+      alert("Erreur : " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "📤 Envoyer cet OR à Charlie pour facturation";
+    }
+  }
+
+  function updateGarageRow(inputEl) {
+    const item = inputEl.closest(".piece-item");
+    const brut = parseFloat(item.querySelector(".g-brut").value) || 0;
+    const rem = parseFloat(item.querySelector(".g-rem").value) || 0;
+    if (inputEl.classList.contains("g-rem")) {
+      item.querySelector(".g-net").value = (brut * (1 - rem / 100)).toFixed(2);
+    }
+  }
+
+  function handleGarageFile(input) {
+    if (!input.files[0]) return;
+    document.getElementById("loaderGarage").style.display = "block";
+    document.getElementById("resultGarage").style.display = "none";
+
+    prepareFile(input.files[0], async (b64, mime) => {
+      try {
+        const res = await callApi({ action: "analyzeGarageInvoice", base64: b64, mimeType: mime });
+        document.getElementById("garageFournisseur").value = res.fournisseur || "";
+        const container = document.getElementById("garagePiecesContainer");
+        container.innerHTML = "";
+        (res.pieces || []).forEach(p => {
+          const rem = Number(p.remise_fournisseur || 0);
+          const rawBrut = Number(p.prix_brut_ht || p.prix_net_ht || 0);
+          const pvTTCArrondi = Math.ceil((rawBrut * 1.2 - 1e-9) * 10) / 10;
+          const brutArrondi = (Math.round((pvTTCArrondi / 1.2) * 100) / 100).toFixed(2);
+          container.innerHTML += `
+            <div class="piece-item garage-item">
+              <div class="piece-grid" style="margin-top:0; margin-bottom:6px;">
+                <input type="text" class="g-id" value="${(p.id || "").replace(/"/g, '&quot;')}" placeholder="Code référence">
+                <input type="text" class="g-nom" value="${(p.nom || "").replace(/"/g, '&quot;')}" placeholder="Libellé pièce">
+              </div>
+              <div class="row3">
+                <div>
+                  <label style="margin:0 0 2px;">PV HT (Arr. TTC)</label>
+                  <input type="number" step="0.01" class="g-brut" value="${brutArrondi}" oninput="updateGarageRow(this)">
+                </div>
+                <div>
+                  <label style="margin:0 0 2px;">Rem. %</label>
+                  <input type="number" step="0.1" class="g-rem" value="${rem}" oninput="updateGarageRow(this)">
+                </div>
+                <div>
+                  <label style="margin:0 0 2px;">PA HT (Net)</label>
+                  <input type="number" step="0.01" class="g-net" value="${Number(p.prix_net_ht || 0).toFixed(2)}" oninput="updateGarageRow(this)">
+                </div>
+              </div>
+            </div>`;
+        });
+        document.getElementById("resultGarage").style.display = "block";
+      } catch (err) { alert("Erreur : " + err.message); }
+      finally { document.getElementById("loaderGarage").style.display = "none"; input.value = ""; }
+    });
+  }
+
+  async function saveGarageToSheet() {
+    const fournisseur = document.getElementById("garageFournisseur").value;
+    const items = [];
+    document.querySelectorAll("#garagePiecesContainer .piece-item").forEach(div => {
+      items.push({
+        id: div.querySelector(".g-id").value,
+        nom: div.querySelector(".g-nom").value,
+        prix_brut_ht: parseFloat(div.querySelector(".g-brut").value) || 0,
+        remise_fournisseur: parseFloat(div.querySelector(".g-rem").value) || 0,
+        prix_net_ht: parseFloat(div.querySelector(".g-net").value) || 0
+      });
+    });
+    try {
+      const res = await callApi({ action: "saveGaragePieces", fournisseur: fournisseur, pieces: items });
+      alert(`✅ ${res.added} pièce(s) ajoutée(s) à la liste d'import EBP !`);
+      document.getElementById("resultGarage").style.display = "none";
+      updateUI(res.status);
+    } catch (err) { alert("Erreur : " + err.message); }
+  }
+
+  async function triggerGarageExport() {
+    const btn = document.querySelector("#alertGarage button");
+    btn.innerText = "⏳ Génération du fichier EBP...";
+    btn.disabled = true;
+    try {
+      const res = await callApi({ action: "exportGarageEBP" });
+      const box = document.getElementById("exportResult");
+      box.innerHTML = `✅ Fichier <b>Import_EBP_Garage.csv</b> téléchargé (${res.count} pièce(s)) !`;
+      box.style.display = "block";
+      const dlLink = document.createElement("a");
+      dlLink.href = res.downloadUrl;
+      dlLink.download = "Import_EBP_Garage.csv";
+      document.body.appendChild(dlLink);
+      dlLink.click();
+      document.body.removeChild(dlLink);
+    } catch (err) { alert("Erreur : " + err.message); }
+    finally { btn.disabled = false; btn.innerText = "📥 Générer CSV Import EBP"; }
+  }
+</script>
+</body>
+</html>
