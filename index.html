@@ -210,7 +210,6 @@
       border-radius: 6px; padding: 2px 7px; font-size: 0.75rem; cursor: pointer;
     }
 
-    /* === STYLES SPÉCIFIQUES COCKPIT ATELIER GARAGE === */
     .ck-section-title {
       font-size: 0.92rem; font-weight: 800; color: #4fc3f7; margin: 14px 0 8px;
       display: flex; align-items: center; gap: 6px;
@@ -283,7 +282,6 @@
     }
     .ck-mic-btn.recording { animation: ckPulse 1s infinite; background: #7f1d1d; }
 
-    /* === STYLES SPÉCIFIQUES INTÉGRATION COMPTA ACD === */
     .acd-unknown-card {
       background: #2b1215; border: 2px solid #ef4444; border-radius: 12px;
       padding: 12px; margin-bottom: 10px;
@@ -456,38 +454,559 @@
   <div class="container">
 
     <!-- ========================================================= -->
-    <!-- PORTAIL D'ACCUEIL ADMIN (CHARLIE - GRILLE 2x2 CARRÉE)     -->
+    <!-- PORTAIL D'ACCUEIL ADMIN (CHARLIE - 7 VIGNETTES CARRÉES)   -->
     <!-- ========================================================= -->
     <div id="tab-admin-portal" class="tab-content">
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-        <div class="choice-card green" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:12px 10px;" onclick="selectAdminActivity('agri')">
-          <span class="icon" style="font-size:2.2rem; margin-bottom:6px;">🚜</span>
-          <h3 style="font-size:1rem; margin-bottom:4px;">Dépannage Agri</h3>
-          <p style="font-size:0.74rem; line-height:1.25;">OR, chiffrage Pennylane & tarifs</p>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="choice-card green" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('agri')">
+          <span class="icon" style="font-size:2rem; margin-bottom:5px;">🚜</span>
+          <h3 style="font-size:0.96rem; margin-bottom:3px;">Dépannage Agri</h3>
+          <p style="font-size:0.72rem; line-height:1.2;">OR, chiffrage Pennylane & tarifs</p>
         </div>
 
-        <div class="choice-card purple" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:12px 10px;" onclick="selectAdminActivity('vigne')">
-          <span class="icon" style="font-size:2.2rem; margin-bottom:6px;">🍇</span>
-          <h3 style="font-size:1rem; margin-bottom:4px;">Entreprise Vigne</h3>
-          <p style="font-size:0.74rem; line-height:1.25;">Rentabilité, Phytoviti & TVA</p>
+        <div class="choice-card purple" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('vigne')">
+          <span class="icon" style="font-size:2rem; margin-bottom:5px;">🍇</span>
+          <h3 style="font-size:0.96rem; margin-bottom:3px;">Entreprise Vigne</h3>
+          <p style="font-size:0.72rem; line-height:1.2;">Rentabilité, Phytoviti & TVA</p>
         </div>
 
-        <div class="choice-card blue" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:12px 10px;" onclick="selectAdminActivity('garage')">
-          <span class="icon" style="font-size:2.2rem; margin-bottom:6px;">🔧</span>
-          <h3 style="font-size:1rem; margin-bottom:4px;">Garage Mateo</h3>
-          <p style="font-size:0.74rem; line-height:1.25;">Scan OR, réception & BL EBP</p>
+        <div class="choice-card blue" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('garage')">
+          <span class="icon" style="font-size:2rem; margin-bottom:5px;">🔧</span>
+          <h3 style="font-size:0.96rem; margin-bottom:3px;">Garage Mateo</h3>
+          <p style="font-size:0.72rem; line-height:1.2;">Scan OR, réception & BL EBP</p>
         </div>
 
-        <div class="choice-card orange" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:12px 10px;" onclick="selectAdminActivity('compta')">
-          <span class="icon" style="font-size:2.2rem; margin-bottom:6px;">📊</span>
-          <h3 style="font-size:1rem; margin-bottom:4px;">Intégration Compta</h3>
-          <p style="font-size:0.74rem; line-height:1.25;">Banque BP/CA, factures & ACD</p>
+        <div class="choice-card orange" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('compta')">
+          <span class="icon" style="font-size:2rem; margin-bottom:5px;">📊</span>
+          <h3 style="font-size:0.96rem; margin-bottom:3px;">Compta Garage</h3>
+          <p style="font-size:0.72rem; line-height:1.2;">Banque BP/CA, factures & ACD</p>
+        </div>
+
+        <div class="choice-card" style="border-color:#26a69a; margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('sci')">
+          <span class="icon" style="font-size:2rem; margin-bottom:5px;">🏢</span>
+          <h3 style="font-size:0.96rem; margin-bottom:3px;">SCI CLES</h3>
+          <p style="font-size:0.72rem; line-height:1.2;">Loyers Mateo & RM Auto, TVA trim.</p>
+        </div>
+
+        <div class="choice-card gold" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('immo')">
+          <span class="icon" style="font-size:2rem; margin-bottom:5px;">🏠</span>
+          <h3 style="font-size:0.96rem; margin-bottom:3px;">Immobilier</h3>
+          <p style="font-size:0.72rem; line-height:1.2;">40B, 40T, Le Clos & Chalet</p>
+        </div>
+
+        <div class="choice-card" style="border-color:#ec407a; margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('comptes')">
+          <span class="icon" style="font-size:2rem; margin-bottom:5px;">💳</span>
+          <h3 style="font-size:0.96rem; margin-bottom:3px;">Gestion des comptes</h3>
+          <p style="font-size:0.72rem; line-height:1.2;">9 comptes, multi-mensualités & CA</p>
         </div>
       </div>
     </div>
 
     <!-- ========================================================= -->
-    <!-- ONGLET 9 : INTÉGRATION COMPTA ACD (GARAGE MATEO - ADMIN)  -->
+    <!-- ONGLET 10 : SCI CLES (2 LOCATAIRES + TVA TRIMESTRIELLE)   -->
+    <!-- ========================================================= -->
+    <div id="tab-sci" class="tab-content">
+      <div class="card">
+        <div class="card-title" style="color:#4db6ac;">
+          <span>🏢 SCI CLES — Loyers Commerciaux & TVA Trimestrielle</span>
+          <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="loadSciClesUI()">🔄</button>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label style="margin-top:0;">Mois de gestion</label>
+            <input type="month" id="sciMonthInput" onchange="renderSciClesUI()">
+          </div>
+          <div>
+            <label style="margin-top:0;">Trimestre TVA affiché</label>
+            <select id="sciQuarterSelect" onchange="renderSciClesUI()">
+              <option value="T1">T1 (Janv – Mars)</option>
+              <option value="T2">T2 (Avr – Juin)</option>
+              <option value="T3">T3 (Juil – Sept)</option>
+              <option value="T4">T4 (Oct – Déc)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pnl-section-title" style="color:#4db6ac; margin-top:12px;">Locataire 1 : SAS GARAGE MATEO</div>
+        <div style="background:#0c222b; border:1px solid #2b5869; border-radius:10px; padding:10px;">
+          <div class="row2">
+            <div>
+              <label style="margin-top:0;">Loyer mensuel HT (€)</label>
+              <input type="number" step="0.01" id="sciMateoLoyerHt" value="1500">
+            </div>
+            <div>
+              <label style="margin-top:0;">Charges / TF HT (€)</label>
+              <input type="number" step="0.01" id="sciMateoChargesHt" value="0">
+            </div>
+          </div>
+          <div id="sciMateoStatusBox" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="pnl-section-title" style="color:#4db6ac; margin-top:12px;">Locataire 2 : RM AUTOMOBILES</div>
+        <div style="background:#0c222b; border:1px solid #2b5869; border-radius:10px; padding:10px;">
+          <div class="row2">
+            <div>
+              <label style="margin-top:0;">Loyer mensuel HT (€)</label>
+              <input type="number" step="0.01" id="sciRmLoyerHt" value="800">
+            </div>
+            <div>
+              <label style="margin-top:0;">Charges / TF HT (€)</label>
+              <input type="number" step="0.01" id="sciRmChargesHt" value="0">
+            </div>
+          </div>
+          <div id="sciRmStatusBox" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <!-- BILAN TVA TRIMESTRIELLE SCI -->
+      <div class="card" style="border:1px solid #26a69a;">
+        <div class="card-title" style="color:#80cbc4;">
+          <span>📑 Déclaration TVA Trimestrielle SCI CLES (<span id="sciTvaTitleQ">T1</span>)</span>
+        </div>
+        <div id="sciTvaSummaryBox"></div>
+      </div>
+
+      <!-- AJOUT DÉPENSE / FACTURE SCI -->
+      <div class="card">
+        <div class="card-title" style="color:#ffcc80;">
+          <span>🧾 Enregistrer une dépense / facture SCI</span>
+        </div>
+        <div class="row2">
+          <div>
+            <label style="margin-top:0;">Date facture</label>
+            <input type="text" id="sciExpDate" placeholder="JJ/MM/AAAA">
+          </div>
+          <div>
+            <label style="margin-top:0;">Catégorie</label>
+            <select id="sciExpCat">
+              <option value="Travaux / Entretien">Travaux / Entretien</option>
+              <option value="Taxe Foncière">Taxe Foncière</option>
+              <option value="Assurance Immeuble">Assurance Immeuble</option>
+              <option value="Intérêts Emprunt">Intérêts Emprunt</option>
+              <option value="Frais Bancaires / Comptables">Frais Bancaires / Comptables</option>
+            </select>
+          </div>
+        </div>
+        <label>Fournisseur / Libellé</label>
+        <input type="text" id="sciExpLib" placeholder="Ex: Plombier, Taxe foncière, Assurance...">
+        <div class="row2">
+          <div>
+            <label>Montant HT (€)</label>
+            <input type="number" step="0.01" id="sciExpHt" oninput="document.getElementById('sciExpTva').value = (Math.round((parseFloat(this.value)||0)*0.20*100)/100).toFixed(2)">
+          </div>
+          <div>
+            <label>TVA déductible (€)</label>
+            <input type="number" step="0.01" id="sciExpTva" value="0">
+          </div>
+        </div>
+        <button type="button" class="btn btn-laurent" onclick="submitSciExpense()">💾 Enregistrer la dépense SCI</button>
+        <div id="sciExpensesList" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 11 : IMMOBILIER (40B, 40T, LE CLOS, CHALET)        -->
+    <!-- ========================================================= -->
+    <div id="tab-immo" class="tab-content">
+      <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom:12px;">
+        <button type="button" id="iSubBtn-40B" class="btn btn-secondary btn-small" style="margin:0; border:2px solid var(--accent); color:var(--accent);" onclick="switchImmoSubTab('40B')">☀️ 40B</button>
+        <button type="button" id="iSubBtn-40T" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchImmoSubTab('40T')">🏡 40T</button>
+        <button type="button" id="iSubBtn-CLOS" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchImmoSubTab('CLOS')">🏘️ Le Clos</button>
+        <button type="button" id="iSubBtn-CHALET" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchImmoSubTab('CHALET')">🏔️ Chalet</button>
+      </div>
+
+      <!-- SOUS-ONGLET 40B : RÉSIDENCE PRINCIPALE + SOLAIRE ENPHASE + BATTERIES MARSTEK -->
+      <div id="iSub-40B">
+        <div class="card">
+          <div class="card-title" style="color:var(--accent);">
+            <span>☀️ 40B — Solaire Enphase & Batteries Marstek</span>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">
+            Suivi mensuel de ta production photovoltaïque, du stockage sur tes 2 batteries Marstek et de l'amortissement du crédit panneaux.
+          </p>
+
+          <div class="row2">
+            <div>
+              <label style="margin-top:0;">Mois relevé</label>
+              <input type="month" id="solYm">
+            </div>
+            <div>
+              <label style="margin-top:0;">Production Enphase (kWh)</label>
+              <input type="number" step="1" id="solProd" placeholder="Ex: 420">
+            </div>
+          </div>
+
+          <div class="row3">
+            <div>
+              <label style="margin-top:0;">Autoconso (kWh)</label>
+              <input type="number" step="1" id="solAuto" placeholder="Ex: 310">
+            </div>
+            <div>
+              <label style="margin-top:0;">Revente OA (kWh)</label>
+              <input type="number" step="1" id="solRevente" placeholder="Ex: 110">
+            </div>
+            <div>
+              <label style="margin-top:0;">Marstek déch. (kWh)</label>
+              <input type="number" step="1" id="solMarstek" placeholder="Ex: 140">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label>Économies + Revente (€)</label>
+              <input type="number" step="0.01" id="solGainEur" placeholder="Ex: 95.00">
+            </div>
+            <div>
+              <label>Mensualité crédit panneaux (€)</label>
+              <input type="number" step="0.01" id="solCreditEur" placeholder="Ex: 110.00">
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="submitImmoSolaire()">💾 Enregistrer le relevé mensuel 40B</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="color:#81c784;">
+            <span>📈 Bilan Rentabilité Solaire & Batteries</span>
+          </div>
+          <div id="solaireSummaryBox"></div>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET 40T : LOCATION LONGUE DURÉE + RÉEL 2026 -->
+      <div id="iSub-40T" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="color:#81c784;">
+            <span>🏡 40T — Suivi Loyer & Quittance (Pointage 1 clic)</span>
+          </div>
+          <div class="row2">
+            <div>
+              <label style="margin-top:0;">Nom du locataire (40T)</label>
+              <input type="text" id="loc40TName" placeholder="Nom Prénom locataire">
+            </div>
+            <div>
+              <label style="margin-top:0;">Année</label>
+              <select id="loc40TYear" onchange="renderImmoLongueDuree('40T')">
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label>Loyer Hors Charges (€)</label>
+              <input type="number" step="0.01" id="loc40THc" value="650">
+            </div>
+            <div>
+              <label>Provisions Charges / TEOM (€)</label>
+              <input type="number" step="0.01" id="loc40TCharges" value="20">
+            </div>
+          </div>
+          <div id="gridLoc40T" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET LE CLOS : LOCATION LONGUE DURÉE + ALERTE CAF -->
+      <div id="iSub-CLOS" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="color:#4fc3f7;">
+            <span>🏘️ Le Clos — Suivi Loyer & Alerte Variation CAF</span>
+          </div>
+          <div id="cafVariationAlertBox" style="display:none;" class="ck-alert-banner"></div>
+
+          <div class="row2">
+            <div>
+              <label style="margin-top:0;">Nom de la locataire</label>
+              <input type="text" id="locClosName" placeholder="Nom Prénom locataire">
+            </div>
+            <div>
+              <label style="margin-top:0;">Année</label>
+              <select id="locClosYear" onchange="renderImmoLongueDuree('CLOS')">
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+          </div>
+          <div class="row3">
+            <div>
+              <label style="margin-top:0;">Loyer HC (€)</label>
+              <input type="number" step="0.01" id="locClosHc" value="600">
+            </div>
+            <div>
+              <label style="margin-top:0;">Charges (€)</label>
+              <input type="number" step="0.01" id="locClosCharges" value="20">
+            </div>
+            <div>
+              <label style="margin-top:0; color:#ffcc80;">Aide CAF reçue (€)</label>
+              <input type="number" step="0.01" id="locClosCaf" value="0">
+            </div>
+          </div>
+          <div id="gridLocClos" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- BLOC COMMUN 40T & LE CLOS : DÉCLARATION REVENUS FONCIERS AU RÉEL (2044) -->
+      <div id="immoReelFiscalCard" class="card" style="display:none; border:1px solid var(--accent);">
+        <div class="card-title" style="color:var(--accent);">
+          <span>🧾 Préparation Impôts — Revenus Fonciers au RÉEL (2026)</span>
+        </div>
+        <p style="font-size:0.76rem; color:var(--muted); margin-top:0;">
+          Cumul automatique (40T + Le Clos) des loyers encaissés et des charges déductibles (sans copropriété) pour anticiper ta déclaration 2044.
+        </p>
+        <div id="immoReelSummaryBox"></div>
+
+        <div class="verso-section">
+          <div class="card-title" style="color:#fff; font-size:0.86rem;">
+            <span>➕ Ajouter une dépense déductible (Travaux, Taxe foncière, Assurance...)</span>
+          </div>
+          <div class="row2">
+            <div>
+              <label style="margin-top:0;">Bien concerné</label>
+              <select id="immoExpBien">
+                <option value="40T">🏡 40T</option>
+                <option value="CLOS">🏘️ Le Clos</option>
+                <option value="CHALET">🏔️ Chalet Les Angles</option>
+              </select>
+            </div>
+            <div>
+              <label style="margin-top:0;">Date dépense</label>
+              <input type="text" id="immoExpDate" placeholder="JJ/MM/AAAA">
+            </div>
+          </div>
+          <label>Catégorie fiscale (Formulaire 2044)</label>
+          <select id="immoExpCat">
+            <option value="Travaux entretien / réparation">Travaux d'entretien, réparation ou amélioration</option>
+            <option value="Assurance PNO / GLI">Assurance (PNO / Loyers impayés)</option>
+            <option value="Taxe foncière (hors TEOM)">Taxe foncière (hors ordures ménagères)</option>
+            <option value="Intérêts emprunt & frais">Intérêts d'emprunt & assurance prêt</option>
+            <option value="Copropriété / Agence (Chalet)">Charges copropriété / Commission agence (Chalet)</option>
+          </select>
+          <div class="row2">
+            <div>
+              <label>Fournisseur / Libellé</label>
+              <input type="text" id="immoExpLib" placeholder="Ex: Artisan, Taxe foncière...">
+            </div>
+            <div>
+              <label>Montant TTC (€)</label>
+              <input type="number" step="0.01" id="immoExpMontant">
+            </div>
+          </div>
+          <button type="button" class="btn btn-laurent" onclick="submitImmoExpense()">💾 Enregistrer la charge déductible</button>
+          <div id="immoExpensesHistoryList" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET CHALET LES ANGLES -->
+      <div id="iSub-CHALET" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="color:#ce93d8;">
+            <span>🏔️ Chalet Les Angles — Location Saisonnière (Airbnb / Agence)</span>
+          </div>
+          <div class="row2">
+            <div>
+              <label style="margin-top:0;">Date versement</label>
+              <input type="text" id="chaletDate" placeholder="JJ/MM/AAAA">
+            </div>
+            <div>
+              <label style="margin-top:0;">Canal</label>
+              <select id="chaletCanal">
+                <option value="Agence immobilière">🏢 Agence immobilière</option>
+                <option value="Airbnb">🏠 Airbnb</option>
+                <option value="Direct">🤝 Location directe</option>
+              </select>
+            </div>
+          </div>
+          <label>Période / Séjour</label>
+          <input type="text" id="chaletPeriode" placeholder="Ex: Semaine Noël / Février 2026">
+          <div class="row2">
+            <div>
+              <label>Loyer Brut (€)</label>
+              <input type="number" step="0.01" id="chaletBrut" placeholder="Ex: 950">
+            </div>
+            <div>
+              <label>Commission Agence / Frais (€)</label>
+              <input type="number" step="0.01" id="chaletComm" value="0">
+            </div>
+          </div>
+          <button type="button" class="btn btn-tva" onclick="submitChaletRevenu()">💾 Enregistrer le revenu Chalet</button>
+          <div id="chaletSummaryBox" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 12 : GESTION DES COMPTES (9 COMPTES + MULTI + CA)  -->
+    <!-- ========================================================= -->
+    <div id="tab-comptes" class="tab-content">
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom:12px;">
+        <button type="button" id="cpSubBtn-prev" class="btn btn-secondary btn-small" style="margin:0; border:2px solid #ec407a; color:#f48fb1;" onclick="switchComptesSubTab('prev')">📅 Prévisionnel</button>
+        <button type="button" id="cpSubBtn-multi" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchComptesSubTab('multi')">➕ Mensualités</button>
+        <button type="button" id="cpSubBtn-ca" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchComptesSubTab('ca')">🔍 Dépenses CA</button>
+      </div>
+
+      <!-- SOUS-ONGLET 12A : PRÉVISIONNEL MULTI-MOIS & CONSEILS -->
+      <div id="cpSub-prev">
+        <div class="card">
+          <div class="card-title" style="color:#f48fb1;">
+            <span>💳 Sélection du compte & Solde actuel</span>
+            <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="loadComptesUI()">🔄</button>
+          </div>
+
+          <label style="margin-top:0;">Compte à piloter</label>
+          <select id="cpSelectCompte" onchange="renderComptesForecast()">
+            <option value="CA Perso">🏦 Compte Perso Crédit Agricole</option>
+            <option value="Crédit Mutuel Perso">🏦 Compte Perso Crédit Mutuel</option>
+            <option value="Boursobank Charlie">💳 Boursobank Charlie</option>
+            <option value="Livret A Charlie">🐷 Livret A Charlie</option>
+            <option value="Livret A Laurent">🐷 Livret A Laurent</option>
+            <option value="Livret A Laura">🐷 Livret A Laura</option>
+            <option value="Compte SCI CLES">🏢 Compte SCI CLES</option>
+            <option value="Compte Vigne Laurent">🍇 Compte Vigne Laurent</option>
+            <option value="Compte Mécanique Laurent">🚜 Compte Mécanique Laurent</option>
+          </select>
+
+          <div class="row2" style="align-items:flex-end; margin-top:6px;">
+            <div>
+              <label style="margin-top:0;">Solde réel du jour (€)</label>
+              <input type="number" step="0.01" id="cpSoldeInput">
+            </div>
+            <button type="button" class="btn btn-laurent" style="margin-top:0;" onclick="saveCompteCurrentSolde()">💾 Mettre à jour solde</button>
+          </div>
+
+          <div id="cpAllAccountsMiniBar" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- DIAGNOSTIC & CONSEILS DE GESTION -->
+        <div class="card" style="border:1px solid #4fc3f7;">
+          <div class="card-title" style="color:#4fc3f7;">
+            <span>💡 Analyse & Conseils de gestion personnalisés</span>
+          </div>
+          <div id="cpConseilsBox" style="font-size:0.84rem; line-height:1.45;"></div>
+        </div>
+
+        <!-- PROJECTION SUR 6 MOIS -->
+        <div class="card">
+          <div class="card-title" style="color:#81c784;">
+            <span>🔮 Visibilité sur les 6 prochains mois</span>
+          </div>
+          <div id="cpForecastList"></div>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET 12B : CRÉER / GÉRER LES PAIEMENTS EN PLUSIEURS FOIS & RÉCURRENTS -->
+      <div id="cpSub-multi" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="color:#f48fb1;">
+            <span>➕ Ajouter un paiement en plusieurs fois ou prélèvement</span>
+          </div>
+          <div class="row2">
+            <div>
+              <label style="margin-top:0;">Compte débité / crédité</label>
+              <select id="echCompte">
+                <option value="CA Perso">CA Perso</option>
+                <option value="Crédit Mutuel Perso">Crédit Mutuel Perso</option>
+                <option value="Boursobank Charlie">Boursobank Charlie</option>
+                <option value="Livret A Charlie">Livret A Charlie</option>
+                <option value="Livret A Laurent">Livret A Laurent</option>
+                <option value="Livret A Laura">Livret A Laura</option>
+                <option value="Compte SCI CLES">Compte SCI CLES</option>
+                <option value="Compte Vigne Laurent">Compte Vigne Laurent</option>
+                <option value="Compte Mécanique Laurent">Compte Mécanique Laurent</option>
+              </select>
+            </div>
+            <div>
+              <label style="margin-top:0;">Type d'opération</label>
+              <select id="echType" onchange="toggleEchMensualites()">
+                <option value="MULTI">🔢 Paiement en plusieurs fois (3x, 4x, crédit...)</option>
+                <option value="FIXE">🔁 Prélèvement / Revenu mensuel fixe</option>
+                <option value="PONCTUEL">📌 Dépense / Rentrée ponctuelle future</option>
+              </select>
+            </div>
+          </div>
+
+          <label>Libellé (ex: Alma 4x, Crédit Solaire, Salaire, EDF...)</label>
+          <input type="text" id="echLibelle" placeholder="Ex: Paiement 4x électroménager">
+
+          <div class="row3">
+            <div>
+              <label style="margin-top:0;">Montant / mois (€)</label>
+              <input type="number" step="0.01" id="echMontant" placeholder="Ex: 85.00">
+            </div>
+            <div>
+              <label style="margin-top:0;">Sens</label>
+              <select id="echSens">
+                <option value="DEBIT">➖ Sortie (-)</option>
+                <option value="CREDIT">➕ Entrée (+)</option>
+              </select>
+            </div>
+            <div id="echNbBox">
+              <label style="margin-top:0;">Nb échéances</label>
+              <input type="number" id="echNb" value="4" min="1">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label>Mois de 1ère échéance</label>
+              <input type="month" id="echMoisDebut">
+            </div>
+            <div>
+              <label>Catégorie</label>
+              <select id="echCat">
+                <option value="Paiement plusieurs fois">Paiement plusieurs fois</option>
+                <option value="Crédit / Emprunt">Crédit / Emprunt</option>
+                <option value="Logement / Énergie / Assurances">Logement / Énergie / Assurances</option>
+                <option value="Télécom / Abonnements">Télécom / Abonnements</option>
+                <option value="Épargne / Virements Livrets">Épargne / Virements Livrets</option>
+                <option value="Revenus / Salaires">Revenus / Salaires</option>
+                <option value="Impôts / Taxes">Impôts / Taxes</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="submitCompteEcheance()">✅ Ajouter à l'échéancier prévisionnel</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="color:var(--accent);">
+            <span>📋 Échéances & mensualités enregistrées</span>
+          </div>
+          <div id="cpEcheancesList"></div>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET 12C : CATÉGORISATION DÉPENSES COMPTE PERSO CRÉDIT AGRICOLE -->
+      <div id="cpSub-ca" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="color:#81c784;">
+            <span>🔍 Analyse des dépenses — Compte Perso Crédit Agricole</span>
+          </div>
+          <div class="drop-zone-xlsx" style="border-color:#ec407a;" onclick="document.getElementById('fileCaPerso').click()">
+            <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📥</span>
+            <strong style="color:#f48fb1;">Importer l'export Excel/CSV du Compte Perso CA</strong>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">Catégorisation automatique pour repérer les postes à optimiser</div>
+          </div>
+          <input type="file" id="fileCaPerso" accept=".xlsx,.xls,.csv" onchange="handleCaPersoUpload(this)">
+
+          <div id="caPersoMonthFilterBox" style="margin-top:10px;">
+            <label style="margin-top:0;">Mois à analyser</label>
+            <select id="caPersoMonthSelect" onchange="renderCaPersoAnalysis()"></select>
+          </div>
+        </div>
+
+        <div id="caPersoResultsCard" class="card" style="display:none;">
+          <div class="card-title" style="color:var(--accent);">
+            <span>📊 Répartition de tes dépenses CA Perso</span>
+          </div>
+          <div id="caPersoChartBox"></div>
+          <div class="pnl-section-title" style="margin-top:14px;">Détail des opérations (clique sur une catégorie pour corriger & mémoriser)</div>
+          <div id="caPersoTxList" style="max-height:360px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+    <!-- ========================================================= -->
+    <!-- ONGLET 9 : COMPTA GARAGE (BANQUE + FACTURES + PLAN ACD)   -->
     <!-- ========================================================= -->
     <div id="tab-compta-acd" class="tab-content">
       <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom:12px;">
@@ -500,7 +1019,7 @@
       <div id="cSub-banque">
         <div class="card">
           <div class="card-title" style="color:#ffcc80;">
-            <span>🏦 Intégration Bancaire — SAS Garage MATEO</span>
+            <span>🏦 Compta Garage — Intégration Bancaire</span>
           </div>
 
           <label style="margin-top:0;">1. Choisir la banque du relevé Excel</label>
@@ -618,7 +1137,7 @@
       </div>
 
       <!-- SOUS-ONGLET 9C : PLAN COMPTABLE ACD -->
-      <div id="cSub-plan" class="tab-content-inner" style="display:none;">
+      <div id="cSub-plan" style="display:none;">
         <div class="card">
           <div class="card-title" style="color:#ffcc80;">
             <span>📒 Plan Comptable ACD — SAS Garage MATEO</span>
@@ -644,6 +1163,7 @@
         </div>
       </div>
     </div>
+
     <!-- ========================================================= -->
     <!-- ONGLET 1 : OR DÉPANNAGE AGRI (ADMIN)                      -->
     <!-- ========================================================= -->
@@ -1262,7 +1782,7 @@
         <button type="button" id="gSubBtn-cockpit" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchGarageSubTab('cockpit')">🔧 Cockpit Live</button>
       </div>
 
-      <!-- SOUS-ONGLET 8A : SCAN OR PAPIER (CONTRÔLE ANTI-OUBLI & TEXTE EBP) -->
+      <!-- SOUS-ONGLET 8A : SCAN OR PAPIER -->
       <div id="gSub-scanor">
         <div class="card">
           <div class="card-title" style="color:#4fc3f7;">
@@ -1299,7 +1819,6 @@
           </div>
 
           <div id="gOrOublisBox" style="display:none; animation:none;" class="ck-alert-banner"></div>
-
           <div id="gOrReceptionMatchBox" style="display:none; background:#103b52; border:1px solid #4fc3f7; border-radius:10px; padding:10px; margin-bottom:10px; font-size:0.82rem;"></div>
 
           <div class="row3" style="margin-top:0;">
@@ -1357,7 +1876,7 @@
         </div>
       </div>
 
-      <!-- SOUS-ONGLET 8B : RÉCEPTION VÉHICULE EXPRESS (TOUR DU VÉHICULE) -->
+      <!-- SOUS-ONGLET 8B : RÉCEPTION VÉHICULE EXPRESS -->
       <div id="gSub-reception" style="display:none;">
         <div class="card">
           <div class="card-title" style="color:#81c784;">
@@ -1536,6 +2055,7 @@
     </div>
 
   </div>
+
   <!-- MODAL FICHE MÉCANICIEN (COCKPIT GARAGE) -->
   <div class="ck-modal-overlay" id="ckModalAtelier">
     <div class="ck-modal-content">
@@ -1596,7 +2116,6 @@
   let laurentCatalog = [];
   let laurentRectoCache = { heures_engin: "", texte_brut: "", texte_facture: "" };
   let deferredPrompt = null;
-
   const pennylaneStore = {
     agri: { loaded: false, updatedAt: "", salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [], analyticalPurchases: [] },
     vigne: { loaded: false, updatedAt: "", salesHeaders: [], salesLines: [], purchaseHeaders: [], purchaseLines: [], transactions: [], analyticalPurchases: [] }
@@ -1731,6 +2250,18 @@
       nav.style.display = "none";
       switchTab("compta-acd");
       loadComptaAcdStore(false);
+    } else if (act === "sci") {
+      nav.style.display = "none";
+      switchTab("sci");
+      loadSciClesUI();
+    } else if (act === "immo") {
+      nav.style.display = "none";
+      switchTab("immo");
+      loadImmoUI();
+    } else if (act === "comptes") {
+      nav.style.display = "none";
+      switchTab("comptes");
+      loadComptesUI();
     }
   }
 
@@ -1916,6 +2447,877 @@
     };
     reader.readAsDataURL(file);
   }
+
+  // =========================================================
+  // MODULE 10 : SCI CLES (GARAGE MATEO & RM AUTO + TVA TRIM.)
+  // =========================================================
+  let SCI_DATA = { loyers: [], depenses: [] };
+
+  function getCurrentYM() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function getCurrentDateFr() {
+    const d = new Date();
+    return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+  }
+
+  async function loadSciClesUI() {
+    const mInp = document.getElementById("sciMonthInput");
+    if (!mInp.value) mInp.value = getCurrentYM();
+    const expDate = document.getElementById("sciExpDate");
+    if (!expDate.value) expDate.value = getCurrentDateFr();
+
+    const curMonth = parseInt(mInp.value.split("-")[1], 10);
+    document.getElementById("sciQuarterSelect").value = curMonth <= 3 ? "T1" : (curMonth <= 6 ? "T2" : (curMonth <= 9 ? "T3" : "T4"));
+
+    try {
+      SCI_DATA = await callApi({ action: "getSciClesData" });
+      renderSciClesUI();
+    } catch (e) { console.error(e); }
+  }
+
+  function renderSciClesUI() {
+    const ym = document.getElementById("sciMonthInput").value || getCurrentYM();
+    const trim = document.getElementById("sciQuarterSelect").value || "T1";
+
+    const renderTenant = (locName, boxId, loyerInpId, chargesInpId) => {
+      const rec = (SCI_DATA.loyers || []).find(l => l.ym === ym && l.locataire.toUpperCase() === locName.toUpperCase());
+      if (rec) {
+        document.getElementById(loyerInpId).value = rec.loyerHt;
+        document.getElementById(chargesInpId).value = rec.chargesHt;
+      }
+      const isPaid = rec && rec.statut === "ENCAISSÉ";
+      const ht = Number(document.getElementById(loyerInpId).value) || 0;
+      const ch = Number(document.getElementById(chargesInpId).value) || 0;
+      const tva = Math.round((ht + ch) * 0.20 * 100) / 100;
+      const ttc = Math.round((ht + ch + tva) * 100) / 100;
+
+      document.getElementById(boxId).innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; margin-bottom:6px;">
+          <span>TTC à encaisser : <strong>${ttc.toFixed(2)} €</strong> (dont TVA ${tva.toFixed(2)} €)</span>
+          <span class="ck-tag" style="background:${isPaid ? '#143d22' : '#3b2a0c'}; color:${isPaid ? '#81c784' : '#f5b027'};">
+            ${isPaid ? '✅ Encaissé le ' + rec.datePaiement : '⏳ En attente'}
+          </span>
+        </div>
+        <button type="button" class="btn ${isPaid ? 'btn-secondary' : 'btn-laurent'} btn-small" style="margin-top:0;"
+          onclick="toggleSciRent('${locName}', ${!isPaid}, '${loyerInpId}', '${chargesInpId}')">
+          ${isPaid ? '↩️ Annuler le pointage' : '✅ Pointer loyer encaissé (' + ym + ')'}
+        </button>
+      `;
+    };
+
+    renderTenant("GARAGE MATEO", "sciMateoStatusBox", "sciMateoLoyerHt", "sciMateoChargesHt");
+    renderTenant("RM AUTOMOBILES", "sciRmStatusBox", "sciRmLoyerHt", "sciRmChargesHt");
+
+    document.getElementById("sciTvaTitleQ").innerText = trim;
+    const monthsInQ = trim === "T1" ? ["01", "02", "03"] : (trim === "T2" ? ["04", "05", "06"] : (trim === "T3" ? ["07", "08", "09"] : ["10", "11", "12"]));
+    const yearStr = ym.split("-")[0];
+
+    let tvaColl = 0, htColl = 0;
+    (SCI_DATA.loyers || []).forEach(l => {
+      const [y, m] = l.ym.split("-");
+      if (y === yearStr && monthsInQ.includes(m) && l.statut === "ENCAISSÉ") {
+        tvaColl += l.tva;
+        htColl += (l.loyerHt + l.chargesHt);
+      }
+    });
+
+    let tvaDed = 0, htDep = 0;
+    (SCI_DATA.depenses || []).forEach(d => {
+      if (d.trimestre === trim && d.date.endsWith(yearStr)) {
+        tvaDed += d.tva;
+        htDep += d.ht;
+      }
+    });
+
+    const netTva = Math.round(tvaColl - tvaDed);
+    document.getElementById("sciTvaSummaryBox").innerHTML = `
+      <div class="pnl-line"><span>Loyers HT encaissés (${trim} ${yearStr})</span><strong>${formatEur(htColl)}</strong></div>
+      <div class="pnl-line"><span>TVA collectée (20 %)</span><strong>${formatEur(tvaColl)}</strong></div>
+      <div class="pnl-line"><span>TVA déductible sur factures SCI (${trim})</span><strong style="color:#81c784;">- ${formatEur(tvaDed)}</strong></div>
+      <div class="total-banner" style="margin-top:10px; padding:10px; border-color:${netTva > 0 ? '#ff8a80' : '#81c784'};">
+        <div class="lbl">${netTva > 0 ? 'TVA trimestrielle à payer (CA3)' : 'Crédit de TVA trimestriel'}</div>
+        <div class="amount" style="font-size:1.5rem; color:${netTva > 0 ? '#ff8a80' : '#81c784'};">${Math.abs(netTva)} €</div>
+      </div>
+    `;
+
+    const expEl = document.getElementById("sciExpensesList");
+    expEl.innerHTML = (SCI_DATA.depenses || []).slice(0, 15).map(d => `
+      <div class="pnl-line" style="font-size:0.82rem;">
+        <span><b>${d.date}</b> • ${d.libelle} <span style="color:var(--muted);">(${d.trimestre})</span></span>
+        <span>${d.ttc.toFixed(2)} € <span style="color:#81c784;">(TVA ${d.tva.toFixed(2)} €)</span></span>
+      </div>
+    `).join("");
+  }
+
+  async function toggleSciRent(locName, paid, loyerInpId, chargesInpId) {
+    try {
+      SCI_DATA = await callApi({
+        action: "toggleSciRentPaid",
+        payload: {
+          ym: document.getElementById("sciMonthInput").value,
+          locataire: locName,
+          loyerHt: parseFloat(document.getElementById(loyerInpId).value) || 0,
+          chargesHt: parseFloat(document.getElementById(chargesInpId).value) || 0,
+          paid: paid
+        }
+      });
+      renderSciClesUI();
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  async function submitSciExpense() {
+    const lib = document.getElementById("sciExpLib").value.trim();
+    if (!lib) return alert("Saisis le libellé ou fournisseur.");
+    try {
+      SCI_DATA = await callApi({
+        action: "saveSciExpense",
+        payload: {
+          date: document.getElementById("sciExpDate").value,
+          categorie: document.getElementById("sciExpCat").value,
+          libelle: lib,
+          ht: parseFloat(document.getElementById("sciExpHt").value) || 0,
+          tva: parseFloat(document.getElementById("sciExpTva").value) || 0
+        }
+      });
+      document.getElementById("sciExpLib").value = "";
+      document.getElementById("sciExpHt").value = "";
+      document.getElementById("sciExpTva").value = "0";
+      renderSciClesUI();
+      alert("✅ Dépense SCI enregistrée !");
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  // =========================================================
+  // MODULE 11 : IMMOBILIER (40B, 40T, LE CLOS, CHALET)
+  // =========================================================
+  let IMMO_DATA = { locations: [], travaux: [], solaire: [], chaletRevenus: [] };
+
+  function switchImmoSubTab(sub) {
+    ["40B", "40T", "CLOS", "CHALET"].forEach(k => {
+      document.getElementById("iSub-" + k).style.display = (k === sub) ? "block" : "none";
+      const btn = document.getElementById("iSubBtn-" + k);
+      btn.style.border = (k === sub) ? "2px solid var(--accent)" : "1px solid #2b5869";
+      btn.style.color = (k === sub) ? "var(--accent)" : "#fff";
+    });
+    document.getElementById("immoReelFiscalCard").style.display = (sub === "40T" || sub === "CLOS" || sub === "CHALET") ? "block" : "none";
+    if (sub === "40T" || sub === "CLOS" || sub === "CHALET") {
+      document.getElementById("immoExpBien").value = sub;
+    }
+  }
+
+  async function loadImmoUI() {
+    if (!document.getElementById("solYm").value) document.getElementById("solYm").value = getCurrentYM();
+    if (!document.getElementById("immoExpDate").value) document.getElementById("immoExpDate").value = getCurrentDateFr();
+    if (!document.getElementById("chaletDate").value) document.getElementById("chaletDate").value = getCurrentDateFr();
+
+    try {
+      IMMO_DATA = await callApi({ action: "getImmoData" });
+      renderSolaire40B();
+      renderImmoLongueDuree("40T");
+      renderImmoLongueDuree("CLOS");
+      renderImmoReelFiscal();
+      renderChaletUI();
+    } catch (e) { console.error(e); }
+  }
+
+  function renderSolaire40B() {
+    const list = IMMO_DATA.solaire || [];
+    let totProd = 0, totAuto = 0, totRev = 0, totMarstek = 0, totGain = 0, totCredit = 0;
+    list.forEach(s => {
+      totProd += s.prodKwh; totAuto += s.autoKwh; totRev += s.reventeKwh;
+      totMarstek += s.marstekKwh; totGain += s.gainEur; totCredit += s.creditEur;
+    });
+    const bilanNet = totGain - totCredit;
+
+    document.getElementById("solaireSummaryBox").innerHTML = `
+      <div class="pnl-line"><span>Production totale Enphase</span><strong>${totProd} kWh</strong></div>
+      <div class="pnl-line"><span>Autoconsommation directe + Marstek</span><strong>${totAuto} kWh (dont ${totMarstek} kWh batteries)</strong></div>
+      <div class="pnl-line"><span>Surplus revendu réseau</span><strong>${totRev} kWh</strong></div>
+      <div class="pnl-line"><span>Économies + Revente cumulées</span><strong style="color:#81c784;">+ ${formatEur(totGain)}</strong></div>
+      <div class="pnl-line"><span>Mensualités crédit cumulées</span><span style="color:#ff8a80;">- ${formatEur(totCredit)}</span></div>
+      <div class="pnl-line total">
+        <span>Solde net opérationnel (hors amort. initial)</span>
+        <span style="color:${bilanNet >= 0 ? '#81c784' : '#ffcc80'};">${bilanNet >= 0 ? '+' : ''}${formatEur(bilanNet)}</span>
+      </div>
+      <div style="margin-top:10px;">
+        ${list.slice(0, 6).map(s => `
+          <div class="pnl-line" style="font-size:0.8rem;">
+            <span><b>${s.ym}</b> • Prod ${s.prodKwh} kWh • Marstek ${s.marstekKwh} kWh</span>
+            <span style="color:${s.netEur >= 0 ? '#81c784' : '#ff8a80'};">${s.netEur >= 0 ? '+' : ''}${s.netEur.toFixed(2)} €</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  async function submitImmoSolaire() {
+    try {
+      IMMO_DATA = await callApi({
+        action: "saveImmoSolaire",
+        payload: {
+          ym: document.getElementById("solYm").value,
+          prodKwh: parseFloat(document.getElementById("solProd").value) || 0,
+          autoKwh: parseFloat(document.getElementById("solAuto").value) || 0,
+          reventeKwh: parseFloat(document.getElementById("solRevente").value) || 0,
+          marstekKwh: parseFloat(document.getElementById("solMarstek").value) || 0,
+          gainEur: parseFloat(document.getElementById("solGainEur").value) || 0,
+          creditEur: parseFloat(document.getElementById("solCreditEur").value) || 0
+        }
+      });
+      renderSolaire40B();
+      alert("✅ Relevé solaire Enphase & Marstek enregistré !");
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  function renderImmoLongueDuree(bien) {
+    const is40T = bien === "40T";
+    const year = document.getElementById(is40T ? "loc40TYear" : "locClosYear").value || "2026";
+    const grid = document.getElementById(is40T ? "gridLoc40T" : "gridLocClos");
+
+    const bienRecs = (IMMO_DATA.locations || []).filter(l => l.bien === bien && l.ym.startsWith(year + "-"));
+    if (bienRecs.length > 0) {
+      const last = bienRecs[bienRecs.length - 1];
+      if (last.locataire) document.getElementById(is40T ? "loc40TName" : "locClosName").value = last.locataire;
+      document.getElementById(is40T ? "loc40THc" : "locClosHc").value = last.loyerHc;
+      document.getElementById(is40T ? "loc40TCharges" : "locClosCharges").value = last.charges;
+      if (!is40T && last.cafRecue > 0) {
+        const cafInp = document.getElementById("locClosCaf");
+        if (Number(cafInp.value) === 0) cafInp.value = last.cafRecue;
+      }
+    }
+
+    if (!is40T) {
+      const cafAlert = document.getElementById("cafVariationAlertBox");
+      const paidClos = bienRecs.filter(r => r.statut === "ENCAISSÉ" && r.cafRecue > 0).sort((a, b) => a.ym.localeCompare(b.ym));
+      if (paidClos.length >= 2) {
+        const prev = paidClos[paidClos.length - 2];
+        const curr = paidClos[paidClos.length - 1];
+        if (Math.abs(curr.cafRecue - prev.cafRecue) > 0.01) {
+          const diff = curr.cafRecue - prev.cafRecue;
+          const msgLoc = `Bonjour, votre versement CAF pour ${formatYM(curr.ym)} a changé (${curr.cafRecue.toFixed(2)} € au lieu de ${prev.cafRecue.toFixed(2)} €). Votre reste à charge loyer est désormais de ${curr.resteLocataire.toFixed(2)} €.`;
+          cafAlert.innerHTML = `
+            <div>🚨 <strong>VARIATION CAF DÉTECTÉE (${formatYM(curr.ym)}) :</strong> ${prev.cafRecue.toFixed(2)} € → <b>${curr.cafRecue.toFixed(2)} €</b> (${diff > 0 ? '+' : ''}${diff.toFixed(2)} €)</div>
+            <div style="margin-top:4px; font-size:0.84rem;">Nouveau reste à charge locataire : <strong>${curr.resteLocataire.toFixed(2)} €</strong></div>
+            <button type="button" class="btn btn-primary btn-small" style="margin-top:6px;" onclick="copyTextDirect('${msgLoc.replace(/'/g, "\\'")}', this)">📋 Copier le SMS d'information pour la locataire</button>
+          `;
+          cafAlert.style.display = "block";
+        } else {
+          cafAlert.style.display = "none";
+        }
+      } else {
+        cafAlert.style.display = "none";
+      }
+    }
+
+    let html = "";
+    for (let m = 1; m <= 12; m++) {
+      const mStr = String(m).padStart(2, "0");
+      const ym = `${year}-${mStr}`;
+      const rec = bienRecs.find(r => r.ym === ym);
+      const isPaid = rec && rec.statut === "ENCAISSÉ";
+
+      html += `
+        <div class="or-list-item" style="border-left-color:${isPaid ? '#66bb6a' : '#f5b027'}; padding:8px 10px;">
+          <div style="flex:1;">
+            <div class="top-line" style="font-size:0.88rem;">${MONTH_NAMES[mStr]} ${year}</div>
+            <div class="sub-line">
+              ${isPaid
+                ? `✅ Encaissé le ${rec.dateEncaissement}${!is40T ? ` • CAF: ${rec.cafRecue.toFixed(2)} € | Reste: ${rec.resteLocataire.toFixed(2)} €` : ''}`
+                : '⏳ En attente de virement'}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-del" style="background:${isPaid ? '#265363' : 'var(--ok)'};"
+              onclick="toggleImmoMonthPaid('${bien}', '${ym}', ${!isPaid})">
+              ${isPaid ? '↩️' : '✅ Encaissé'}
+            </button>
+            ${isPaid ? `<button type="button" class="btn-del" style="background:var(--accent); color:#0a1d24;" onclick="generateQuittancePDF('${bien}', '${ym}')">📄 Quittance</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+    grid.innerHTML = html;
+  }
+
+  async function toggleImmoMonthPaid(bien, ym, paid) {
+    const is40T = bien === "40T";
+    const locataire = document.getElementById(is40T ? "loc40TName" : "locClosName").value.trim() || "Locataire";
+    const loyerHc = parseFloat(document.getElementById(is40T ? "loc40THc" : "locClosHc").value) || 0;
+    const charges = parseFloat(document.getElementById(is40T ? "loc40TCharges" : "locClosCharges").value) || 0;
+    const cafRecue = is40T ? 0 : (parseFloat(document.getElementById("locClosCaf").value) || 0);
+
+    try {
+      IMMO_DATA = await callApi({
+        action: "saveImmoRentPayment",
+        payload: { bien, ym, locataire, loyerHc, charges, cafRecue, paid }
+      });
+      renderImmoLongueDuree(bien);
+      renderImmoReelFiscal();
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  function generateQuittancePDF(bien, ym) {
+    const rec = (IMMO_DATA.locations || []).find(l => l.bien === bien && l.ym === ym);
+    if (!rec) return;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const adresseBien = bien === "40T" ? "40 Ter — Ferrals-les-Corbières (11200)" : "Le Clos — Ferrals-les-Corbières (11200)";
+    const total = (rec.loyerHc + rec.charges).toFixed(2);
+
+    doc.setFontSize(18);
+    doc.text("QUITTANCE DE LOYER", 105, 25, { align: "center" });
+    doc.setFontSize(11);
+    doc.text(`Période : ${formatYM(ym)}`, 105, 34, { align: "center" });
+
+    doc.setFontSize(11);
+    doc.text("Bailleur : M. et Mme LAFONT — 40B, 11200 Ferrals-les-Corbières", 20, 52);
+    doc.text(`Locataire : ${rec.locataire}`, 20, 62);
+    doc.text(`Logement loué : ${adresseBien}`, 20, 72);
+
+    doc.text(`Je soussignée Charlotte LAFONT, propriétaire du logement désigné ci-dessus,`, 20, 92);
+    doc.text(`déclare avoir reçu de ${rec.locataire} la somme de ${total} € au titre du paiement`, 20, 99);
+    doc.text(`du loyer et des charges pour la période de ${formatYM(ym)}, et lui en donne quittance.`, 20, 106);
+
+    doc.text(`- Loyer hors charges : ${rec.loyerHc.toFixed(2)} €`, 25, 125);
+    doc.text(`- Provision pour charges : ${rec.charges.toFixed(2)} €`, 25, 133);
+    if (rec.cafRecue > 0) {
+      doc.text(`- Dont aide au logement (CAF) versée directement : ${rec.cafRecue.toFixed(2)} €`, 25, 141);
+      doc.text(`- Part réglée par le locataire : ${rec.resteLocataire.toFixed(2)} €`, 25, 149);
+    }
+    doc.setFontSize(12);
+    doc.text(`TOTAL REÇU : ${total} €`, 25, 162);
+
+    doc.setFontSize(10);
+    doc.text(`Fait à Ferrals-les-Corbières, le ${rec.dateEncaissement || getCurrentDateFr()}`, 20, 185);
+    doc.text("Signature du bailleur : Charlotte LAFONT", 20, 195);
+
+    doc.save(`Quittance_${bien}_${ym}_${rec.locataire.replace(/\s+/g, "_")}.pdf`);
+  }
+
+  function renderImmoReelFiscal() {
+    const year = "2026";
+    let loyersBrutsHc = 0;
+    (IMMO_DATA.locations || []).forEach(l => {
+      if ((l.bien === "40T" || l.bien === "CLOS") && l.ym.startsWith(year + "-") && l.statut === "ENCAISSÉ") {
+        loyersBrutsHc += l.loyerHc;
+      }
+    });
+
+    let chargesDed = 0;
+    const bienTravaux = (IMMO_DATA.travaux || []).filter(t => (t.bien === "40T" || t.bien === "CLOS") && t.annee === year);
+    bienTravaux.forEach(t => { chargesDed += t.montant; });
+    const forfaitGestion = 40;
+    const totalCharges = chargesDed + forfaitGestion;
+    const revenuFoncierNet = loyersBrutsHc - totalCharges;
+
+    document.getElementById("immoReelSummaryBox").innerHTML = `
+      <div class="pnl-line"><span>Loyers bruts encaissés (40T + Le Clos — 2026)</span><strong>${formatEur(loyersBrutsHc)}</strong></div>
+      <div class="pnl-line"><span>Travaux, Taxe foncière, Assurances, Intérêts</span><span style="color:#81c784;">- ${formatEur(chargesDed)}</span></div>
+      <div class="pnl-line"><span>Forfait frais de gestion (20 € × 2 biens)</span><span style="color:#81c784;">- 40,00 €</span></div>
+      <div class="pnl-line total">
+        <span>${revenuFoncierNet >= 0 ? 'Revenu Foncier Net Imposable (2044)' : 'Déficit Foncier déductible'}</span>
+        <span style="color:${revenuFoncierNet >= 0 ? 'var(--accent)' : '#81c784'};">${formatEur(Math.abs(revenuFoncierNet))}</span>
+      </div>
+    `;
+
+    const hist = document.getElementById("immoExpensesHistoryList");
+    hist.innerHTML = (IMMO_DATA.travaux || []).slice(0, 12).map(t => `
+      <div class="pnl-line" style="font-size:0.8rem;">
+        <span><b>[${t.bien}]</b> ${t.date} — ${t.libelle} <span style="color:var(--muted);">(${t.categorie})</span></span>
+        <strong style="color:#ff8a80;">${t.montant.toFixed(2)} €</strong>
+      </div>
+    `).join("");
+  }
+
+  async function submitImmoExpense() {
+    const lib = document.getElementById("immoExpLib").value.trim();
+    if (!lib) return alert("Saisis le libellé de la facture ou charge.");
+    try {
+      IMMO_DATA = await callApi({
+        action: "saveImmoExpense",
+        payload: {
+          bien: document.getElementById("immoExpBien").value,
+          date: document.getElementById("immoExpDate").value,
+          categorie: document.getElementById("immoExpCat").value,
+          libelle: lib,
+          montant: parseFloat(document.getElementById("immoExpMontant").value) || 0
+        }
+      });
+      document.getElementById("immoExpLib").value = "";
+      document.getElementById("immoExpMontant").value = "";
+      renderImmoReelFiscal();
+      renderChaletUI();
+      alert("✅ Charge déductible enregistrée !");
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  function renderChaletUI() {
+    const revs = IMMO_DATA.chaletRevenus || [];
+    const deps = (IMMO_DATA.travaux || []).filter(t => t.bien === "CHALET");
+    let totNet = 0, totComm = 0, totCharges = 0;
+    revs.forEach(r => { totNet += r.net; totComm += r.commission; });
+    deps.forEach(d => { totCharges += d.montant; });
+    const resNet = totNet - totCharges;
+
+    document.getElementById("chaletSummaryBox").innerHTML = `
+      <div class="pnl-line"><span>Loyers nets encaissés (Airbnb + Agence)</span><strong style="color:#ce93d8;">${formatEur(totNet)}</strong></div>
+      <div class="pnl-line sub"><span>↳ Dont commissions d'agence déduites</span><span>${formatEur(totComm)}</span></div>
+      <div class="pnl-line"><span>Charges Chalet (Copro, EDF, Taxe foncière...)</span><span style="color:#ff8a80;">- ${formatEur(totCharges)}</span></div>
+      <div class="pnl-line total">
+        <span>Résultat net Chalet Les Angles</span>
+        <span style="color:${resNet >= 0 ? '#81c784' : '#ff8a80'};">${resNet >= 0 ? '+' : ''}${formatEur(resNet)}</span>
+      </div>
+      <div style="margin-top:10px;">
+        ${revs.slice(0, 8).map(r => `
+          <div class="pnl-line" style="font-size:0.8rem;">
+            <span><b>${r.date}</b> • ${r.canal} (${r.periode})</span>
+            <strong style="color:#81c784;">+${r.net.toFixed(2)} €</strong>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  async function submitChaletRevenu() {
+    try {
+      IMMO_DATA = await callApi({
+        action: "saveChaletRevenu",
+        payload: {
+          date: document.getElementById("chaletDate").value,
+          canal: document.getElementById("chaletCanal").value,
+          periode: document.getElementById("chaletPeriode").value,
+          brut: parseFloat(document.getElementById("chaletBrut").value) || 0,
+          commission: parseFloat(document.getElementById("chaletComm").value) || 0
+        }
+      });
+      document.getElementById("chaletPeriode").value = "";
+      document.getElementById("chaletBrut").value = "";
+      document.getElementById("chaletComm").value = "0";
+      renderChaletUI();
+      alert("✅ Revenu du Chalet enregistré !");
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  // =========================================================
+  // MODULE 12 : GESTION DES COMPTES (9 COMPTES + MULTI + CA)
+  // =========================================================
+  let COMPTES_DATA = { soldes: [], echeances: [], caTransactions: [], caRules: [] };
+
+  const CA_PERSO_CATEGORIES = [
+    "Courses / Alimentation",
+    "Carburant / Péages",
+    "Logement / Énergie / Assurances",
+    "Télécom / Abonnements",
+    "Loisirs / Restaurants / Vacances",
+    "Enfants / Scolarité",
+    "Santé / Pharmacie",
+    "Shopping / Maison",
+    "Virements / Épargne",
+    "Impôts / Taxes",
+    "Revenus / Salaires",
+    "À classer"
+  ];
+
+  const CA_PERSO_AUTO_KEYWORDS = [
+    { kw: ["INTERMARCHE", "CARREFOUR", "LECLERC", "LIDL", "ALDI", "SUPER U", "BOULANGERIE", "PICARD"], cat: "Courses / Alimentation" },
+    { kw: ["ULYS", "ASF", "VINCI", "ESSO", "TOTAL", "STATION", "CARBURANT", "APRR"], cat: "Carburant / Péages" },
+    { kw: ["EDF", "ENGIE", "VEOLIA", "SAUR", "ABEILLE", "MAIF", "MACIF", "MATMUT", "AXA"], cat: "Logement / Énergie / Assurances" },
+    { kw: ["ORANGE", "FREE", "SFR", "BOUYGUES", "NETFLIX", "SPOTIFY", "DISNEY", "PRIME", "APPLE", "GOOGLE"], cat: "Télécom / Abonnements" },
+    { kw: ["RESTO", "MCDO", "BURGER", "PIZZA", "CINEMA", "PORTAVENTURA", "BASIC-FIT", "BASIC FIT"], cat: "Loisirs / Restaurants / Vacances" },
+    { kw: ["CANTINE", "LYCEE", "COLLEGE", "PARCOURSUP", "CROUS"], cat: "Enfants / Scolarité" },
+    { kw: ["PHARMACIE", "DOCTEUR", "MEDECIN", "DENTISTE", "OPTIQUE", "LABORATOIRE"], cat: "Santé / Pharmacie" },
+    { kw: ["AMAZON", "AMZN", "ACTION", "GIFI", "CENTRAKOR", "DECATHLON", "KIABI", "LEROY MERLIN", "ERBORIAN"], cat: "Shopping / Maison" },
+    { kw: ["LIVRET A", "VIREMENT INTERNE", "VIR SEPA LAFONT"], cat: "Virements / Épargne" },
+    { kw: ["DGFIP", "IMPOT", "TAXE FONCIERE", "TRESOR PUBLIC"], cat: "Impôts / Taxes" },
+    { kw: ["SALAIRE", "CAF ", "PAIE"], cat: "Revenus / Salaires" }
+  ];
+
+  function switchComptesSubTab(sub) {
+    ["prev", "multi", "ca"].forEach(k => {
+      document.getElementById("cpSub-" + k).style.display = (k === sub) ? "block" : "none";
+      const btn = document.getElementById("cpSubBtn-" + k);
+      btn.style.border = (k === sub) ? "2px solid #ec407a" : "1px solid #2b5869";
+      btn.style.color = (k === sub) ? "#f48fb1" : "#fff";
+    });
+  }
+
+  function toggleEchMensualites() {
+    const t = document.getElementById("echType").value;
+    document.getElementById("echNbBox").style.display = (t === "MULTI") ? "block" : "none";
+  }
+
+  async function loadComptesUI() {
+    if (!document.getElementById("echMoisDebut").value) {
+      document.getElementById("echMoisDebut").value = getCurrentYM();
+    }
+    try {
+      COMPTES_DATA = await callApi({ action: "getComptesData" });
+      renderComptesForecast();
+      renderComptesEcheancesList();
+      initCaPersoMonths();
+    } catch (e) { console.error(e); }
+  }
+
+  function addMonthsToYM(ym, add) {
+    const [y, m] = ym.split("-").map(Number);
+    const d = new Date(y, (m - 1) + add, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function monthsDiffYM(startYM, targetYM) {
+    const [sy, sm] = startYM.split("-").map(Number);
+    const [ty, tm] = targetYM.split("-").map(Number);
+    return (ty - sy) * 12 + (tm - sm);
+  }
+
+  function renderComptesForecast() {
+    const selected = document.getElementById("cpSelectCompte").value;
+    const soldeObj = (COMPTES_DATA.soldes || []).find(s => s.compte === selected);
+    const soldeInitial = soldeObj ? soldeObj.solde : 0;
+    document.getElementById("cpSoldeInput").value = soldeInitial.toFixed(2);
+
+    // Mini barre récapitulative de tous les comptes & livrets
+    let totalEpargne = 0;
+    let totalCourant = 0;
+    const miniHtml = (COMPTES_DATA.soldes || []).map(s => {
+      if (s.compte.toLowerCase().includes("livret")) totalEpargne += s.solde;
+      else if (!s.compte.includes("SCI") && !s.compte.includes("Vigne") && !s.compte.includes("Mécanique")) totalCourant += s.solde;
+      return `<span class="ck-tag" style="border-color:${s.compte === selected ? '#ec407a' : '#2b5869'}; cursor:pointer;"
+        onclick="document.getElementById('cpSelectCompte').value='${s.compte.replace(/'/g, "\\'")}'; renderComptesForecast();">
+        ${s.compte} : <strong style="color:${s.solde >= 0 ? '#81c784' : '#ff8a80'};">${s.solde.toFixed(0)} €</strong>
+      </span>`;
+    }).join("");
+    document.getElementById("cpAllAccountsMiniBar").innerHTML = `
+      <div class="ck-tags">${miniHtml}</div>
+      <div style="font-size:0.78rem; color:var(--muted); margin-top:8px;">
+        🐷 Total Livrets A famille : <strong style="color:#81c784;">${formatEur(totalEpargne)}</strong> • 🏦 Comptes courants perso : <strong>${formatEur(totalCourant)}</strong>
+      </div>
+    `;
+
+    // Calcul projection sur 6 mois (Mois en cours -> M+5)
+    const baseYM = getCurrentYM();
+    const compteEchs = (COMPTES_DATA.echeances || []).filter(e => e.compte === selected);
+    let runningSolde = soldeInitial;
+    let forecastHtml = "";
+    let minSolde6M = soldeInitial;
+    let minMonthLabel = "";
+    let totalMultiActifs = 0;
+
+    for (let i = 0; i < 6; i++) {
+      const targetYM = addMonthsToYM(baseYM, i);
+      let entrees = 0, sorties = 0;
+      const details = [];
+
+      compteEchs.forEach(e => {
+        const diff = monthsDiffYM(e.moisDebut || baseYM, targetYM);
+        if (diff < 0) return;
+
+        let applies = false;
+        let labelSuffix = "";
+        if (e.type === "FIXE") {
+          applies = true;
+        } else if (e.type === "PONCTUEL") {
+          applies = (diff === 0);
+        } else if (e.type === "MULTI") {
+          const nb = Math.max(1, e.nbMensualites);
+          if (diff < nb) {
+            applies = true;
+            labelSuffix = ` (${diff + 1}/${nb})`;
+            if (i === 0 && e.sens === "DEBIT") totalMultiActifs += e.montant;
+          }
+        }
+
+        if (applies) {
+          if (e.sens === "CREDIT") entrees += e.montant;
+          else sorties += e.montant;
+          details.push(`${e.sens === "CREDIT" ? "+" : "-"}${e.montant.toFixed(2)} € • ${e.libelle}${labelSuffix}`);
+        }
+      });
+
+      runningSolde = Math.round((runningSolde + entrees - sorties) * 100) / 100;
+      if (runningSolde < minSolde6M) {
+        minSolde6M = runningSolde;
+        minMonthLabel = formatYM(targetYM);
+      }
+
+      const borderCol = runningSolde < 0 ? "#ef4444" : (runningSolde < 300 ? "#f5b027" : "#66bb6a");
+      forecastHtml += `
+        <div class="or-list-item" style="border-left-color:${borderCol}; flex-direction:column; align-items:stretch;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:0.94rem;">${formatYM(targetYM)} ${i === 0 ? '(Mois en cours)' : ''}</strong>
+            <strong style="font-size:1.05rem; color:${runningSolde >= 0 ? '#81c784' : '#ff8a80'};">
+              Solde fin de mois : ${runningSolde.toFixed(2)} €
+            </strong>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">
+            Entrées prévues : <span style="color:#81c784;">+${entrees.toFixed(2)} €</span> • Sorties prévues : <span style="color:#ff8a80;">-${sorties.toFixed(2)} €</span>
+          </div>
+          ${details.length > 0 ? `<details style="margin-top:6px; font-size:0.78rem; color:#fff;"><summary style="cursor:pointer; color:var(--accent);">Voir les ${details.length} mouvement(s) prévu(s)</summary><div style="margin-top:4px; padding-left:8px;">${details.join("<br>")}</div></details>` : ''}
+        </div>
+      `;
+    }
+    document.getElementById("cpForecastList").innerHTML = forecastHtml;
+
+    // Génération des conseils automatiques personnalisés
+    const conseils = [];
+    if (minSolde6M < 0) {
+      conseils.push(`🚨 <b>Alerte découvert prévisionnel :</b> Sur <b>${selected}</b>, le solde risque de passer négatif (<b>${minSolde6M.toFixed(2)} €</b>) en <b>${minMonthLabel}</b>. Évite d'ajouter un nouveau paiement en plusieurs fois avant cette date ou prévois un virement d'équilibre.`);
+    } else if (minSolde6M < 300) {
+      conseils.push(`⚠️ <b>Marge de sécurité serrée :</b> Ton point bas sur les 6 prochains mois est de <b>${minSolde6M.toFixed(2)} €</b> (${minMonthLabel}). Garde un matelas de sécurité avant d'engager de nouveaux achats fractionnés.`);
+    } else {
+      conseils.push(`✅ <b>Trajectoire saine :</b> Ton solde prévisionnel sur <b>${selected}</b> reste positif sur les 6 prochains mois (point bas : <b>${minSolde6M.toFixed(2)} €</b>).`);
+    }
+
+    if (totalMultiActifs > 0) {
+      conseils.push(`🔢 <b>Poids des paiements en plusieurs fois :</b> Tu as actuellement <b>${totalMultiActifs.toFixed(2)} €/mois</b> de mensualités fractionnées engagées sur ce compte. Attends la fin d'une série avant d'en ouvrir une nouvelle pour conserver ta souplesse.`);
+    }
+
+    // Analyse des dépenses CA Perso si disponibles
+    const caTxs = (COMPTES_DATA.caTransactions || []).filter(t => t.montant < 0);
+    if (caTxs.length > 0) {
+      const byCat = {};
+      caTxs.forEach(t => {
+        if (t.categorie === "Virements / Épargne") return;
+        byCat[t.categorie] = (byCat[t.categorie] || 0) + Math.abs(t.montant);
+      });
+      const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      if (sortedCats.length > 0) {
+        conseils.push(`📊 <b>Poste n°1 sur ton CA Perso :</b> <b>${sortedCats[0][0]}</b> (${sortedCats[0][1].toFixed(2)} € cumulés). Vérifie dans l'onglet <i>Dépenses CA</i> les petits achats récurrents ou abonnements cumulés.`);
+      }
+    }
+
+    document.getElementById("cpConseilsBox").innerHTML = conseils.map(c => `<div style="margin-bottom:8px;">${c}</div>`).join("");
+  }
+
+  async function saveCompteCurrentSolde() {
+    const compte = document.getElementById("cpSelectCompte").value;
+    const solde = parseFloat(document.getElementById("cpSoldeInput").value) || 0;
+    try {
+      COMPTES_DATA = await callApi({ action: "updateCompteSolde", compte, solde });
+      renderComptesForecast();
+      alert(`✅ Solde de ${compte} mis à jour (${solde.toFixed(2)} €) !`);
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  function renderComptesEcheancesList() {
+    const el = document.getElementById("cpEcheancesList");
+    const list = COMPTES_DATA.echeances || [];
+    if (list.length === 0) {
+      el.innerHTML = `<div style="font-size:0.84rem; color:var(--muted);">Aucune mensualité ou charge fixe enregistrée pour le moment.</div>`;
+      return;
+    }
+    el.innerHTML = list.map(e => `
+      <div class="or-list-item" style="border-left-color:${e.sens === 'CREDIT' ? '#66bb6a' : (e.type === 'MULTI' ? '#ec407a' : '#4fc3f7')};">
+        <div style="flex:1;">
+          <div class="top-line" style="font-size:0.88rem;">
+            [${e.compte}] ${e.libelle}
+            <span class="badge-src" style="background:#234e5e;">${e.type === 'MULTI' ? e.nbMensualites + 'x' : e.type}</span>
+          </div>
+          <div class="sub-line">
+            ${e.sens === 'CREDIT' ? '+' : '-'}${e.montant.toFixed(2)} €/mois • Début : ${e.moisDebut} • ${e.categorie}
+          </div>
+        </div>
+        <button type="button" class="btn-del" onclick="removeCompteEcheance(${e.row})">✕</button>
+      </div>
+    `).join("");
+  }
+
+  async function submitCompteEcheance() {
+    const libelle = document.getElementById("echLibelle").value.trim();
+    const montant = parseFloat(document.getElementById("echMontant").value) || 0;
+    if (!libelle || montant <= 0) return alert("Saisis un libellé et un montant valide.");
+
+    const type = document.getElementById("echType").value;
+    const nb = type === "MULTI" ? (parseInt(document.getElementById("echNb").value, 10) || 1) : (type === "PONCTUEL" ? 1 : 0);
+
+    try {
+      COMPTES_DATA = await callApi({
+        action: "saveCompteEcheance",
+        payload: {
+          compte: document.getElementById("echCompte").value,
+          type: type,
+          libelle: libelle,
+          montant: montant,
+          sens: document.getElementById("echSens").value,
+          moisDebut: document.getElementById("echMoisDebut").value || getCurrentYM(),
+          nbMensualites: nb,
+          categorie: document.getElementById("echCat").value
+        }
+      });
+      document.getElementById("echLibelle").value = "";
+      document.getElementById("echMontant").value = "";
+      renderComptesForecast();
+      renderComptesEcheancesList();
+      alert("✅ Échéance ajoutée à ton prévisionnel !");
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  async function removeCompteEcheance(row) {
+    if (!confirm("Supprimer cette échéance du prévisionnel ?")) return;
+    try {
+      COMPTES_DATA = await callApi({ action: "deleteCompteEcheance", row });
+      renderComptesForecast();
+      renderComptesEcheancesList();
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  function classifyCaPersoLibelle(libelle) {
+    const up = cleanSingleLine(libelle).toUpperCase();
+    const learned = (COMPTES_DATA.caRules || []).find(r => up.includes(r.keyword));
+    if (learned) return learned.categorie;
+
+    for (const item of CA_PERSO_AUTO_KEYWORDS) {
+      if (item.kw.some(k => up.includes(k))) return item.cat;
+    }
+    return "À classer";
+  }
+
+  async function handleCaPersoUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: "array", cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+    let headerIdx = -1;
+    for (let i = 0; i < Math.min(25, matrix.length); i++) {
+      const rowStr = matrix[i].map(c => normalizeStr(c)).join("|");
+      if (rowStr.includes("date") && rowStr.includes("libelle")) {
+        headerIdx = i;
+        break;
+      }
+    }
+    if (headerIdx === -1) {
+      alert("En-têtes Date / Libellé introuvables dans le fichier Crédit Agricole.");
+      input.value = "";
+      return;
+    }
+
+    const headers = matrix[headerIdx].map(h => normalizeStr(h));
+    const colDate = headers.findIndex(h => h.includes("date"));
+    const colLib = headers.findIndex(h => h.includes("libelle"));
+    const colDebit = headers.findIndex(h => h.includes("debit"));
+    const colCredit = headers.findIndex(h => h.includes("credit"));
+    const colMontant = headers.findIndex(h => h.includes("montant"));
+
+    const parsed = [];
+    for (let r = headerIdx + 1; r < matrix.length; r++) {
+      const row = matrix[r];
+      const dateStr = normalizeDateString(row[colDate]);
+      if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) continue;
+
+      const lib = cleanSingleLine(row[colLib]);
+      let amount = 0;
+      if (colDebit >= 0 || colCredit >= 0) {
+        const deb = colDebit >= 0 ? parseFrenchAmount(row[colDebit]) : 0;
+        const cred = colCredit >= 0 ? parseFrenchAmount(row[colCredit]) : 0;
+        amount = cred > 0 ? cred : (deb > 0 ? -deb : 0);
+      } else if (colMontant >= 0) {
+        amount = parseFrenchAmount(row[colMontant]);
+      }
+      if (Math.abs(amount) < 0.01) continue;
+
+      const ym = parsePennylaneDateToYM(dateStr);
+      const key = `${dateStr}|${amount.toFixed(2)}|${lib.toUpperCase()}`;
+      parsed.push({
+        key,
+        date: dateStr,
+        ym,
+        libelle: lib,
+        montant: Math.round(amount * 100) / 100,
+        categorie: classifyCaPersoLibelle(lib)
+      });
+    }
+
+    input.value = "";
+    try {
+      const res = await callApi({ action: "saveCaPersoTransactions", transactions: parsed });
+      COMPTES_DATA = res.data;
+      initCaPersoMonths();
+      renderComptesForecast();
+      alert(`✅ ${res.added} nouvelle(s) opération(s) importée(s) et catégorisée(s) !`);
+    } catch (e) { alert("Erreur import CA Perso : " + e.message); }
+  }
+
+  function initCaPersoMonths() {
+    const sel = document.getElementById("caPersoMonthSelect");
+    if (!sel) return;
+    const ymSet = new Set();
+    (COMPTES_DATA.caTransactions || []).forEach(t => { if (t.ym) ymSet.add(t.ym); });
+    const sorted = Array.from(ymSet).sort().reverse();
+    sel.innerHTML = `<option value="ALL">📅 Toutes les opérations enregistrées</option>` +
+      sorted.map(ym => `<option value="${ym}">${formatYM(ym)}</option>`).join("");
+    if (sorted.length > 0) sel.value = sorted[0];
+    renderCaPersoAnalysis();
+  }
+
+  function renderCaPersoAnalysis() {
+    const txs = COMPTES_DATA.caTransactions || [];
+    const card = document.getElementById("caPersoResultsCard");
+    if (txs.length === 0) {
+      card.style.display = "none";
+      return;
+    }
+    card.style.display = "block";
+    const ymFilter = document.getElementById("caPersoMonthSelect").value || "ALL";
+    const filtered = txs.filter(t => ymFilter === "ALL" || t.ym === ymFilter);
+
+    const byCat = {};
+    let totDepenses = 0;
+    filtered.forEach(t => {
+      if (t.montant < 0) {
+        const abs = Math.abs(t.montant);
+        byCat[t.categorie] = (byCat[t.categorie] || 0) + abs;
+        totDepenses += abs;
+      }
+    });
+
+    const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    document.getElementById("caPersoChartBox").innerHTML = sortedCats.map(([cat, sum]) => {
+      const pct = totDepenses > 0 ? Math.round((sum / totDepenses) * 100) : 0;
+      return `
+        <div style="margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:2px;">
+            <span><strong>${cat}</strong></span>
+            <span>${sum.toFixed(2)} € (${pct}%)</span>
+          </div>
+          <div style="background:#0c222b; height:8px; border-radius:4px; overflow:hidden;">
+            <div style="width:${pct}%; background:${cat === 'À classer' ? '#ff8a80' : '#ec407a'}; height:100%;"></div>
+          </div>
+        </div>
+      `;
+    }).join("") + `<div class="pnl-line total"><span>Total sorties de la période</span><span style="color:#ff8a80;">${totDepenses.toFixed(2)} €</span></div>`;
+
+    document.getElementById("caPersoTxList").innerHTML = filtered.slice(0, 80).map(t => {
+      const opts = CA_PERSO_CATEGORIES.map(c => `<option value="${c}" ${t.categorie === c ? "selected" : ""}>${c}</option>`).join("");
+      return `
+        <div class="pnl-line" style="flex-direction:column; gap:4px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
+            <span><b>${t.date}</b> • ${t.libelle}</span>
+            <strong style="color:${t.montant < 0 ? '#ff8a80' : '#81c784'};">${t.montant.toFixed(2)} €</strong>
+          </div>
+          <select style="padding:5px 8px; font-size:0.78rem;" onchange="updateCaPersoTxCategory('${t.libelle.replace(/'/g, "\\'")}', this.value)">
+            ${opts}
+          </select>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function updateCaPersoTxCategory(libelle, newCat) {
+    const kw = cleanSingleLine(libelle).toUpperCase().slice(0, 22);
+    try {
+      COMPTES_DATA = await callApi({ action: "saveCaPersoRule", keyword: kw, categorie: newCat });
+      renderCaPersoAnalysis();
+      renderComptesForecast();
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
   // =========================================================
   // MODULE INTÉGRATION COMPTA ACD (BANQUE + FACTURES + PLAN COMPTABLE)
   // =========================================================
@@ -2592,6 +3994,7 @@
 
     setTimeout(() => { btn.innerText = old; }, 2800);
   }
+
   // =========================================================
   // MODULE FACTURES FOURNISSEURS (ACD + AUTODOC + SCANNER BROTHER)
   // =========================================================
@@ -3426,1949 +4829,4 @@
       btn.innerText = "✅ Enregistrer la réception & archiver photos Drive";
     }
   }
-
-  // =========================================================
-  // MODULE COCKPIT ATELIER GARAGE MATEO (CHARLIE + JÉRÔME)
-  // =========================================================
-  let COCKPIT_DATA = { ors: [], equipe: [], badgesLibres: [], alertesBadges: [] };
-  let COCKPIT_CURRENT_OR = null;
-  let ckRecognition = null;
-  let ckActiveView = "accueil";
-
-  function switchCockpitView(view) {
-    ckActiveView = view;
-    const btnAcc = document.getElementById("ckTabBtn-accueil");
-    const btnAtl = document.getElementById("ckTabBtn-atelier");
-    btnAcc.className = view === "accueil" ? "btn btn-garage btn-small" : "btn btn-secondary btn-small";
-    btnAtl.className = view === "atelier" ? "btn btn-garage btn-small" : "btn btn-secondary btn-small";
-    btnAcc.style.width = "auto"; btnAcc.style.margin = "0";
-    btnAtl.style.width = "auto"; btnAtl.style.margin = "0";
-
-    document.getElementById("ckVueAccueil").style.display = view === "accueil" ? "block" : "none";
-    document.getElementById("ckVueAtelier").style.display = view === "atelier" ? "block" : "none";
-  }
-
-  async function loadCockpitData() {
-    document.getElementById("ckLoader").style.display = "block";
-    try {
-      COCKPIT_DATA = await callApi({ action: "getCockpitData" });
-      peuplerCockpitMecanos();
-      renderCockpitAccueil();
-      renderCockpitAtelier();
-      switchCockpitView(ckActiveView);
-    } catch (e) {
-      alert("Erreur Cockpit : " + e.message);
-    } finally {
-      document.getElementById("ckLoader").style.display = "none";
-    }
-  }
-
-  async function syncCockpitDrive() {
-    document.getElementById("ckLoader").innerText = "📥 Lecture des nouveaux PDF OR dans Drive...";
-    document.getElementById("ckLoader").style.display = "block";
-    try {
-      COCKPIT_DATA = await callApi({ action: "scannerNouveauxOR" });
-      peuplerCockpitMecanos();
-      renderCockpitAccueil();
-      renderCockpitAtelier();
-      switchCockpitView(ckActiveView);
-    } catch (e) {
-      alert("Erreur Sync OR : " + e.message);
-    } finally {
-      document.getElementById("ckLoader").style.display = "none";
-      document.getElementById("ckLoader").innerText = "🔧 Chargement du Cockpit Atelier...";
-    }
-  }
-
-  function peuplerCockpitMecanos() {
-    const sel = document.getElementById("ckFiltreMecano");
-    const valActuelle = sel.value;
-    sel.innerHTML = '<option value="TOUS">Tous les véhicules</option>';
-    (COCKPIT_DATA.equipe || []).filter(e => e.role === "Atelier").forEach(m => {
-      sel.innerHTML += `<option value="${m.prenom}">${m.prenom}</option>`;
-    });
-    if (currentUser && currentUser.role === "ATELIER") {
-      const existe = Array.from(sel.options).some(o => o.value === currentUser.name);
-      sel.value = existe ? currentUser.name : "TOUS";
-    } else {
-      sel.value = valActuelle || "TOUS";
-    }
-  }
-
-  function renderCockpitAccueil() {
-    const zoneUrg = document.getElementById("ckZoneUrgences");
-    const zoneBad = document.getElementById("ckZoneBadges");
-    const grilleAttendus = document.getElementById("ckGrilleAttendus");
-    const grilleAccueil = document.getElementById("ckGrilleAccueil");
-    zoneUrg.innerHTML = ""; zoneBad.innerHTML = ""; grilleAttendus.innerHTML = ""; grilleAccueil.innerHTML = "";
-
-    if ((COCKPIT_DATA.alertesBadges || []).length > 0) {
-      const liste = COCKPIT_DATA.alertesBadges.map(b => `Badge #${b.numero} (${b.statut} depuis ${b.jours} j)`).join(" • ");
-      zoneBad.innerHTML = `<div class="ck-badge-banner">🔑 <strong>Vérification Badges Traceurs (≥ 6 jours) :</strong> ${liste}</div>`;
-    }
-
-    const mecanos = (COCKPIT_DATA.equipe || []).filter(e => e.role === "Atelier");
-    const optsBadges = (COCKPIT_DATA.badgesLibres || []).map(b => `<option value="${b}">Badge #${b}</option>`).join("");
-
-    const orsAttendus = (COCKPIT_DATA.ors || []).filter(o => o.statut === "Attendu");
-    const orsPresents = (COCKPIT_DATA.ors || []).filter(o => o.statut !== "Attendu");
-
-    document.getElementById("ckBlocAttendus").style.display = orsAttendus.length > 0 ? "block" : "none";
-
-    orsAttendus.forEach(or => {
-      grilleAttendus.innerHTML += `
-        <div class="ck-card attendu">
-          <div class="ck-card-header">
-            <div>
-              <span class="ck-immat">${or.immat}</span>
-              <div class="ck-vehicule">${or.vehicule}</div>
-              <div class="ck-or-num">${or.idOR} • ${or.client}</div>
-            </div>
-            <span class="ck-tag statut Attendu">Attendu</span>
-          </div>
-          <div style="font-size:0.84rem; color:var(--muted);"><strong>Prévu :</strong> ${or.travauxBruts}</div>
-          <div style="margin-top:10px; padding-top:10px; border-top:1px solid #1e4656;">
-            <select id="ckSelBadArr_${or.rowIndex}">
-              <option value="">-- Choisir le badge clé --</option>
-              ${optsBadges}
-            </select>
-            <button type="button" class="btn btn-laurent" onclick="validerArriveeCockpit(${or.rowIndex}, '${or.idOR}')">🚗 Véhicule arrivé → Envoyer en atelier</button>
-          </div>
-        </div>`;
-    });
-
-    if (orsPresents.length === 0) {
-      grilleAccueil.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:0.86rem;">Aucun véhicule présent en atelier pour le moment.</div>`;
-    }
-
-    orsPresents.forEach(or => {
-      const isUrgent = (or.urgenceFlag === "OUI" && or.urgenceDecision === "En attente");
-      if (isUrgent) {
-        zoneUrg.innerHTML += `
-          <div class="ck-alert-banner">
-            <div style="font-size:0.98rem; font-weight:800;">🚨 URGENCE CHIFFRAGE : ${or.immat} (${or.vehicule}) — ${or.client}</div>
-            <p style="margin:6px 0; font-size:0.86rem;"><strong>Signalé par ${or.mecano} :</strong> "${or.urgenceDetail}"</p>
-            <div class="row2" style="margin-top:8px;">
-              <button type="button" class="btn btn-laurent" style="margin-top:0;" onclick="validerUrgenceCockpit(${or.rowIndex}, 'Accord client OK')">✅ Accord client OK</button>
-              <button type="button" class="btn btn-danger" style="margin-top:0;" onclick="validerUrgenceCockpit(${or.rowIndex}, 'Refusé')">❌ Refusé</button>
-            </div>
-          </div>`;
-      }
-
-      const optsMecano = mecanos.map(m => `<option value="${m.prenom}" ${or.mecano === m.prenom ? "selected" : ""}>${m.prenom}</option>`).join("");
-      let blocRapport = "";
-      if (or.rapportIA) {
-        blocRapport = `
-          <div style="margin-top:10px;">
-            <strong style="font-size:0.82rem; color:#81c784;">✨ Rapport IA prêt pour EBP :</strong>
-            <div class="ck-ebp-box" id="ckIa_${or.rowIndex}">${or.rapportIA}</div>
-            <button type="button" class="btn btn-primary" onclick="copierTexteCockpit('ckIa_${or.rowIndex}', this)">📋 Copier pour coller dans EBP</button>
-            <details style="margin-top:8px; font-size:0.8rem; color:var(--muted);">
-              <summary style="cursor:pointer;">Voir la dictée vocale brute du mécanicien</summary>
-              <div class="ck-ebp-box" style="font-size:0.8rem; color:var(--muted);">${or.dicteeBrute || "Aucune dictée"}</div>
-            </details>
-          </div>`;
-      }
-
-      grilleAccueil.innerHTML += `
-        <div class="ck-card ${isUrgent ? "urgent" : ""} ${or.statut === "Terminé" ? "termine" : ""}">
-          <div class="ck-card-header">
-            <div>
-              <span class="ck-immat">${or.immat}</span>
-              <div class="ck-vehicule">${or.vehicule}</div>
-              <div class="ck-or-num">${or.idOR} • ${or.client}</div>
-            </div>
-            <span class="ck-tag statut ${or.statut}">${or.statut}</span>
-          </div>
-          <div class="ck-tags">
-            <span class="ck-tag">👨‍🔧 ${or.mecano}</span>
-            ${or.badge ? `<span class="ck-tag badge">🔑 Badge #${or.badge}</span>` : ""}
-            ${or.lienPhotos ? `<a href="${or.lienPhotos}" target="_blank" class="ck-tag" style="text-decoration:none;">📷 Photos</a>` : ""}
-          </div>
-          <div style="font-size:0.84rem; color:var(--muted); margin-top:8px;"><strong>Demandé :</strong> ${or.travauxBruts}</div>
-          ${blocRapport}
-
-          <div style="margin-top:12px; padding-top:10px; border-top:1px solid #1e4656;">
-            <div class="row2">
-              <select id="ckSelMec_${or.rowIndex}">
-                <option value="À attribuer">-- Compagnon --</option>
-                ${optsMecano}
-              </select>
-              <select id="ckSelBad_${or.rowIndex}">
-                <option value="${or.badge || ""}">${or.badge ? "Badge #" + or.badge : "-- Badge clé --"}</option>
-                ${optsBadges}
-              </select>
-            </div>
-            <button type="button" class="btn btn-secondary" onclick="attribuerCockpit(${or.rowIndex}, '${or.idOR}')">Affecter véhicule & badge</button>
-            ${or.statut === "Terminé" ? `<button type="button" class="btn btn-laurent" onclick="archiverCockpit(${or.rowIndex}, '${or.badge}')">📁 Facturé dans EBP → Archiver & Libérer badge</button>` : ""}
-          </div>
-        </div>`;
-    });
-  }
-
-  function renderCockpitAtelier() {
-    const grille = document.getElementById("ckGrilleAtelier");
-    const filtre = document.getElementById("ckFiltreMecano").value;
-    grille.innerHTML = "";
-
-    const list = (COCKPIT_DATA.ors || [])
-      .filter(or => or.statut !== "Attendu")
-      .filter(or => filtre === "TOUS" || or.mecano === filtre);
-
-    if (list.length === 0) {
-      grille.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:0.86rem;">Aucun véhicule affecté dans cette vue.</div>`;
-      return;
-    }
-
-    list.forEach(or => {
-      const nbTotal = (or.checklist || []).length;
-      const nbFaits = (or.checklist || []).filter(c => c.statut !== "A_FAIRE").length;
-      grille.innerHTML += `
-        <div class="ck-card ${or.urgenceFlag === "OUI" ? "urgent" : ""} ${or.statut === "Terminé" ? "termine" : ""}" onclick="ouvrirModalCockpit(${or.rowIndex})" style="cursor:pointer;">
-          <div class="ck-card-header">
-            <div>
-              <span class="ck-immat">${or.immat}</span>
-              <div class="ck-vehicule">${or.vehicule}</div>
-              <div class="ck-or-num">${or.idOR} • ${or.mecano}</div>
-            </div>
-            <span class="ck-tag badge">${or.badge ? "🔑 #" + or.badge : "Sans badge"}</span>
-          </div>
-          <div style="font-weight:700; color:#81c784; font-size:0.88rem; margin:6px 0;">
-            📋 Points validés : ${nbFaits} / ${nbTotal}
-          </div>
-          <button type="button" class="btn btn-garage">Ouvrir la fiche de travail →</button>
-        </div>`;
-    });
-  }
-
-  function ouvrirModalCockpit(rowIndex) {
-    COCKPIT_CURRENT_OR = JSON.parse(JSON.stringify(COCKPIT_DATA.ors.find(o => o.rowIndex === rowIndex)));
-    document.getElementById("ckModTitre").innerText = `${COCKPIT_CURRENT_OR.immat} — ${COCKPIT_CURRENT_OR.vehicule}`;
-    document.getElementById("ckModSousTitre").innerText = `${COCKPIT_CURRENT_OR.idOR} | Client : ${COCKPIT_CURRENT_OR.client} ${COCKPIT_CURRENT_OR.badge ? "| Clé Badge #" + COCKPIT_CURRENT_OR.badge : ""}`;
-    document.getElementById("ckModDictee").value = COCKPIT_CURRENT_OR.dicteeBrute || "";
-    document.getElementById("ckModUrgenceTexte").value = COCKPIT_CURRENT_OR.urgenceDetail || "";
-    document.getElementById("ckModLienPhotos").href = COCKPIT_CURRENT_OR.lienPhotos || "#";
-
-    const boxRetour = document.getElementById("ckModAlerteRetour");
-    if (COCKPIT_CURRENT_OR.urgenceDecision && COCKPIT_CURRENT_OR.urgenceDecision !== "En attente") {
-      boxRetour.style.display = "block";
-      boxRetour.style.background = COCKPIT_CURRENT_OR.urgenceDecision === "Accord client OK" ? "#143d22" : "#3b1215";
-      boxRetour.style.color = COCKPIT_CURRENT_OR.urgenceDecision === "Accord client OK" ? "#81c784" : "#fecaca";
-      boxRetour.innerText = `Réponse Accueil sur l'urgence : ${COCKPIT_CURRENT_OR.urgenceDecision}`;
-    } else {
-      boxRetour.style.display = "none";
-    }
-
-    renderChecklistCockpit();
-    document.getElementById("ckModalAtelier").style.display = "block";
-  }
-
-  function fermerModalCockpit() {
-    document.getElementById("ckModalAtelier").style.display = "none";
-    COCKPIT_CURRENT_OR = null;
-  }
-
-  function renderChecklistCockpit() {
-    const cont = document.getElementById("ckModChecklist");
-    cont.innerHTML = "";
-    (COCKPIT_CURRENT_OR.checklist || []).forEach((item, idx) => {
-      cont.innerHTML += `
-        <div class="ck-checklist-item" id="ckChkItem_${idx}">
-          <div style="font-weight:600; font-size:0.9rem;">${idx + 1}. ${item.texte}</div>
-          <div class="ck-checklist-actions">
-            <button type="button" class="ck-chk-btn ${item.statut === "FAIT" ? "selected-FAIT" : ""}" onclick="setStatutPointCockpit(${idx}, 'FAIT')">✅ Fait</button>
-            <button type="button" class="ck-chk-btn ${item.statut === "PREVOIR" ? "selected-PREVOIR" : ""}" onclick="setStatutPointCockpit(${idx}, 'PREVOIR')">⏳ À prévoir</button>
-            <button type="button" class="ck-chk-btn ${item.statut === "RAS" ? "selected-RAS" : ""}" onclick="setStatutPointCockpit(${idx}, 'RAS')">❌ RAS</button>
-          </div>
-        </div>`;
-    });
-  }
-
-  function setStatutPointCockpit(idx, statut) {
-    COCKPIT_CURRENT_OR.checklist[idx].statut = statut;
-    renderChecklistCockpit();
-  }
-
-  async function enregistrerTravailCockpit(terminer) {
-    if (terminer) {
-      let manquant = false;
-      (COCKPIT_CURRENT_OR.checklist || []).forEach((item, idx) => {
-        if (item.statut === "A_FAIRE") {
-          document.getElementById(`ckChkItem_${idx}`).classList.add("missing");
-          manquant = true;
-        }
-      });
-      if (manquant) {
-        alert("⚠️ Impossible de terminer : merci de répondre à tous les points encadrés en rouge !");
-        return;
-      }
-    }
-
-    const btn = document.getElementById("ckBtnTerminerOR");
-    btn.disabled = true;
-    try {
-      COCKPIT_DATA = await callApi({
-        action: "cockpitSaveAtelier",
-        payload: {
-          rowIndex: COCKPIT_CURRENT_OR.rowIndex,
-          checklist: COCKPIT_CURRENT_OR.checklist,
-          dicteeBrute: document.getElementById("ckModDictee").value,
-          terminer: terminer
-        }
-      });
-      fermerModalCockpit();
-      renderCockpitAccueil();
-      renderCockpitAtelier();
-    } catch (e) {
-      alert("Erreur : " + e.message);
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  async function envoyerUrgenceCockpit() {
-    const detail = document.getElementById("ckModUrgenceTexte").value.trim();
-    if (!detail) { alert("Merci de dicter ou décrire l'urgence avant d'alerter l'accueil."); return; }
-    try {
-      COCKPIT_DATA = await callApi({
-        action: "cockpitAlerteUrgence",
-        payload: {
-          rowIndex: COCKPIT_CURRENT_OR.rowIndex,
-          idOR: COCKPIT_CURRENT_OR.idOR,
-          immat: COCKPIT_CURRENT_OR.immat,
-          vehicule: COCKPIT_CURRENT_OR.vehicule,
-          mecano: COCKPIT_CURRENT_OR.mecano,
-          detailUrgence: detail
-        }
-      });
-      alert("🚨 Alerte envoyée à Jérôme et Charlie !");
-      fermerModalCockpit();
-      renderCockpitAccueil();
-      renderCockpitAtelier();
-    } catch (e) {
-      alert("Erreur : " + e.message);
-    }
-  }
-
-  async function validerArriveeCockpit(rowIndex, idOR) {
-    const badge = document.getElementById(`ckSelBadArr_${rowIndex}`).value;
-    try {
-      COCKPIT_DATA = await callApi({ action: "cockpitVehiculeArrive", rowIndex: rowIndex, numeroBadge: badge, idOR: idOR });
-      renderCockpitAccueil();
-      renderCockpitAtelier();
-    } catch (e) { alert("Erreur : " + e.message); }
-  }
-
-  async function attribuerCockpit(rowIndex, idOR) {
-    const mecano = document.getElementById(`ckSelMec_${rowIndex}`).value;
-    const badge = document.getElementById(`ckSelBad_${rowIndex}`).value;
-    try {
-      COCKPIT_DATA = await callApi({ action: "cockpitAttribuer", rowIndex: rowIndex, mecano: mecano, numeroBadge: badge, idOR: idOR });
-      renderCockpitAccueil();
-      renderCockpitAtelier();
-    } catch (e) { alert("Erreur : " + e.message); }
-  }
-
-  async function validerUrgenceCockpit(rowIndex, decision) {
-    try {
-      COCKPIT_DATA = await callApi({ action: "cockpitRepondreUrgence", rowIndex: rowIndex, decision: decision });
-      renderCockpitAccueil();
-      renderCockpitAtelier();
-    } catch (e) { alert("Erreur : " + e.message); }
-  }
-
-  async function archiverCockpit(rowIndex, badge) {
-    if (!confirm("Confirmer que la facture est faite dans EBP et archiver cet OR ?")) return;
-    try {
-      COCKPIT_DATA = await callApi({ action: "cockpitArchiverOR", rowIndex: rowIndex, numeroBadge: badge });
-      renderCockpitAccueil();
-      renderCockpitAtelier();
-    } catch (e) { alert("Erreur : " + e.message); }
-  }
-
-  function copierTexteCockpit(elementId, btn) {
-    const texte = document.getElementById(elementId).innerText;
-    navigator.clipboard.writeText(texte);
-    const old = btn.innerText;
-    btn.innerText = "✅ Copié ! Fais Ctrl+V dans EBP";
-    setTimeout(() => btn.innerText = old, 2500);
-  }
-
-  function toggleCockpitDictee(textareaId, btnId) {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      alert("La dictée vocale n'est pas supportée sur ce navigateur (utilise Chrome ou Edge).");
-      return;
-    }
-    const btn = document.getElementById(btnId);
-    if (ckRecognition) {
-      ckRecognition.stop();
-      ckRecognition = null;
-      btn.classList.remove("recording");
-      btn.innerText = "🎤 APPUYER POUR DICTER";
-      return;
-    }
-    ckRecognition = new SpeechRecognition();
-    ckRecognition.lang = "fr-FR";
-    ckRecognition.continuous = true;
-    ckRecognition.interimResults = false;
-
-    btn.classList.add("recording");
-    btn.innerText = "🔴 ÉCOUTE EN COURS... (Appuyer pour stopper)";
-
-    ckRecognition.onresult = (event) => {
-      const zone = document.getElementById(textareaId);
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        if (event.results[i].isFinal) {
-          zone.value += (zone.value ? " " : "") + event.results[i][0].transcript;
-        }
-      }
-    };
-    ckRecognition.onend = () => {
-      btn.classList.remove("recording");
-      btn.innerText = "🎤 APPUYER POUR DICTER";
-      ckRecognition = null;
-    };
-    ckRecognition.start();
-  }
-
-  // =========================================================
-  // MÉMOIRE PARTAGÉE & ANALYSEUR EXCEL PENNYLANE
-  // =========================================================
-  function normalizeDateString(val) {
-    if (!val) return "";
-    if (val instanceof Date && !isNaN(val)) {
-      const d = String(val.getDate()).padStart(2, "0");
-      const m = String(val.getMonth() + 1).padStart(2, "0");
-      const y = val.getFullYear();
-      return `${d}/${m}/${y}`;
-    }
-    return String(val).trim();
-  }
-
-  function parsePennylaneDateToYM(val) {
-    const s = normalizeDateString(val);
-    if (!s) return null;
-    const m1 = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-    if (m1) return `${m1[3]}-${m1[2]}`;
-    const m2 = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (m2) return `${m2[1]}-${m2[2]}`;
-    return null;
-  }
-
-  function formatYM(ym) {
-    if (!ym || ym === "ALL") return "Cumul annuel complet";
-    const [y, m] = ym.split("-");
-    return `${MONTH_NAMES[m] || m} ${y}`;
-  }
-
-  function formatEur(n) {
-    return (Number(n) || 0).toFixed(2).replace(".", ",") + " €";
-  }
-
-  function mergeByKey(existingArr, newArr, keyFn) {
-    const map = new Map();
-    (existingArr || []).forEach(item => map.set(keyFn(item), item));
-    (newArr || []).forEach(item => map.set(keyFn(item), item));
-    return Array.from(map.values());
-  }
-
-  function replaceLinesForInvoices(existingLines, newLines) {
-    const newInvIds = new Set(newLines.map(l => String(l["Identifiant facture"] || "")));
-    const kept = (existingLines || []).filter(l => !newInvIds.has(String(l["Identifiant facture"] || "")));
-    return kept.concat(newLines);
-  }
-
-  async function fetchPennylaneMemory(target, forceNotify) {
-    const statusEl = document.getElementById(target + "MemoStatus");
-    statusEl.innerText = "⏳ Chargement depuis la mémoire...";
-    try {
-      const res = await callApi({ action: "loadPennylaneMemory", target: target });
-      const store = pennylaneStore[target];
-      store.loaded = true;
-      if (res.found && res.store) {
-        store.updatedAt = res.updatedAt || "";
-        store.salesHeaders = res.store.salesHeaders || [];
-        store.salesLines = res.store.salesLines || [];
-        store.purchaseHeaders = res.store.purchaseHeaders || [];
-        store.purchaseLines = res.store.purchaseLines || [];
-        store.transactions = res.store.transactions || [];
-        store.analyticalPurchases = res.store.analyticalPurchases || [];
-        statusEl.innerHTML = `✅ Mémoire chargée <span style="color:#81c784;">(MAJ : ${store.updatedAt})</span>`;
-        refreshPennylaneBadgesAndMonths(target);
-        if (forceNotify) alert("✅ Données rechargées depuis ton Google Sheet !");
-      } else {
-        statusEl.innerText = "ℹ️ Aucun export mémorisé pour le moment.";
-        if (forceNotify) alert("Aucun export enregistré pour le moment. Importe tes fichiers Excel une première fois.");
-      }
-    } catch (e) {
-      statusEl.innerText = "⚠️ Erreur lecture mémoire";
-      if (forceNotify) alert("Erreur : " + e.message);
-    }
-  }
-
-  async function persistPennylaneMemory(target) {
-    const statusEl = document.getElementById(target + "MemoStatus");
-    statusEl.innerText = "💾 Sauvegarde dans la mémoire partagée...";
-    const store = pennylaneStore[target];
-    try {
-      const payloadStore = {
-        salesHeaders: store.salesHeaders,
-        salesLines: store.salesLines,
-        purchaseHeaders: store.purchaseHeaders,
-        purchaseLines: store.purchaseLines,
-        transactions: store.transactions,
-        analyticalPurchases: store.analyticalPurchases
-      };
-      const res = await callApi({ action: "savePennylaneMemory", target: target, store: payloadStore });
-      store.updatedAt = res.updatedAt || "";
-      store.loaded = true;
-      statusEl.innerHTML = `✅ Mémoire à jour <span style="color:#81c784;">(${store.updatedAt})</span>`;
-    } catch (e) {
-      statusEl.innerText = "⚠️ Calcul affiché (erreur sauvegarde mémoire)";
-      console.error(e);
-    }
-  }
-
-  async function handlePennylaneUpload(input, target) {
-    const files = Array.from(input.files || []);
-    if (!files.length) return;
-
-    const store = pennylaneStore[target];
-
-    for (const file of files) {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: "array", cellDates: true });
-
-      if (wb.SheetNames.includes("Transactions bancaires")) {
-        const rawTx = XLSX.utils.sheet_to_json(wb.Sheets["Transactions bancaires"], { defval: "" });
-        const cleanTx = rawTx.map(t => ({
-          "Date": normalizeDateString(t["Date"]),
-          "Libellé": String(t["Libellé"] || ""),
-          "Montant": Number(t["Montant"] || 0),
-          "Tiers": String(t["Tiers"] || ""),
-          "Justifié": String(t["Justifié"] || "")
-        }));
-        store.transactions = mergeByKey(store.transactions, cleanTx, t => `${t["Date"]}|${t["Montant"]}|${t["Libellé"]}`);
-      } else if (wb.SheetNames.includes("Factures") && wb.SheetNames.includes("Lignes de facture")) {
-        const rawHeaders = XLSX.utils.sheet_to_json(wb.Sheets["Factures"], { defval: "" });
-        const rawLines = XLSX.utils.sheet_to_json(wb.Sheets["Lignes de facture"], { defval: "" });
-        const rawAnal = wb.SheetNames.includes("Analytique")
-          ? XLSX.utils.sheet_to_json(wb.Sheets["Analytique"], { defval: "" })
-          : [];
-
-        const isSales = rawHeaders.length > 0 && ("Statut" in rawHeaders[0] || "Brouillon" in rawHeaders[0]);
-
-        if (isSales) {
-          const cleanHeaders = rawHeaders.map(h => ({
-            "Identifiant facture": String(h["Identifiant facture"] || ""),
-            "Numéro de facture": String(h["Numéro de facture"] || ""),
-            "Date": normalizeDateString(h["Date"]),
-            "Tiers": String(h["Tiers"] || ""),
-            "Total HT": Number(h["Total HT"] || 0),
-            "Total TVA": Number(h["Total TVA"] || 0),
-            "Total TTC": Number(h["Total TTC"] || 0),
-            "Statut": String(h["Statut"] || ""),
-            "Brouillon": String(h["Brouillon"] || ""),
-            "Date de paiement": normalizeDateString(h["Date de paiement"])
-          }));
-          const cleanLines = rawLines.map(l => ({
-            "Identifiant facture": String(l["Identifiant facture"] || ""),
-            "Date": normalizeDateString(l["Date"]),
-            "Libellé": String(l["Libellé"] || ""),
-            "Identifiant source produit": String(l["Identifiant source produit"] || ""),
-            "Compte comptable": String(l["Compte comptable"] || ""),
-            "Montant HT": Number(l["Montant HT"] || 0),
-            "TVA": Number(l["TVA"] || 0),
-            "Montant TTC": Number(l["Montant TTC"] || 0)
-          }));
-          store.salesHeaders = mergeByKey(store.salesHeaders, cleanHeaders, h => h["Identifiant facture"]);
-          store.salesLines = replaceLinesForInvoices(store.salesLines, cleanLines);
-        } else {
-          const cleanHeaders = rawHeaders.map(h => ({
-            "Identifiant facture": String(h["Identifiant facture"] || ""),
-            "Numéro de facture": String(h["Numéro de facture"] || ""),
-            "Date": normalizeDateString(h["Date"]),
-            "Tiers": String(h["Tiers"] || ""),
-            "Total HT": Number(h["Total HT"] || 0),
-            "Total TVA": Number(h["Total TVA"] || 0),
-            "Total TTC": Number(h["Total TTC"] || 0),
-            "Montant restant (TTC)": Number(h["Montant restant (TTC)"] || 0),
-            "Date de paiement": normalizeDateString(h["Date de paiement"])
-          }));
-          const cleanLines = rawLines.map(l => ({
-            "Identifiant facture": String(l["Identifiant facture"] || ""),
-            "Date": normalizeDateString(l["Date"]),
-            "Compte comptable": String(l["Compte comptable"] || ""),
-            "Montant HT": Number(l["Montant HT"] || 0),
-            "TVA": Number(l["TVA"] || 0),
-            "Montant TTC": Number(l["Montant TTC"] || 0)
-          }));
-          const cleanAnal = rawAnal.map(a => ({
-            "Identifiant facture": String(a["Identifiant facture"] || ""),
-            "Numéro de compte": String(a["Numéro de compte"] || ""),
-            "Débit": Number(a["Débit"] || 0),
-            "Crédit": Number(a["Crédit"] || 0)
-          }));
-
-          store.purchaseHeaders = mergeByKey(store.purchaseHeaders, cleanHeaders, h => h["Identifiant facture"]);
-          store.purchaseLines = replaceLinesForInvoices(store.purchaseLines, cleanLines);
-          if (cleanAnal.length > 0) {
-            store.analyticalPurchases = replaceLinesForInvoices(store.analyticalPurchases, cleanAnal);
-          }
-        }
-      }
-    }
-
-    input.value = "";
-    refreshPennylaneBadgesAndMonths(target);
-    await persistPennylaneMemory(target);
-  }
-
-  function refreshPennylaneBadgesAndMonths(target) {
-    const store = pennylaneStore[target];
-    const badgesEl = document.getElementById(target + "LoadedBadges");
-    badgesEl.innerHTML = "";
-
-    if (store.salesHeaders.length > 0) {
-      badgesEl.innerHTML += `<span class="file-badge">✅ Ventes (${store.salesHeaders.length} fact.)</span>`;
-    }
-    if (store.purchaseHeaders.length > 0) {
-      badgesEl.innerHTML += `<span class="file-badge">✅ Achats (${store.purchaseHeaders.length} fact.)</span>`;
-    }
-    if (store.transactions.length > 0) {
-      badgesEl.innerHTML += `<span class="file-badge">✅ Transactions (${store.transactions.length})</span>`;
-    }
-
-    if (target === "agri") {
-      const ymSet = new Set();
-      store.salesHeaders.forEach(r => {
-        const ym1 = parsePennylaneDateToYM(r["Date"]);
-        const ym2 = parsePennylaneDateToYM(r["Date de paiement"]);
-        if (ym1) ymSet.add(ym1);
-        if (ym2) ymSet.add(ym2);
-      });
-      store.purchaseHeaders.forEach(r => {
-        const ym = parsePennylaneDateToYM(r["Date"]);
-        if (ym) ymSet.add(ym);
-      });
-
-      const sortedYMs = Array.from(ymSet).sort().reverse();
-      const sel = document.getElementById("agriMonthSelect");
-      const prevVal = sel.value;
-      sel.innerHTML = `<option value="ALL">📅 Cumul annuel complet</option>`;
-      sortedYMs.forEach(ym => {
-        sel.innerHTML += `<option value="${ym}">${formatYM(ym)}</option>`;
-      });
-
-      if (prevVal && (prevVal === "ALL" || sortedYMs.includes(prevVal))) {
-        sel.value = prevVal;
-      } else if (sortedYMs.length > 0) {
-        sel.value = sortedYMs[0];
-      }
-
-      document.getElementById("agriControls").style.display = "block";
-      renderAgriProfitability();
-    } else {
-      renderVigneProfitability();
-    }
-  }
-
-  function classifyAgriSaleLine(line) {
-    const src = String(line["Identifiant source produit"] || "").trim().toUpperCase();
-    const lib = String(line["Libellé"] || "").trim().toLowerCase();
-    const compte = String(line["Compte comptable"] || "").trim();
-
-    if (src === "MO" || compte === "706000" || lib.includes("main d'oeuvre") || lib.includes("main-d'oeuvre")) {
-      return "MO";
-    }
-    if (src === "DÉPLACEMENT1" || src === "DEPLACEMENT1" || compte === "706100" || lib.includes("déplacement")) {
-      return "DEP";
-    }
-    if (compte.startsWith("706")) {
-      return "MO";
-    }
-    return "PIECES";
-  }
-
-  const URSSAF_HISTORIQUE_AGRI = {
-    "2025-11": { march: 301, prest: 840, cotis: 218 },
-    "2026-01": { march: 0, prest: 840, cotis: 185 },
-    "2026-02": { march: 1039, prest: 1000, cotis: 353 },
-    "2026-03": { march: 361, prest: 640, cotis: 187 },
-    "2026-04": { march: 1342, prest: 350, cotis: 249 },
-    "2026-05": { march: 4862, prest: 1975, cotis: 1058 },
-    "2026-06": { march: 3014, prest: 2200, cotis: 871 },
-    "2026-07": { march: 735, prest: 285, cotis: 156 },
-    "2026-08": { march: 1178, prest: 885, cotis: 346 },
-    "2026-09": { march: 0, prest: 0, cotis: 0 }
-  };
-
-  function renderAgriProfitability() {
-    const store = pennylaneStore.agri;
-    const ym = document.getElementById("agriMonthSelect").value;
-    document.getElementById("agriPeriodTitle").innerText = "📊 Résultat — " + formatYM(ym);
-
-    const invDateYM = {};
-    const validInvoiceIds = new Set();
-    const paidInvoiceIdsForMonth = new Set();
-
-    store.salesHeaders.forEach(inv => {
-      const id = String(inv["Identifiant facture"] || "");
-      const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
-      if (isDraft) return;
-
-      const dYM = parsePennylaneDateToYM(inv["Date"]);
-      invDateYM[id] = dYM;
-      if (ym === "ALL" || dYM === ym) validInvoiceIds.add(id);
-
-      const payYM = parsePennylaneDateToYM(inv["Date de paiement"]);
-      if (String(inv["Statut"]).toLowerCase() === "encaissée" && (ym === "ALL" || payYM === ym)) {
-        paidInvoiceIdsForMonth.add(id);
-      }
-    });
-
-    let caPieces = 0, caMO = 0, caDep = 0;
-    let encaisseMarch = 0, encaissePrest = 0;
-
-    Object.entries(URSSAF_HISTORIQUE_AGRI).forEach(([histYM, h]) => {
-      if (histYM >= "2026-08") return;
-      if (ym === "ALL" || ym === histYM) {
-        caPieces += h.march;
-        caMO += h.prest;
-      }
-    });
-
-    store.salesLines.forEach(l => {
-      const id = String(l["Identifiant facture"] || "");
-      const dYM = invDateYM[id] || parsePennylaneDateToYM(l["Date"]);
-      const mt = Number(l["Montant HT"] || l["Montant TTC"] || 0);
-      const cat = classifyAgriSaleLine(l);
-
-      if (validInvoiceIds.has(id) && dYM && dYM >= "2026-08") {
-        if (cat === "MO") caMO += mt;
-        else if (cat === "DEP") caDep += mt;
-        else caPieces += mt;
-      }
-
-      if (paidInvoiceIdsForMonth.has(id)) {
-        if (cat === "PIECES") encaisseMarch += mt;
-        else encaissePrest += mt;
-      }
-    });
-
-    const caTotal = caPieces + caMO + caDep;
-
-    let achatsPieces = 0;
-    let fraisGeneraux = 0;
-
-    store.purchaseLines.forEach(l => {
-      const pYM = parsePennylaneDateToYM(l["Date"]);
-      if (ym !== "ALL" && pYM !== ym) return;
-
-      const compte = String(l["Compte comptable"] || "").trim();
-      const tiers = String(l["Tiers"] || "").trim().toUpperCase();
-      const ttc = Number(l["Montant TTC"] || 0);
-
-      if (compte.startsWith("645") || tiers.includes("URSSAF")) {
-        return;
-      } else if (compte.startsWith("601") || compte.startsWith("607")) {
-        achatsPieces += ttc;
-      } else {
-        fraisGeneraux += ttc;
-      }
-    });
-
-    let cbNonJustifiees = 0;
-    const missingReceipts = [];
-    store.transactions.forEach(tx => {
-      const tYM = parsePennylaneDateToYM(tx["Date"]);
-      if (ym !== "ALL" && tYM !== ym) return;
-      const mt = Number(tx["Montant"] || 0);
-      if (mt < 0 && String(tx["Justifié"]).trim().toLowerCase() === "non") {
-        cbNonJustifiees += Math.abs(mt);
-        missingReceipts.push(`${tx["Libellé"]} (${Math.abs(mt).toFixed(2)} €)`);
-      }
-    });
-
-    let cotisURSSAF = 0;
-    if (ym === "ALL") {
-      Object.entries(URSSAF_HISTORIQUE_AGRI).forEach(([histYM, h]) => {
-        if (histYM.startsWith("2026-")) cotisURSSAF += h.cotis;
-      });
-      store.salesLines.forEach(l => {
-        const id = String(l["Identifiant facture"] || "");
-        const dYM = invDateYM[id] || parsePennylaneDateToYM(l["Date"]);
-        if (validInvoiceIds.has(id) && dYM && dYM >= "2026-10") {
-          const mt = Number(l["Montant HT"] || l["Montant TTC"] || 0);
-          const cat = classifyAgriSaleLine(l);
-          cotisURSSAF += mt * (cat === "PIECES" ? URSSAF_MARCH_RATE : URSSAF_PREST_RATE);
-        }
-      });
-    } else if (URSSAF_HISTORIQUE_AGRI[ym]) {
-      cotisURSSAF = URSSAF_HISTORIQUE_AGRI[ym].cotis;
-    } else {
-      cotisURSSAF = (caPieces * URSSAF_MARCH_RATE) + ((caMO + caDep) * URSSAF_PREST_RATE);
-    }
-
-    const margePieces = caPieces - achatsPieces;
-    const beneficeNet = caTotal - achatsPieces - fraisGeneraux - cbNonJustifiees - cotisURSSAF;
-
-    const body = document.getElementById("agriPnlBody");
-    body.innerHTML = `
-      <div class="pnl-section-title">Chiffre d'affaires (URSSAF Janv-Juil + Pennylane)</div>
-      <div class="pnl-line"><span>Vente de pièces & fournitures (707)</span><strong>${formatEur(caPieces)}</strong></div>
-      <div class="pnl-line"><span>Main-d'œuvre (706000)</span><strong>${formatEur(caMO)}</strong></div>
-      <div class="pnl-line"><span>Forfaits déplacement (706100)</span><strong>${formatEur(caDep)}</strong></div>
-      <div class="pnl-line total"><span>Total CA</span><span style="color:var(--accent);">${formatEur(caTotal)}</span></div>
-
-      <div class="pnl-section-title">Achats & Charges de la période (TTC)</div>
-      <div class="pnl-line"><span>Achats de pièces (601 / 607)</span><span style="color:#ff8a80;">- ${formatEur(achatsPieces)}</span></div>
-      <div class="pnl-line sub"><span>↳ Marge brute sur pièces</span><span>${formatEur(margePieces)}</span></div>
-      <div class="pnl-line"><span>Frais généraux facturés (outillage, entretien...)</span><span style="color:#ff8a80;">- ${formatEur(fraisGeneraux)}</span></div>
-      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture dans Pennylane</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
-      <div class="pnl-line"><span>Cotisations URSSAF du mois (réelles ou estimées)</span><span style="color:#ff8a80;">- ${formatEur(cotisURSSAF)}</span></div>
-
-      <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
-        <span>Bénéfice net réel</span>
-        <span style="color:${beneficeNet >= 0 ? '#81c784' : '#ff8a80'};">${beneficeNet >= 0 ? '+' : ''}${formatEur(beneficeNet)}</span>
-      </div>
-      ${missingReceipts.length > 0 ? `<div style="margin-top:10px; font-size:0.76rem; color:#ffcc80; background:#2b2110; padding:8px; border-radius:8px;">⚠️ Justificatifs manquants détectés : ${missingReceipts.join(" • ")}</div>` : ''}
-    `;
-
-    const histMonth = URSSAF_HISTORIQUE_AGRI[ym];
-    const roundMarch = histMonth ? histMonth.march : Math.round(encaisseMarch);
-    const roundPrest = histMonth ? histMonth.prest : Math.round(encaissePrest);
-    const cotisMarch = Math.round(roundMarch * URSSAF_MARCH_RATE);
-    const cotisPrest = Math.round(roundPrest * URSSAF_PREST_RATE);
-
-    document.getElementById("urssafSubtitle").innerText = histMonth
-      ? `✅ Déclaration déjà effectuée pour : ${formatYM(ym)}`
-      : `Basé sur les ${paidInvoiceIdsForMonth.size} facture(s) encaissée(s) sur : ${formatYM(ym)}`;
-
-    const elMarch = document.getElementById("uValMarch");
-    elMarch.innerText = roundMarch + " €";
-    elMarch.dataset.raw = String(roundMarch);
-    document.getElementById("uCotisMarch").innerText = `Cotisations (12,4 %) : ~${cotisMarch} €`;
-
-    const elPrest = document.getElementById("uValPrest");
-    elPrest.innerText = roundPrest + " €";
-    elPrest.dataset.raw = String(roundPrest);
-    document.getElementById("uCotisPrest").innerText = `Cotisations (21,3 %) : ~${cotisPrest} €`;
-
-    document.getElementById("uTotalCotis").innerText = histMonth
-      ? `${histMonth.cotis} € (payé)`
-      : `${cotisMarch + cotisPrest} €`;
-    document.getElementById("agriResultsCard").style.display = "block";
-  }
-
-  function toggleUrssafPanel() {
-    const p = document.getElementById("urssafPanel");
-    p.style.display = (p.style.display === "" || p.style.display === "none") ? "block" : "none";
-  }
-
-  // =========================================================
-  // MODULE ENTREPRISE VIGNE
-  // =========================================================
-  let vigneAllData = { parcelles: [], stock: [], carnetPending: [], vendanges: [] };
-
-  function switchVigneSubTab(sub) {
-    ["compta", "phyto", "vend"].forEach(k => {
-      document.getElementById("vSub-" + k).style.display = (k === sub) ? "block" : "none";
-      document.getElementById("vSubBtn-" + k).style.border = (k === sub) ? "2px solid #ce93d8" : "1px solid #2b5869";
-    });
-    if (sub === "phyto" || sub === "vend") loadVigneAllData();
-  }
-
-  async function loadVigneAllData() {
-    try {
-      vigneAllData = await callApi({ action: "getVigneData" });
-      renderPhytovitiPendingAndStock();
-      renderVendangesUI();
-      renderLaurentParcellesAndStock();
-    } catch (e) { console.error(e); }
-  }
-
-  function openLaurentCarnetVigne() {
-    const today = new Date();
-    document.getElementById("lvDate").value = String(today.getDate()).padStart(2, "0") + "/" + String(today.getMonth() + 1).padStart(2, "0") + "/" + today.getFullYear();
-    switchTab("laurent-vigne");
-    loadVigneAllData();
-  }
-
-  function toggleLaurentVigneType() {
-    const t = document.getElementById("lvType").value;
-    document.getElementById("lvBlocTravail").style.display = (t === "TRAVAIL") ? "block" : "none";
-    document.getElementById("lvBlocTraitement").style.display = (t === "TRAITEMENT") ? "block" : "none";
-  }
-
-  function renderLaurentParcellesAndStock() {
-    const box = document.getElementById("lvParcellesList");
-    if (box) {
-      box.innerHTML = (vigneAllData.parcelles || []).map(p => `
-        <label style="display:flex; align-items:center; gap:8px; margin:4px 0; color:#fff; font-size:0.84rem; cursor:pointer;">
-          <input type="checkbox" class="lv-parc-chk" value="${p.id}" data-nom="${p.nom}" data-surf="${p.surface}" onchange="recalcLaurentSurface()">
-          <span><b>${p.nom}</b> (${p.cepage} • ${p.surface.toFixed(2)} ha)</span>
-        </label>
-      `).join("");
-    }
-
-    const sel = document.getElementById("lvProduitSelect");
-    if (sel) {
-      sel.innerHTML = `<option value="">-- Choisir un produit --</option>` +
-        (vigneAllData.stock || []).map(s => `<option value="${s.nom}" data-unite="${s.unite}" data-qte="${s.qte}">${s.nom} (Stock: ${s.qte} ${s.unite})</option>`).join("");
-    }
-  }
-
-  function recalcLaurentSurface() {
-    let tot = 0;
-    document.querySelectorAll(".lv-parc-chk:checked").forEach(c => { tot += Number(c.dataset.surf) || 0; });
-    document.getElementById("lvSurfaceTot").innerText = tot.toFixed(2).replace(".", ",") + " ha";
-    recalcLaurentDoseHa();
-  }
-
-  function recalcLaurentDoseHa() {
-    let surf = 0;
-    document.querySelectorAll(".lv-parc-chk:checked").forEach(c => { surf += Number(c.dataset.surf) || 0; });
-    const qte = parseFloat(document.getElementById("lvQteProduit").value) || 0;
-    const sel = document.getElementById("lvProduitSelect");
-    const opt = sel.options[sel.selectedIndex];
-    const unite = opt ? (opt.dataset.unite || "L") : "L";
-    const disp = document.getElementById("lvDoseHaDisplay");
-    if (surf > 0 && qte > 0) {
-      disp.value = (qte / surf).toFixed(2).replace(".", ",") + " " + unite + "/ha";
-    } else {
-      disp.value = "";
-    }
-  }
-
-  async function submitLaurentCarnetVigne() {
-    const type = document.getElementById("lvType").value;
-    const ids = [], noms = [];
-    let surf = 0;
-    document.querySelectorAll(".lv-parc-chk:checked").forEach(c => {
-      ids.push(c.value); noms.push(c.dataset.nom); surf += Number(c.dataset.surf) || 0;
-    });
-    if (ids.length === 0) return alert("Sélectionne au moins une parcelle !");
-
-    const prodSel = document.getElementById("lvProduitSelect");
-    const opt = prodSel.options[prodSel.selectedIndex];
-    const produitNom = prodSel.value;
-    const unite = opt ? (opt.dataset.unite || "L") : "";
-    const qte = parseFloat(document.getElementById("lvQteProduit").value) || 0;
-
-    const btn = document.getElementById("btnSaveCarnetVigne");
-    btn.disabled = true; btn.innerText = "⏳ Enregistrement...";
-    try {
-      const res = await callApi({
-        action: "saveCarnetVigne",
-        entry: {
-          date: document.getElementById("lvDate").value,
-          type: type,
-          parcellesIds: ids.join(", "),
-          parcellesNoms: noms.join(", "),
-          surface: Math.round(surf * 10000) / 10000,
-          detail: type === "TRAVAIL" ? document.getElementById("lvTravailSelect").value : produitNom,
-          produitNom: produitNom,
-          qte: type === "TRAITEMENT" ? qte : 0,
-          unite: type === "TRAITEMENT" ? unite : "",
-          doseHa: type === "TRAITEMENT" ? document.getElementById("lvDoseHaDisplay").value : "",
-          notes: document.getElementById("lvNotes").value
-        }
-      });
-      vigneAllData = res.vigneData;
-      alert("✅ Intervention enregistrée dans le carnet pour Charlie !");
-      document.querySelectorAll(".lv-parc-chk").forEach(c => c.checked = false);
-      document.getElementById("lvQteProduit").value = "";
-      document.getElementById("lvNotes").value = "";
-      recalcLaurentSurface();
-      renderLaurentParcellesAndStock();
-    } catch (e) { alert("Erreur : " + e.message); }
-    finally { btn.disabled = false; btn.innerText = "📤 Enregistrer pour Charlie (Phytoviti)"; }
-  }
-
-  function renderPhytovitiPendingAndStock() {
-    const listEl = document.getElementById("phytovitiPendingList");
-    const stockEl = document.getElementById("phytoStockList");
-    if (!listEl || !stockEl) return;
-
-    const items = vigneAllData.carnetPending || [];
-    if (items.length === 0) {
-      listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--muted);">✅ Tout est à jour sur Phytoviti !</div>`;
-    } else {
-      listEl.innerHTML = items.map(it => {
-        let alertHtml = "";
-        if (it.type === "TRAITEMENT") {
-          const prodInfo = (vigneAllData.stock || []).find(s => s.nom.toUpperCase() === it.detail.toUpperCase());
-          alertHtml = prodInfo
-            ? `<div style="margin-top:6px; padding:8px; background:#2b1a36; border-left:3px solid #ce93d8; border-radius:6px; font-size:0.78rem;">
-                <div>🧪 <b>Fonction :</b> ${prodInfo.fonction || "Non précisée"} ${prodInfo.amm ? "(AMM " + prodInfo.amm + ")" : ""}</div>
-                <div>📋 <b>Usage Phytoviti :</b> ${prodInfo.usage || "Vigne"}</div>
-                <div>⚖️ <b>Dose :</b> ${it.qte} ${it.unite} soit <b>${it.doseHa}</b> ${prodInfo.doseMax ? "(Max: " + prodInfo.doseMax + ")" : ""}</div>
-              </div>`
-            : `<div style="margin-top:6px; padding:6px; background:#2b2110; color:#ffcc80; border-radius:6px; font-size:0.76rem;">⚠️ Produit hors stock : ${it.detail} (${it.qte} ${it.unite} • ${it.doseHa})</div>`;
-        }
-        return `
-          <div class="piece-item" style="border-left-color:${it.type === 'TRAITEMENT' ? '#ce93d8' : '#81c784'};">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>${it.date} — ${it.type === 'TRAITEMENT' ? '🧪 ' + it.detail : '✂️ ' + it.detail}</strong>
-              <button type="button" class="btn-del" style="background:var(--ok);" onclick="validatePhytovitiLine(${it.row})">✅ Saisi</button>
-            </div>
-            <div style="font-size:0.8rem; color:var(--muted); margin-top:3px;">Parcelles (${it.surface.toFixed(2)} ha) : ${it.parcellesNoms}</div>
-            ${it.notes ? `<div style="font-size:0.76rem; color:#fff; margin-top:2px;">📝 ${it.notes}</div>` : ""}
-            ${alertHtml}
-          </div>`;
-      }).join("");
-    }
-
-    const stocks = vigneAllData.stock || [];
-    stockEl.innerHTML = stocks.length === 0
-      ? `<div style="font-size:0.84rem; color:var(--muted);">Aucun produit enregistré. Scanne un BL ci-dessus.</div>`
-      : stocks.map(s => `
-        <div class="pnl-line" style="flex-direction:column; gap:2px;">
-          <div style="display:flex; justify-content:space-between;">
-            <strong>${s.nom} ${s.amm ? '<span style="font-size:0.72rem; color:var(--muted);">(AMM ' + s.amm + ')</span>' : ''}</strong>
-            <strong style="color:${s.qte <= 0 ? '#ff8a80' : '#81c784'};">${s.qte} ${s.unite}</strong>
-          </div>
-          <div style="font-size:0.75rem; color:#e1bee7;">${s.fonction} • ${s.usage}</div>
-        </div>
-      `).join("");
-  }
-
-  async function validatePhytovitiLine(row) {
-    try {
-      const res = await callApi({ action: "markPhytovitiDone", row: row });
-      vigneAllData = res.vigneData;
-      renderPhytovitiPendingAndStock();
-    } catch (e) { alert("Erreur : " + e.message); }
-  }
-
-  function handlePhytoBLFile(input) {
-    if (!input.files[0]) return;
-    document.getElementById("loaderPhytoBL").style.display = "block";
-    document.getElementById("resultPhytoBL").style.display = "none";
-
-    prepareFile(input.files[0], async (b64, mime) => {
-      try {
-        const res = await callApi({ action: "analyzePhytoBL", base64: b64, mimeType: mime });
-        document.getElementById("phytoFournisseur").value = res.fournisseur || "";
-        const cont = document.getElementById("phytoBLContainer");
-        cont.innerHTML = (res.produits || []).map(p => `
-          <div class="piece-item" style="border-left-color:#ce93d8;">
-            <input type="text" class="ph-nom" value="${(p.nom || "").replace(/"/g, '&quot;')}" placeholder="Nom produit">
-            <div class="row2" style="margin-top:6px;">
-              <input type="text" class="ph-amm" value="${p.amm || ""}" placeholder="N° AMM">
-              <div class="row2" style="gap:4px;">
-                <input type="number" step="0.01" class="ph-qte" value="${p.qte || 0}">
-                <input type="text" class="ph-unite" value="${p.unite || "L"}">
-              </div>
-            </div>
-            <input type="text" class="ph-fonc" style="margin-top:6px;" value="${(p.fonction || "").replace(/"/g, '&quot;')}" placeholder="Fonction (Mildiou, Oïdium...)">
-            <input type="text" class="ph-usage" style="margin-top:6px; font-size:0.82rem;" value="${(p.usage_phytoviti || "").replace(/"/g, '&quot;')}" placeholder="Usage Phytoviti">
-            <input type="hidden" class="ph-max" value="${p.dose_max || ""}">
-            <input type="hidden" class="ph-dar" value="${p.dar || 0}">
-          </div>
-        `).join("");
-        document.getElementById("resultPhytoBL").style.display = "block";
-      } catch (e) { alert("Erreur : " + e.message); }
-      finally { document.getElementById("loaderPhytoBL").style.display = "none"; input.value = ""; }
-    });
-  }
-
-  async function savePhytoBLToSheet() {
-    const items = [];
-    document.querySelectorAll("#phytoBLContainer .piece-item").forEach(div => {
-      items.push({
-        nom: div.querySelector(".ph-nom").value,
-        amm: div.querySelector(".ph-amm").value,
-        qte: parseFloat(div.querySelector(".ph-qte").value) || 0,
-        unite: div.querySelector(".ph-unite").value,
-        fonction: div.querySelector(".ph-fonc").value,
-        usage_phytoviti: div.querySelector(".ph-usage").value,
-        dose_max: div.querySelector(".ph-max").value,
-        dar: parseInt(div.querySelector(".ph-dar").value, 10) || 0
-      });
-    });
-    try {
-      const res = await callApi({ action: "savePhytoStock", fournisseur: document.getElementById("phytoFournisseur").value, produits: items });
-      vigneAllData = res.vigneData;
-      document.getElementById("resultPhytoBL").style.display = "none";
-      renderPhytovitiPendingAndStock();
-      alert("✅ Stock phyto et fiches Phytoviti mis à jour !");
-    } catch (e) { alert("Erreur : " + e.message); }
-  }
-
-  function renderVendangesUI() {
-    const today = new Date();
-    const dStr = String(today.getDate()).padStart(2, "0") + "/" + String(today.getMonth() + 1).padStart(2, "0") + "/" + today.getFullYear();
-    const dateInp = document.getElementById("vendDate");
-    if (dateInp && !dateInp.value) dateInp.value = dStr;
-
-    const pBox = document.getElementById("vendParcellesBox");
-    if (pBox) {
-      pBox.innerHTML = (vigneAllData.parcelles || []).map(p => `
-        <label style="display:flex; align-items:center; gap:8px; margin:3px 0; color:#fff; font-size:0.82rem; cursor:pointer;">
-          <input type="checkbox" class="vend-parc-chk" value="${p.nom} (${p.cepage})">
-          <span><b>${p.nom}</b> — ${p.cepage} (${p.surface.toFixed(2)} ha)</span>
-        </label>
-      `).join("");
-    }
-
-    const histEl = document.getElementById("vendHistoriqueList");
-    if (histEl) {
-      const list = vigneAllData.vendanges || [];
-      histEl.innerHTML = list.length === 0
-        ? `<div style="font-size:0.84rem; color:var(--muted);">Aucune journée enregistrée.</div>`
-        : list.map(v => `
-          <div class="pnl-line" style="flex-direction:column; gap:2px;">
-            <div style="display:flex; justify-content:space-between;">
-              <strong>${v.date} (${v.debut || "--"} → ${v.fin || "--"})</strong>
-              <strong style="color:#81c784;">${v.dureeNet.toFixed(2)} h</strong>
-            </div>
-            <div style="font-size:0.76rem; color:var(--muted);">${v.mode} • ${v.parcelles || "Parcelles non précisées"}</div>
-            ${v.equipe ? `<div style="font-size:0.74rem; color:#ce93d8;">👥 ${v.equipe}</div>` : ""}
-          </div>
-        `).join("");
-    }
-  }
-
-  function stampNow(fieldId) {
-    const now = new Date();
-    document.getElementById(fieldId).value = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    recalcVendangeHours();
-  }
-
-  function parseHHMM(s) {
-    const m = String(s || "").trim().match(/^(\d{1,2})[:hH](\d{2})$/);
-    return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : null;
-  }
-
-  function recalcVendangeHours() {
-    const d = parseHHMM(document.getElementById("vendDebut").value);
-    const f = parseHHMM(document.getElementById("vendFin").value);
-    const pd = parseHHMM(document.getElementById("vendPauseDeb").value);
-    const pf = parseHHMM(document.getElementById("vendPauseFin").value);
-
-    let netMin = 0;
-    if (d !== null && f !== null && f > d) {
-      netMin = f - d;
-      if (pd !== null && pf !== null && pf > pd) netMin -= (pf - pd);
-    }
-    const hrs = Math.max(0, Math.round((netMin / 60) * 100) / 100);
-    document.getElementById("vendDureeDisplay").innerText = hrs.toFixed(2).replace(".", ",") + " h";
-    document.getElementById("vendDureeDisplay").dataset.raw = String(hrs);
-  }
-
-  async function saveVendangeDay() {
-    const parcs = [];
-    document.querySelectorAll(".vend-parc-chk:checked").forEach(c => parcs.push(c.value));
-    recalcVendangeHours();
-    try {
-      const res = await callApi({
-        action: "saveVendangePointage",
-        data: {
-          date: document.getElementById("vendDate").value,
-          debut: document.getElementById("vendDebut").value,
-          pauseDebut: document.getElementById("vendPauseDeb").value,
-          pauseFin: document.getElementById("vendPauseFin").value,
-          fin: document.getElementById("vendFin").value,
-          dureeNet: parseFloat(document.getElementById("vendDureeDisplay").dataset.raw) || 0,
-          parcelles: parcs.join(", "),
-          mode: document.getElementById("vendMode").value,
-          equipe: document.getElementById("vendEquipe").value
-        }
-      });
-      vigneAllData = res.vigneData;
-      renderVendangesUI();
-      alert("✅ Journée de vendanges enregistrée !");
-    } catch (e) { alert("Erreur : " + e.message); }
-  }
-
-  let vigne2026RecettesHT = 0;
-
-  function inferRecolteFromDate(dateStr) {
-    const ym = parsePennylaneDateToYM(dateStr);
-    if (!ym) return "2026";
-    const [yStr, mStr] = ym.split("-");
-    const y = parseInt(yStr, 10);
-    const m = parseInt(mStr, 10);
-    return String(m >= 10 ? y + 1 : y);
-  }
-
-  function renderVigneProfitability() {
-    const store = pennylaneStore.vigne;
-    document.getElementById("vigneTvaSection").style.display = "block";
-    document.getElementById("vigneRecolteSection").style.display = "block";
-
-    const yearSet = new Set(["2026"]);
-    store.salesHeaders.forEach(h => { const ym = parsePennylaneDateToYM(h["Date"]); if (ym) yearSet.add(ym.split("-")[0]); });
-    store.purchaseHeaders.forEach(h => { const ym = parsePennylaneDateToYM(h["Date"]); if (ym) yearSet.add(ym.split("-")[0]); });
-    const ySel = document.getElementById("vigneTvaYearSelect");
-    const prevY = ySel.value;
-    ySel.innerHTML = Array.from(yearSet).sort().reverse().map(y => `<option value="${y}">Année civile ${y} (Janvier → Décembre)</option>`).join("");
-    if (prevY && yearSet.has(prevY)) ySel.value = prevY;
-
-    const targetRecolte = document.getElementById("vigneRecolteSelect").value;
-    let produitsHT = 0;
-    vigne2026RecettesHT = 0;
-
-    store.salesHeaders.forEach(inv => {
-      const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
-      if (isDraft) return;
-      const ht = Number(inv["Total HT"] || 0);
-      const ym = parsePennylaneDateToYM(inv["Date"]);
-      if (ym && ym.startsWith("2026-")) vigne2026RecettesHT += ht;
-
-      const rec = inferRecolteFromDate(inv["Date"]);
-      if (targetRecolte === "ALL" || rec === targetRecolte) produitsHT += ht;
-    });
-
-    let chargesHT = 0;
-    store.purchaseHeaders.forEach(inv => {
-      const rec = inferRecolteFromDate(inv["Date"]);
-      if (targetRecolte === "ALL" || rec === targetRecolte) {
-        chargesHT += Number(inv["Total HT"] || 0);
-      }
-    });
-
-    let cbNonJustifiees = 0;
-    store.transactions.forEach(tx => {
-      const rec = inferRecolteFromDate(tx["Date"]);
-      if (targetRecolte !== "ALL" && rec !== targetRecolte) return;
-      const mt = Number(tx["Montant"] || 0);
-      const lib = String(tx["Libellé"] || "").toUpperCase();
-      if (mt < 0 && lib.includes("CARTE") && String(tx["Justifié"]).trim().toLowerCase() === "non") {
-        cbNonJustifiees += Math.abs(mt);
-      }
-    });
-
-    const resultat = produitsHT - chargesHT - cbNonJustifiees;
-    document.getElementById("vignePnlBody").innerHTML = `
-      <div class="pnl-line"><span>Produits & ventes récolte (HT)</span><strong style="color:#ce93d8;">${formatEur(produitsHT)}</strong></div>
-      <div class="pnl-line"><span>Charges & achats récolte (HT)</span><span style="color:#ff8a80;">- ${formatEur(chargesHT)}</span></div>
-      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
-      <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
-        <span>Résultat de la récolte (HT)</span>
-        <span style="color:${resultat >= 0 ? '#81c784' : '#ff8a80'};">${resultat >= 0 ? '+' : ''}${formatEur(resultat)}</span>
-      </div>
-    `;
-
-    updateMicroBaGauge();
-    computeAnnualVigneTVA();
-  }
-
-  function updateMicroBaGauge() {
-    const r24 = parseFloat(document.getElementById("microBa2024").value) || 0;
-    const r25 = parseFloat(document.getElementById("microBa2025").value) || 0;
-    const r26 = vigne2026RecettesHT;
-    const moyenne = Math.round(((r24 + r25 + r26) / 3) * 100) / 100;
-    const PLAFOND_MICRO_BA = 120000;
-    const pct = Math.min(100, Math.round((moyenne / PLAFOND_MICRO_BA) * 100));
-    const col = pct >= 85 ? "#ff8a80" : (pct >= 70 ? "#f5b027" : "#81c784");
-
-    document.getElementById("microBaGaugeResult").innerHTML = `
-      <div style="font-size:0.8rem; display:flex; justify-content:space-between; margin-bottom:4px;">
-        <span>Moyenne triennale (2024–2026)</span>
-        <strong>${formatEur(moyenne)} / 120 000 € (${pct}%)</strong>
-      </div>
-      <div style="background:#163845; height:8px; border-radius:4px; overflow:hidden;">
-        <div style="width:${pct}%; background:${col}; height:100%;"></div>
-      </div>
-      <div style="font-size:0.74rem; color:var(--muted); margin-top:6px;">
-        Recettes 2026 prises en compte : <b>${formatEur(r26)}</b> • Marge restante : <b>${formatEur(Math.max(0, PLAFOND_MICRO_BA - moyenne))}</b>
-      </div>
-    `;
-  }
-
-  function computeAnnualVigneTVA() {
-    const store = pennylaneStore.vigne;
-    const targetYear = document.getElementById("vigneTvaYearSelect").value || "2026";
-
-    const validSalesIds = new Set();
-    store.salesHeaders.forEach(inv => {
-      const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
-      const ym = parsePennylaneDateToYM(inv["Date"]);
-      if (!isDraft && ym && ym.startsWith(targetYear + "-")) {
-        validSalesIds.add(String(inv["Identifiant facture"] || ""));
-      }
-    });
-
-    let baseTaxableHT = 0, baseNonTaxableHT = 0, tvaCollectee = 0;
-    store.salesLines.forEach(l => {
-      if (!validSalesIds.has(String(l["Identifiant facture"] || ""))) return;
-      const ht = Number(l["Montant HT"] || 0);
-      const tva = Number(l["TVA"] || 0);
-      if (Math.abs(tva) > 0.001) { baseTaxableHT += ht; tvaCollectee += tva; }
-      else { baseNonTaxableHT += ht; }
-    });
-
-    const paidPurchaseIds = new Set();
-    const yearPurchaseIds = new Set();
-    store.purchaseHeaders.forEach(inv => {
-      const id = String(inv["Identifiant facture"] || "");
-      const ym = parsePennylaneDateToYM(inv["Date"]);
-      if (ym && ym.startsWith(targetYear + "-")) yearPurchaseIds.add(id);
-
-      const hasPayDate = String(inv["Date de paiement"] || "").trim() !== "";
-      const restant = Number(inv["Montant restant (TTC)"] || 0);
-      if (hasPayDate || Math.abs(restant) < 0.01) paidPurchaseIds.add(id);
-    });
-
-    let tvaDedBiens = 0, tvaDedServicesPayes = 0, tvaDedServicesEnAttente = 0;
-    store.purchaseLines.forEach(l => {
-      const id = String(l["Identifiant facture"] || "");
-      if (!yearPurchaseIds.has(id)) return;
-      const compte = String(l["Compte comptable"] || "").trim();
-      const tva = Number(l["TVA"] || 0);
-      if (Math.abs(tva) < 0.001) return;
-
-      const isService = compte.startsWith("61") || compte.startsWith("62");
-      if (isService) {
-        if (paidPurchaseIds.has(id)) tvaDedServicesPayes += tva;
-        else tvaDedServicesEnAttente += tva;
-      } else {
-        tvaDedBiens += tva;
-      }
-    });
-
-    const roundBaseTax = Math.round(baseTaxableHT);
-    const roundBaseNonTax = Math.round(baseNonTaxableHT);
-    const roundColl = Math.round(tvaCollectee);
-    const roundDedBiens = Math.round(tvaDedBiens);
-    const roundDedServ = Math.round(tvaDedServicesPayes);
-    const roundDedAttente = Math.round(tvaDedServicesEnAttente);
-    const soldeTva = roundColl - (roundDedBiens + roundDedServ);
-
-    const elBaseTax = document.getElementById("tvaBaseTax");
-    elBaseTax.innerText = roundBaseTax + " €"; elBaseTax.dataset.raw = String(roundBaseTax);
-    const elBaseNonTax = document.getElementById("tvaBaseNonTax");
-    elBaseNonTax.innerText = roundBaseNonTax + " €"; elBaseNonTax.dataset.raw = String(roundBaseNonTax);
-
-    document.getElementById("tvaCollecteeVal").innerText = roundColl + " €";
-    document.getElementById("tvaDedBiensVal").innerText = "- " + roundDedBiens + " €";
-    document.getElementById("tvaDedServVal").innerText = "- " + roundDedServ + " €";
-
-    const attenteLine = document.getElementById("tvaDedAttenteLine");
-    if (roundDedAttente > 0) {
-      attenteLine.style.display = "flex";
-      document.getElementById("tvaDedAttenteVal").innerText = roundDedAttente + " € (déductible au paiement)";
-    } else {
-      attenteLine.style.display = "none";
-    }
-
-    const banner = document.getElementById("tvaFinalBanner");
-    const lbl = document.getElementById("tvaFinalLabel");
-    const amt = document.getElementById("tvaFinalAmount");
-    const sub = document.getElementById("tvaFinalSub");
-
-    if (soldeTva > 0) {
-      banner.style.borderColor = "#ff8a80"; lbl.innerText = "TVA nette à payer (" + targetYear + ")";
-      amt.style.color = "#ff8a80"; amt.innerText = soldeTva + " €";
-      sub.innerText = "TVA collectée supérieure à la TVA déductible";
-    } else {
-      banner.style.borderColor = "#81c784"; lbl.innerText = "Crédit de TVA (" + targetYear + ")";
-      amt.style.color = "#81c784"; amt.innerText = Math.abs(soldeTva) + " €";
-      sub.innerText = "Remboursement annuel ou report possible sur la CA12";
-    }
-  }
-
-  function normalizeStr(s) {
-    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-  }
-
-  function findCatalogMatches(refLue, desLue) {
-    const refN = normalizeStr(refLue);
-    const desN = normalizeStr(desLue);
-    if (!refN && !desN) return [];
-
-    if (refN) {
-      const exact = laurentCatalog.filter(p => normalizeStr(p.id) === refN);
-      if (exact.length > 0) return exact;
-    }
-
-    return laurentCatalog.filter(p => {
-      const pId = normalizeStr(p.id);
-      const pNom = normalizeStr(p.nom);
-      const matchRef = refN && refN.length >= 2 && (pId.includes(refN) || refN.includes(pId));
-      const matchDes = desN && desN.length >= 3 && pNom.includes(desN);
-      return matchRef || matchDes;
-    }).slice(0, 10);
-  }
-
-  function filterTarifsAndGain() {
-    const q = normalizeStr(document.getElementById("tarifSearchInput").value);
-    const box = document.getElementById("tarifSearchResults");
-    box.innerHTML = "";
-    if (q.length < 2) return;
-
-    const matches = laurentCatalog.filter(p =>
-      normalizeStr(p.id).includes(q) || normalizeStr(p.nom).includes(q)
-    ).slice(0, 25);
-
-    if (matches.length === 0) {
-      box.innerHTML = `<div style="font-size:0.84rem; color:var(--muted); padding:10px 4px;">Aucune pièce trouvée dans la base.</div>`;
-      return;
-    }
-
-    matches.forEach(p => {
-      const paTtc = Math.round((Number(p.pa_ht || 0) * 1.2) * 100) / 100;
-      const card = document.createElement("div");
-      card.className = "search-result-card";
-      card.innerHTML = `
-        <div class="search-result-top">
-          <div style="flex:1; min-width:0;">
-            <div class="ref">${p.id}${p.fournisseur ? " • " + p.fournisseur : ""}</div>
-            <div class="name">${p.nom}</div>
-          </div>
-          <div class="price">${p.pv.toFixed(2)} €</div>
-        </div>
-        <button type="button" class="btn-gain" onclick="toggleGainPanel(this, ${paTtc}, ${p.pv})">💰 Voir le gain & simuler remise</button>
-        <div class="gain-panel">
-          <label style="margin-top:0;">Remise éventuelle sur prix de vente (%)</label>
-          <input type="number" class="gain-remise-input" value="0" min="0" max="100" step="1" oninput="updateGainPanel(this, ${paTtc}, ${p.pv})">
-          <div style="margin-top:8px;">
-            <div class="sim-row"><span>Prix d'achat TTC (décaissé) :</span><strong>${paTtc.toFixed(2)} €</strong></div>
-            <div class="sim-row"><span>Prix de vente après remise :</span><strong class="gp-pv-net">${p.pv.toFixed(2)} €</strong></div>
-            <div class="sim-row"><span>Charges URSSAF + CFP (12,4 %) :</span><span class="gp-urssaf">0,00 €</span></div>
-            <div class="sim-row total-revient"><span>Coût de revient total :</span><span class="gp-revient">0,00 €</span></div>
-            <div class="sim-row gp-marge-row marge-ok"><span>Gain net dans ta poche :</span><span class="gp-marge">0,00 €</span></div>
-          </div>
-        </div>
-      `;
-      box.appendChild(card);
-    });
-  }
-
-  function toggleGainPanel(btn, paTtc, pvCat) {
-    const panel = btn.nextElementSibling;
-    const isHidden = panel.style.display === "" || panel.style.display === "none";
-    panel.style.display = isHidden ? "block" : "none";
-    btn.innerText = isHidden ? "▲ Masquer le détail du gain" : "💰 Voir le gain & simuler remise";
-    if (isHidden) {
-      const inp = panel.querySelector(".gain-remise-input");
-      updateGainPanel(inp, paTtc, pvCat);
-    }
-  }
-
-  function updateGainPanel(inputEl, paTtc, pvCat) {
-    const panel = inputEl.closest(".gain-panel");
-    const remisePct = Math.max(0, Math.min(100, parseFloat(inputEl.value) || 0));
-
-    const pvRemise = Math.round(pvCat * (1 - remisePct / 100) * 100) / 100;
-    const urssaf = Math.round(pvRemise * URSSAF_MARCH_RATE * 100) / 100;
-    const revient = Math.round((paTtc + urssaf) * 100) / 100;
-    const gain = Math.round((pvRemise - revient) * 100) / 100;
-
-    panel.querySelector(".gp-pv-net").innerText = pvRemise.toFixed(2) + " €";
-    panel.querySelector(".gp-urssaf").innerText = urssaf.toFixed(2) + " €";
-    panel.querySelector(".gp-revient").innerText = revient.toFixed(2) + " €";
-
-    const margeRow = panel.querySelector(".gp-marge-row");
-    margeRow.className = "sim-row gp-marge-row " + (gain >= 0 ? "marge-ok" : "marge-bad");
-    panel.querySelector(".gp-marge").innerText = (gain >= 0 ? "+" : "") + gain.toFixed(2) + " €";
-  }
-
-  function renderAdminVersoLines(lines) {
-    const container = document.getElementById("adminVersoContainer");
-    container.innerHTML = "";
-    (lines || []).forEach(item => addAdminVersoLine(item));
-  }
-
-  function addAdminVersoLine(prefill = null) {
-    const container = document.getElementById("adminVersoContainer");
-    const refLue = prefill ? (prefill.id || prefill.ref_lue || "") : "";
-    const desLue = prefill ? (prefill.nom || prefill.designation_lue || "") : "";
-    const qte = prefill ? (prefill.qte || 1) : 1;
-
-    const matches = findCatalogMatches(refLue, desLue);
-    const best = matches.length > 0 ? matches[0] : null;
-    const finalId = prefill && prefill.id ? prefill.id : (best ? best.id : refLue);
-    const finalNom = prefill && prefill.nom ? prefill.nom : (best ? best.nom : desLue);
-    const finalPv = prefill && prefill.pv !== undefined ? Number(prefill.pv) : (best ? best.pv : 0);
-    const isMatched = Boolean(best || (prefill && prefill.matched));
-
-    let selectHtml = "";
-    if (matches.length > 1) {
-      const opts = matches.map((m, idx) =>
-        `<option value="${idx}">${m.id} — ${m.nom} (${m.pv.toFixed(2)} €)</option>`
-      ).join("");
-      selectHtml = `
-        <select style="margin-bottom:6px; font-size:0.82rem; padding:6px;" onchange="applyAdminVersoMatch(this)">
-          ${opts}
-        </select>`;
-    }
-
-    const div = document.createElement("div");
-    div.className = `piece-item ${isMatched ? 'matched-item' : 'unmatched-item'}`;
-    div.dataset.matches = JSON.stringify(matches);
-    div.innerHTML = `
-      <div class="verso-line-header">
-        <span>${isMatched ? '✅ Trouvé dans Base_Pièces' : '⚠️ Note manuscrite (hors base)'}</span>
-        <button type="button" class="btn-remove-line" onclick="this.closest('.piece-item').remove()">✕</button>
-      </div>
-      ${selectHtml}
-      <div class="copy-group" style="margin-bottom:6px;">
-        <input type="text" class="av-id" value="${finalId.replace(/"/g, '&quot;')}" placeholder="Réf. Pennylane">
-        <button type="button" class="btn-copy-cell" onclick="copyTextDirect(this.previousElementSibling.value, this)">📋</button>
-      </div>
-      <div class="copy-group" style="margin-bottom:6px;">
-        <input type="text" class="av-nom" value="${finalNom.replace(/"/g, '&quot;')}" placeholder="Désignation">
-        <button type="button" class="btn-copy-cell" onclick="copyTextDirect(this.previousElementSibling.value, this)">📋</button>
-      </div>
-      <div class="row2">
-        <div class="copy-group">
-          <input type="number" step="0.1" class="av-qte" value="${qte}" placeholder="Qté">
-          <button type="button" class="btn-copy-cell" onclick="copyTextDirect(this.previousElementSibling.value, this)">📋</button>
-        </div>
-        <div>
-          <input type="number" step="0.01" class="av-pv" value="${finalPv.toFixed(2)}" placeholder="PV €">
-        </div>
-      </div>
-    `;
-    container.appendChild(div);
-  }
-
-  function applyAdminVersoMatch(selectEl) {
-    const item = selectEl.closest(".piece-item");
-    const matches = JSON.parse(item.dataset.matches || "[]");
-    const chosen = matches[Number(selectEl.value)];
-    if (!chosen) return;
-    item.querySelector(".av-id").value = chosen.id;
-    item.querySelector(".av-nom").value = chosen.nom;
-    item.querySelector(".av-pv").value = chosen.pv.toFixed(2);
-  }
-
-  function collectAdminVersoLines() {
-    const list = [];
-    document.querySelectorAll("#adminVersoContainer .piece-item").forEach(div => {
-      list.push({
-        id: div.querySelector(".av-id").value.trim(),
-        nom: div.querySelector(".av-nom").value.trim(),
-        qte: parseFloat(div.querySelector(".av-qte").value) || 1,
-        pv: parseFloat(div.querySelector(".av-pv").value) || 0,
-        matched: div.classList.contains("matched-item")
-      });
-    });
-    return list;
-  }
-
-  function openArchivedOR(index) {
-    const or = currentArchivedORs[index];
-    if (!or) return;
-    document.getElementById("orDate").value = or.date || "";
-    document.getElementById("orClient").value = or.client || "";
-    document.getElementById("orEngin").value = or.engin || "";
-    document.getElementById("orHeuresEngin").value = or.heures_engin || "";
-    document.getElementById("orHeuresMO").value = or.heures_mo || "";
-    const txtEl = document.getElementById("orTextePropre");
-    txtEl.value = or.texte_facture || "";
-    document.getElementById("orTexteBrut").value = or.texte_brut || "";
-    renderAdminVersoLines(or.pieces_verso || []);
-    document.getElementById("btnSaveOR").style.display = "none";
-    document.getElementById("resultOR").style.display = "block";
-    autoResizeTextarea(txtEl);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  async function removeArchivedOR(row) {
-    if (!confirm("Effacer cet OR de la liste ?")) return;
-    try {
-      const res = await callApi({ action: "deleteOR", row: row });
-      updateUI(res.status);
-    } catch (err) { alert("Erreur : " + err.message); }
-  }
-
-  function handleORFile(input) {
-    if (!input.files[0]) return;
-    document.getElementById("loaderOR").style.display = "block";
-    document.getElementById("resultOR").style.display = "none";
-
-    prepareFile(input.files[0], async (b64, mime) => {
-      try {
-        const res = await callApi({ action: "analyzeOR", base64: b64, mimeType: mime });
-        document.getElementById("orDate").value = res.date_travaux || "";
-        document.getElementById("orClient").value = res.client || "";
-        document.getElementById("orEngin").value = res.engin || "";
-        document.getElementById("orHeuresEngin").value = res.heures_engin || "";
-        document.getElementById("orHeuresMO").value = res.heures_mo || "";
-        const txtEl = document.getElementById("orTextePropre");
-        txtEl.value = res.texte_facture || "";
-        document.getElementById("orTexteBrut").value = res.texte_brut || "";
-        document.getElementById("adminVersoContainer").innerHTML = "";
-        document.getElementById("btnSaveOR").style.display = "block";
-        document.getElementById("resultOR").style.display = "block";
-        autoResizeTextarea(txtEl);
-      } catch (err) { alert("Erreur : " + err.message); }
-      finally { document.getElementById("loaderOR").style.display = "none"; input.value = ""; }
-    });
-  }
-
-  function handleAdminVersoFile(input) {
-    if (!input.files[0]) return;
-    document.getElementById("loaderORVerso").style.display = "block";
-
-    prepareFile(input.files[0], async (b64, mime) => {
-      try {
-        const res = await callApi({ action: "analyzeORVerso", base64: b64, mimeType: mime });
-        renderAdminVersoLines(res.pieces || []);
-      } catch (err) { alert("Erreur : " + err.message); }
-      finally { document.getElementById("loaderORVerso").style.display = "none"; input.value = ""; }
-    });
-  }
-
-  function copyORText() {
-    const header = [
-      document.getElementById("orEngin").value,
-      document.getElementById("orHeuresEngin").value ? "(" + document.getElementById("orHeuresEngin").value + ")" : "",
-      document.getElementById("orDate").value ? "- Intervention du " + document.getElementById("orDate").value : ""
-    ].filter(Boolean).join(" ");
-    const fullText = (header ? header + "\n" : "") + document.getElementById("orTextePropre").value;
-    navigator.clipboard.writeText(fullText).then(() => alert("✅ Bloc travaux copié !"));
-  }
-
-  async function saveORToSheet() {
-    try {
-      const res = await callApi({
-        action: "saveOR",
-        role: "ADMIN",
-        data: {
-          date_travaux: document.getElementById("orDate").value,
-          client: document.getElementById("orClient").value,
-          engin: document.getElementById("orEngin").value,
-          heures_engin: document.getElementById("orHeuresEngin").value,
-          heures_mo: document.getElementById("orHeuresMO").value,
-          texte_facture: document.getElementById("orTextePropre").value,
-          texte_brut: document.getElementById("orTexteBrut").value,
-          pieces_verso: collectAdminVersoLines()
-        }
-      });
-      updateUI(res.status);
-      alert("💾 OR et pièces archivés !");
-    } catch (err) { alert("Erreur : " + err.message); }
-  }
-
-  function handlePiecesFile(input) {
-    if (!input.files[0]) return;
-    document.getElementById("loaderPieces").style.display = "block";
-    document.getElementById("resultPieces").style.display = "none";
-
-    prepareFile(input.files[0], async (b64, mime) => {
-      try {
-        const res = await callApi({ action: "analyzeInvoice", base64: b64, mimeType: mime });
-        document.getElementById("fournisseurName").value = res.fournisseur || "";
-        const container = document.getElementById("piecesListContainer");
-        container.innerHTML = "";
-        (res.pieces || []).forEach(p => {
-          const pv = (Number(p.pa_ht || 0) * 1.8).toFixed(2);
-          container.innerHTML += `
-            <div class="piece-item">
-              <input type="text" class="p-nom" value="${(p.nom || "").replace(/"/g, '&quot;')}" placeholder="Désignation">
-              <div class="piece-grid">
-                <input type="text" class="p-id" value="${(p.id || "").replace(/"/g, '&quot;')}" placeholder="Référence">
-                <input type="number" step="0.01" class="p-pa" value="${p.pa_ht || 0}" oninput="this.parentElement.nextElementSibling.innerText='Vente Pennylane : '+(this.value*1.8).toFixed(2)+' €'">
-              </div>
-              <div style="font-size:0.78rem; color:var(--accent); margin-top:4px;">Vente Pennylane : ${pv} €</div>
-            </div>`;
-        });
-        document.getElementById("resultPieces").style.display = "block";
-      } catch (err) { alert("Erreur : " + err.message); }
-      finally { document.getElementById("loaderPieces").style.display = "none"; input.value = ""; }
-    });
-  }
-
-  async function savePiecesToBase() {
-    const fournisseur = document.getElementById("fournisseurName").value;
-    const items = [];
-    document.querySelectorAll("#piecesListContainer .piece-item").forEach(div => {
-      items.push({
-        id: div.querySelector(".p-id").value,
-        nom: div.querySelector(".p-nom").value,
-        pa_ht: parseFloat(div.querySelector(".p-pa").value) || 0,
-        unite: "unité"
-      });
-    });
-    try {
-      const res = await callApi({ action: "upsertPieces", fournisseur: fournisseur, pieces: items });
-      alert(`✅ Base mise à jour !\n• Nouvelles : ${res.created}\n• Modifiées : ${res.updated}`);
-      document.getElementById("resultPieces").style.display = "none";
-      updateUI(res.status);
-    } catch (err) { alert("Erreur : " + err.message); }
-  }
-
-  async function triggerPennylaneExport() {
-    const btn = document.querySelector("#alertLaurent button");
-    btn.innerText = "⏳ Génération Excel Pennylane...";
-    btn.disabled = true;
-    try {
-      const res = await callApi({ action: "exportPennylane" });
-      refreshStatus();
-      const box = document.getElementById("exportResult");
-      box.innerHTML = `✅ Fichier <b>Export_Pennylane_MAJ.xlsx</b> généré (${res.count} pièce(s)) !<br>
-        <a href="${res.downloadUrl}" target="_blank">⬇️ Télécharger pour Pennylane</a>`;
-      box.style.display = "block";
-    } catch (err) { alert("Erreur : " + err.message); }
-    finally { btn.disabled = false; btn.innerText = "📥 Générer Excel Pennylane"; }
-  }
-
-  function handleLaurentRecto(input) {
-    if (!input.files[0]) return;
-    document.getElementById("loaderLaurentEst").style.display = "block";
-
-    prepareFile(input.files[0], async (b64, mime) => {
-      try {
-        const res = await callApi({ action: "analyzeOR", base64: b64, mimeType: mime });
-        document.getElementById("lDate").value = res.date_travaux || "";
-        document.getElementById("lClient").value = res.client || "";
-        document.getElementById("lEngin").value = res.engin || "";
-        document.getElementById("lHeuresMO").value = parseFloat(res.heures_mo) || 0;
-        laurentRectoCache = {
-          heures_engin: res.heures_engin || "",
-          texte_brut: res.texte_brut || "",
-          texte_facture: res.texte_facture || ""
-        };
-        document.getElementById("statusLaurentRecto").innerText = "✅ Recto lu (" + (res.heures_mo || 0) + "h MO)";
-        document.getElementById("statusLaurentRecto").style.color = "#81c784";
-        recalcLaurentEstimation();
-      } catch (err) { alert("Erreur : " + err.message); }
-      finally { document.getElementById("loaderLaurentEst").style.display = "none"; input.value = ""; }
-    });
-  }
-
-  function handleLaurentVerso(input) {
-    if (!input.files[0]) return;
-    document.getElementById("loaderLaurentEst").style.display = "block";
-
-    prepareFile(input.files[0], async (b64, mime) => {
-      try {
-        const res = await callApi({ action: "analyzeORVerso", base64: b64, mimeType: mime });
-        const container = document.getElementById("laurentEstPiecesContainer");
-        container.innerHTML = "";
-        (res.pieces || []).forEach(p => addLaurentPieceLine(p));
-        document.getElementById("statusLaurentVerso").innerText = "✅ " + (res.pieces || []).length + " ligne(s) lue(s)";
-        document.getElementById("statusLaurentVerso").style.color = "#81c784";
-        recalcLaurentEstimation();
-      } catch (err) { alert("Erreur : " + err.message); }
-      finally { document.getElementById("loaderLaurentEst").style.display = "none"; input.value = ""; }
-    });
-  }
-
-  function addLaurentPieceLine(prefill = null) {
-    const container = document.getElementById("laurentEstPiecesContainer");
-    const refLue = prefill ? (prefill.id || prefill.ref_lue || "") : "";
-    const desLue = prefill ? (prefill.nom || prefill.designation_lue || "") : "";
-    const qte = prefill ? (prefill.qte || 1) : 1;
-
-    const matches = prefill && prefill.matched ? [] : findCatalogMatches(refLue, desLue);
-    const best = matches.length > 0 ? matches[0] : null;
-    const finalId = prefill && prefill.id ? prefill.id : (best ? best.id : refLue);
-    const finalNom = prefill && prefill.nom ? prefill.nom : (best ? best.nom : desLue);
-    const finalPv = prefill && prefill.pv !== undefined ? Number(prefill.pv) : (best ? best.pv : 0);
-    const isMatched = Boolean(best || (prefill && prefill.matched));
-
-    let selectHtml = "";
-    if (matches.length > 1) {
-      const opts = matches.map((m, idx) =>
-        `<option value="${idx}">${m.id} — ${m.nom} (${m.pv.toFixed(2)} €)</option>`
-      ).join("");
-      selectHtml = `
-        <select style="margin-bottom:6px; font-size:0.82rem; padding:6px;" onchange="applyLaurentEstMatch(this)">
-          ${opts}
-        </select>`;
-    }
-
-    const div = document.createElement("div");
-    div.className = `piece-item ${isMatched ? 'matched-item' : 'unmatched-item'}`;
-    div.dataset.matches = JSON.stringify(matches);
-    div.innerHTML = `
-      <div class="verso-line-header">
-        <span>${isMatched ? '✅ Tarif base trouvé' : '⚠️ Prix inconnu (à saisir si besoin)'}</span>
-        <button type="button" class="btn-remove-line" onclick="this.closest('.piece-item').remove(); recalcLaurentEstimation();">✕</button>
-      </div>
-      ${selectHtml}
-      <div class="piece-grid" style="margin-top:0; margin-bottom:6px;">
-        <input type="text" class="le-id" value="${finalId.replace(/"/g, '&quot;')}" placeholder="Réf.">
-        <input type="text" class="le-nom" value="${finalNom.replace(/"/g, '&quot;')}" placeholder="Désignation">
-      </div>
-      <div class="row2">
-        <div>
-          <label style="margin:0 0 2px;">Quantité</label>
-          <input type="number" step="0.1" class="le-qte" value="${qte}" oninput="recalcLaurentEstimation()">
-        </div>
-        <div>
-          <label style="margin:0 0 2px;">Prix unitaire (€)</label>
-          <input type="number" step="0.01" class="le-pv" value="${finalPv.toFixed(2)}" oninput="recalcLaurentEstimation()">
-        </div>
-      </div>
-    `;
-    container.appendChild(div);
-    recalcLaurentEstimation();
-  }
-
-  function applyLaurentEstMatch(selectEl) {
-    const item = selectEl.closest(".piece-item");
-    const matches = JSON.parse(item.dataset.matches || "[]");
-    const chosen = matches[Number(selectEl.value)];
-    if (!chosen) return;
-    item.querySelector(".le-id").value = chosen.id;
-    item.querySelector(".le-nom").value = chosen.nom;
-    item.querySelector(".le-pv").value = chosen.pv.toFixed(2);
-    recalcLaurentEstimation();
-  }
-
-  function recalcLaurentEstimation() {
-    const tarifMO = getSpecialTarif("MO");
-    const heuresMO = parseFloat(document.getElementById("lHeuresMO").value) || 0;
-    let total = heuresMO * tarifMO;
-
-    document.querySelectorAll("#laurentEstPiecesContainer .piece-item").forEach(div => {
-      const qte = parseFloat(div.querySelector(".le-qte").value) || 0;
-      const pv = parseFloat(div.querySelector(".le-pv").value) || 0;
-      total += qte * pv;
-    });
-
-    document.getElementById("lTotalEstime").innerText = total.toFixed(2).replace(".", ",") + " €";
-  }
-
-  async function sendORToCharlie() {
-    const btn = document.getElementById("btnSendToCharlie");
-    btn.disabled = true;
-    btn.innerText = "⏳ Envoi en cours à Charlie...";
-
-    const pieces = [];
-    document.querySelectorAll("#laurentEstPiecesContainer .piece-item").forEach(div => {
-      pieces.push({
-        id: div.querySelector(".le-id").value.trim(),
-        nom: div.querySelector(".le-nom").value.trim(),
-        qte: parseFloat(div.querySelector(".le-qte").value) || 1,
-        pv: parseFloat(div.querySelector(".le-pv").value) || 0,
-        matched: div.classList.contains("matched-item")
-      });
-    });
-
-    try {
-      await callApi({
-        action: "saveOR",
-        role: "LAURENT",
-        data: {
-          date_travaux: document.getElementById("lDate").value,
-          client: document.getElementById("lClient").value,
-          engin: document.getElementById("lEngin").value,
-          heures_engin: laurentRectoCache.heures_engin || "",
-          heures_mo: document.getElementById("lHeuresMO").value,
-          texte_facture: laurentRectoCache.texte_facture || "",
-          texte_brut: laurentRectoCache.texte_brut || "",
-          pieces_verso: pieces
-        }
-      });
-      alert("✅ OR envoyé à Charlie pour facturation !");
-      document.getElementById("laurentEstPiecesContainer").innerHTML = "";
-      document.getElementById("lClient").value = "";
-      document.getElementById("lEngin").value = "";
-      document.getElementById("lHeuresMO").value = 0;
-      document.getElementById("statusLaurentRecto").innerText = "Travaux & heures";
-      document.getElementById("statusLaurentRecto").style.color = "var(--muted)";
-      document.getElementById("statusLaurentVerso").innerText = "Pièces, dép., fourn.";
-      document.getElementById("statusLaurentVerso").style.color = "var(--muted)";
-      recalcLaurentEstimation();
-    } catch (err) {
-      alert("Erreur : " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "📤 Envoyer cet OR à Charlie pour facturation";
-    }
-  }
-
-  function updateGarageRow(inputEl) {
-    const item = inputEl.closest(".piece-item");
-    const brut = parseFloat(item.querySelector(".g-brut").value) || 0;
-    const rem = parseFloat(item.querySelector(".g-rem").value) || 0;
-    if (inputEl.classList.contains("g-rem")) {
-      item.querySelector(".g-net").value = (brut * (1 - rem / 100)).toFixed(2);
-    }
-  }
-
-  function handleGarageFile(input) {
-    if (!input.files[0]) return;
-    document.getElementById("loaderGarage").style.display = "block";
-    document.getElementById("resultGarage").style.display = "none";
-
-    prepareFile(input.files[0], async (b64, mime) => {
-      try {
-        const res = await callApi({ action: "analyzeGarageInvoice", base64: b64, mimeType: mime });
-        document.getElementById("garageFournisseur").value = res.fournisseur || "";
-        const container = document.getElementById("garagePiecesContainer");
-        container.innerHTML = "";
-        (res.pieces || []).forEach(p => {
-          const rem = Number(p.remise_fournisseur || 0);
-          const rawBrut = Number(p.prix_brut_ht || p.prix_net_ht || 0);
-          const pvTTCArrondi = Math.ceil((rawBrut * 1.2 - 1e-9) * 10) / 10;
-          const brutArrondi = (Math.round((pvTTCArrondi / 1.2) * 100) / 100).toFixed(2);
-          container.innerHTML += `
-            <div class="piece-item garage-item">
-              <div class="piece-grid" style="margin-top:0; margin-bottom:6px;">
-                <input type="text" class="g-id" value="${(p.id || "").replace(/"/g, '&quot;')}" placeholder="Code référence">
-                <input type="text" class="g-nom" value="${(p.nom || "").replace(/"/g, '&quot;')}" placeholder="Libellé pièce">
-              </div>
-              <div class="row3">
-                <div>
-                  <label style="margin:0 0 2px;">PV HT (Arr. TTC)</label>
-                  <input type="number" step="0.01" class="g-brut" value="${brutArrondi}" oninput="updateGarageRow(this)">
-                </div>
-                <div>
-                  <label style="margin:0 0 2px;">Rem. %</label>
-                  <input type="number" step="0.1" class="g-rem" value="${rem}" oninput="updateGarageRow(this)">
-                </div>
-                <div>
-                  <label style="margin:0 0 2px;">PA HT (Net)</label>
-                  <input type="number" step="0.01" class="g-net" value="${Number(p.prix_net_ht || 0).toFixed(2)}" oninput="updateGarageRow(this)">
-                </div>
-              </div>
-            </div>`;
-        });
-        document.getElementById("resultGarage").style.display = "block";
-      } catch (err) { alert("Erreur : " + err.message); }
-      finally { document.getElementById("loaderGarage").style.display = "none"; input.value = ""; }
-    });
-  }
-
-  async function saveGarageToSheet() {
-    const fournisseur = document.getElementById("garageFournisseur").value;
-    const items = [];
-    document.querySelectorAll("#garagePiecesContainer .piece-item").forEach(div => {
-      items.push({
-        id: div.querySelector(".g-id").value,
-        nom: div.querySelector(".g-nom").value,
-        prix_brut_ht: parseFloat(div.querySelector(".g-brut").value) || 0,
-        remise_fournisseur: parseFloat(div.querySelector(".g-rem").value) || 0,
-        prix_net_ht: parseFloat(div.querySelector(".g-net").value) || 0
-      });
-    });
-    try {
-      const res = await callApi({ action: "saveGaragePieces", fournisseur: fournisseur, pieces: items });
-      alert(`✅ ${res.added} pièce(s) ajoutée(s) à la liste d'import EBP !`);
-      document.getElementById("resultGarage").style.display = "none";
-      updateUI(res.status);
-    } catch (err) { alert("Erreur : " + err.message); }
-  }
-
-  async function triggerGarageExport() {
-    const btn = document.querySelector("#alertGarage button");
-    btn.innerText = "⏳ Génération du fichier EBP...";
-    btn.disabled = true;
-    try {
-      const res = await callApi({ action: "exportGarageEBP" });
-      const box = document.getElementById("exportResult");
-      box.innerHTML = `✅ Fichier <b>Import_EBP_Garage.csv</b> téléchargé (${res.count} pièce(s)) !`;
-      box.style.display = "block";
-      const dlLink = document.createElement("a");
-      dlLink.href = res.downloadUrl;
-      dlLink.download = "Import_EBP_Garage.csv";
-      document.body.appendChild(dlLink);
-      dlLink.click();
-      document.body.removeChild(dlLink);
-    } catch (err) { alert("Erreur : " + err.message); }
-    finally { btn.disabled = false; btn.innerText = "📥 Générer CSV Import EBP"; }
-  }
-</script>
-</body>
-</html>
+  
