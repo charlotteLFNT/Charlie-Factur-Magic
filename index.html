@@ -1284,6 +1284,7 @@
               <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0; white-space:nowrap;" onclick="addCustomBankCategory()">➕ Ajouter</button>
             </div>
           </div>
+        </div>
 
         <div id="caPersoResultsCard" class="card" style="display:none;">
           <div class="card-title" style="color:var(--accent);">
@@ -2593,6 +2594,9 @@
     } else if (act === "vigne") {
       nav.style.display = "none";
       switchTab("renta-vigne");
+      ensureVigneBankSynced().then(() => {
+        if (pennylaneStore.vigne.loaded) renderVigneProfitability();
+      });
     } else if (act === "garage") {
       nav.style.display = "none";
       switchTab("garage");
