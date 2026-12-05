@@ -1276,7 +1276,14 @@
             <label style="margin-top:0;">Mois à afficher</label>
             <select id="caPersoMonthSelect" onchange="renderCaPersoAnalysis()"></select>
           </div>
-        </div>
+
+          <div style="margin-top:10px;">
+            <label style="margin-top:0;">Ajouter une catégorie personnalisée</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="newCustomCatInput" placeholder="Ex: Assurances, MSA, Outillage..." style="flex:1; margin:0;">
+              <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0; white-space:nowrap;" onclick="addCustomBankCategory()">➕ Ajouter</button>
+            </div>
+          </div>
 
         <div id="caPersoResultsCard" class="card" style="display:none;">
           <div class="card-title" style="color:var(--accent);">
@@ -3223,10 +3230,11 @@
   let COMPTES_DATA = { soldes: [], echeances: [], caTransactions: [], caRules: [] };
   let IMPOTS_DATA = { salaires: [], sci2072: {}, fiscalMap: {}, fiscalRules: [], foncierDirect: {}, chaletMicroBic: 0, reductions: {} };
 
-  const CA_PERSO_CATEGORIES = [
+  const BASE_CA_PERSO_CATEGORIES = [
     "Courses / Alimentation",
     "Carburant / Péages",
-    "Logement / Énergie / Assurances",
+    "Logement / Énergie",
+    "Assurances",
     "Télécom / Abonnements",
     "Prêts / Crédits",
     "Frais bancaires",
@@ -3240,10 +3248,33 @@
     "À classer"
   ];
 
+  function getAllBankCategories() {
+    const custom = JSON.parse(localStorage.getItem("custom_bank_categories") || "[]");
+    const fromData = (COMPTES_DATA.caTransactions || []).map(t => t.categorie).filter(Boolean);
+    const fromRules = (COMPTES_DATA.caRules || []).map(r => r.categorie).filter(Boolean);
+    const merged = Array.from(new Set([...BASE_CA_PERSO_CATEGORIES, ...custom, ...fromData, ...fromRules]));
+    return merged.filter(c => c !== "À classer").concat(["À classer"]);
+  }
+
+  function addCustomBankCategory() {
+    const inp = document.getElementById("newCustomCatInput");
+    const name = (inp.value || "").trim();
+    if (!name) return;
+    const custom = JSON.parse(localStorage.getItem("custom_bank_categories") || "[]");
+    if (!custom.includes(name)) {
+      custom.push(name);
+      localStorage.setItem("custom_bank_categories", JSON.stringify(custom));
+    }
+    inp.value = "";
+    renderCaPersoAnalysis();
+    alert(`✅ Catégorie « ${name} » ajoutée ! Elle est disponible dans tous les menus déroulants.`);
+  }
+
   const CA_PERSO_AUTO_KEYWORDS = [
     { kw: ["INTERMARCHE", "CARREFOUR", "LECLERC", "LIDL", "ALDI", "SUPER U", "BOULANGERIE", "PICARD"], cat: "Courses / Alimentation" },
     { kw: ["ULYS", "ASF", "VINCI", "ESSO", "TOTAL", "STATION", "CARBURANT", "APRR"], cat: "Carburant / Péages" },
-    { kw: ["EDF", "ENGIE", "VEOLIA", "SAUR", "ABEILLE", "MAIF", "MACIF", "MATMUT", "AXA"], cat: "Logement / Énergie / Assurances" },
+    { kw: ["EDF", "ENGIE", "VEOLIA", "SAUR", "EAU"], cat: "Logement / Énergie" },
+    { kw: ["ASSURANCE", "ABEILLE", "MAIF", "MACIF", "MATMUT", "AXA", "ALLIANZ", "GROUPAMA", "PACIFICA", "MAAF", "MMA", "GMF"], cat: "Assurances" },
     { kw: ["ORANGE", "FREE", "SFR", "BOUYGUES", "NETFLIX", "SPOTIFY", "DISNEY", "PRIME", "APPLE", "GOOGLE"], cat: "Télécom / Abonnements" },
     { kw: ["RESTO", "MCDO", "BURGER", "PIZZA", "CINEMA", "PORTAVENTURA", "BASIC-FIT", "BASIC FIT"], cat: "Loisirs / Restaurants / Vacances" },
     { kw: ["CANTINE", "LYCEE", "COLLEGE", "PARCOURSUP", "CROUS"], cat: "Enfants / Scolarité" },
@@ -3748,7 +3779,7 @@
     const isVigneAccount = (selectedCompte === "Compte Vigne Laurent");
     const fiscMap = IMPOTS_DATA.fiscalMap || {};
     document.getElementById("caPersoTxList").innerHTML = filtered.slice(0, 150).map(t => {
-      const opts = CA_PERSO_CATEGORIES.map(c => `<option value="${c}" ${t.categorie === c ? "selected" : ""}>${c}</option>`).join("");
+      const opts = getAllBankCategories().map(c => `<option value="${c}" ${t.categorie === c ? "selected" : ""}>${c}</option>`).join("");
       const f = fiscMap[t.key] || { tag: "AUCUN", bien: "" };
       const fiscVal = f.tag === "IMMO_REEL" ? `IMMO_${f.bien}` : f.tag;
       const safeKey = t.key.replace(/'/g, "\\'");
