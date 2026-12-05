@@ -3584,7 +3584,13 @@
     }
     return "À classer";
   }
-
+  function mapOldAppCategory(oldCat, lib) {
+    const up = normalizeStr(oldCat);
+    if (up.includes("frais financiers")) return "Frais bancaires";
+    if (up.includes("remboursements credit")) return "Prêts / Crédits";
+    if (up.includes("virement inter-comptes")) return "Virements / Épargne";
+    return classifyCaPersoLibelle(lib);
+  }
   async function handleCaPersoUpload(input) {
     const file = input.files[0];
     if (!file) return;
@@ -3598,20 +3604,21 @@
     let headerIdx = -1;
     for (let i = 0; i < Math.min(25, matrix.length); i++) {
       const rowStr = matrix[i].map(c => normalizeStr(c)).join("|");
-      if (rowStr.includes("date") && rowStr.includes("libelle")) {
+      if (rowStr.includes("date") && (rowStr.includes("libelle") || rowStr.includes("description"))) {
         headerIdx = i;
         break;
       }
     }
     if (headerIdx === -1) {
-      alert("En-têtes Date / Libellé introuvables dans ce relevé bancaire.");
+      alert("En-têtes Date / Libellé introuvables dans ce fichier.");
       input.value = "";
       return;
     }
 
     const headers = matrix[headerIdx].map(h => normalizeStr(h));
     const colDate = headers.findIndex(h => h === "date" || h.startsWith("date d"));
-    const colLib = headers.findIndex(h => h === "libelle" || h.startsWith("libelle"));
+    const colLib = headers.findIndex(h => h === "libelle" || h.startsWith("libelle") || h === "description");
+    const colCatExistant = headers.findIndex(h => h === "categorie");
     const colDebit = headers.findIndex(h => h.includes("debit"));
     const colCredit = headers.findIndex(h => h.includes("credit"));
     const colMontant = headers.findIndex(h => h.includes("montant"));
@@ -3650,7 +3657,7 @@
         ym,
         libelle: lib,
         montant: Math.round(amount * 100) / 100,
-        categorie: classifyCaPersoLibelle(lib),
+        categorie: (colCatExistant >= 0 && cleanSingleLine(row[colCatExistant])) ? mapOldAppCategory(cleanSingleLine(row[colCatExistant]), lib) : classifyCaPersoLibelle(lib),
         note: ""
       });
     }
