@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#0f2933">
+  <meta name="theme-color" content="#08141c">
   <title>Charlie Factur'Magic</title>
   <link rel="icon" type="image/jpeg" href="./Logo Charlie Factur'Magic.jpg">
   <link rel="apple-touch-icon" href="./Logo Charlie Factur'Magic.jpg">
@@ -13,383 +13,600 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0f2933; --card: #163845; --accent: #f5b027;
-      --text: #ffffff; --muted: #9ec0cc; --alert: #e65100; --ok: #2e7d32; --danger: #c62828;
-      --garage: #0288d1; --laurent: #43a047; --vigne: #ab47bc;
+      --bg: #08141c;
+      --bg-grad: radial-gradient(circle at top right, #122c3a 0%, #08141c 58%);
+      --card: rgba(19, 43, 56, 0.78);
+      --card-solid: #132b38;
+      --surface: #0b1b24;
+      --border: rgba(148, 197, 214, 0.14);
+      --accent: #f5b027;
+      --text: #f1f7fa;
+      --muted: #8fb3c2;
+      --alert: #ea580c;
+      --ok: #16a34a;
+      --danger: #dc2626;
+      --garage: #0ea5e9;
+      --laurent: #22c55e;
+      --vigne: #c084fc;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      padding-bottom: 92px;
+      line-height: 1.45;
+    }
 
     header {
-      position: relative; background: #0a1d24; border-bottom: 2px solid var(--accent);
-      text-align: center; padding: 0; overflow: hidden;
+      position: relative;
+      background: rgba(8, 20, 28, 0.92);
+      border-bottom: 1px solid rgba(245, 176, 39, 0.35);
+      text-align: center;
+      padding: 0;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
     }
     header img.banner {
-      width: 100%; max-width: 600px; height: auto;
-      display: block; margin: auto;
+      width: 100%;
+      max-width: 600px;
+      height: auto;
+      display: block;
+      margin: auto;
     }
     .header-badge {
-      display: none; position: absolute; top: 8px;
-      background: rgba(10, 29, 36, 0.9); border: 1px solid var(--accent);
-      color: #fff; padding: 5px 10px; border-radius: 20px; font-size: 0.76rem;
-      font-weight: 700; cursor: pointer; backdrop-filter: blur(4px);
+      display: none;
+      position: absolute;
+      top: 10px;
+      background: rgba(8, 20, 28, 0.85);
+      border: 1px solid rgba(245, 176, 39, 0.55);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
-    #switchActivityBadge { left: 8px; border-color: #81c784; }
-    #userBadge { right: 8px; }
+    #switchActivityBadge { left: 10px; border-color: rgba(74, 222, 128, 0.6); color: #bbf7d0; }
+    #userBadge { right: 10px; }
 
     #loginScreen {
-      max-width: 360px; margin: 24px auto; padding: 20px; background: var(--card);
-      border-radius: 18px; text-align: center; border: 1px solid #2b5869;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      max-width: 360px;
+      margin: 28px auto;
+      padding: 24px 20px;
+      background: var(--card);
+      border-radius: 24px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
     }
-    #loginScreen h2 { margin: 0 0 6px; color: var(--accent); font-size: 1.2rem; }
-    #loginScreen p { margin: 0 0 18px; color: var(--muted); font-size: 0.85rem; }
-    .pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 20px; }
+    #loginScreen h2 { margin: 0 0 6px; color: var(--accent); font-size: 1.25rem; letter-spacing: -0.3px; }
+    #loginScreen p { margin: 0 0 20px; color: var(--muted); font-size: 0.86rem; }
+    .pin-dots { display: flex; justify-content: center; gap: 16px; margin-bottom: 22px; }
     .pin-dot {
-      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent);
-      background: transparent; transition: background 0.15s;
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(245, 176, 39, 0.6);
+      background: transparent;
+      transition: all 0.18s ease;
     }
-    .pin-dot.filled { background: var(--accent); }
+    .pin-dot.filled {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.15);
+      box-shadow: 0 0 10px rgba(245, 176, 39, 0.5);
+    }
     .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .key-btn {
-      background: #0c222b; color: #fff; border: 1px solid #2b5869; border-radius: 12px;
-      padding: 15px 0; font-size: 1.3rem; font-weight: 700; cursor: pointer;
+      background: rgba(11, 27, 36, 0.85);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s;
     }
-    .key-btn:active { background: var(--accent); color: #0a1d24; }
-    #loginError { color: #ff8a80; font-size: 0.85rem; margin-top: 12px; min-height: 20px; font-weight: 600; }
+    .key-btn:active { background: var(--accent); color: #08141c; transform: scale(0.95); }
+    #loginError { color: #fca5a5; font-size: 0.85rem; margin-top: 12px; min-height: 20px; font-weight: 600; }
 
     #installBanner {
-      display: none; background: linear-gradient(135deg, #1b4859, #102e3a);
-      border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px;
-      margin: 12px 12px 0; align-items: center; justify-content: space-between; gap: 10px;
+      display: none;
+      background: linear-gradient(135deg, rgba(24, 59, 77, 0.9), rgba(13, 34, 46, 0.95));
+      border: 1px solid rgba(245, 176, 39, 0.45);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin: 12px 14px 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
     }
-    #installBanner span { font-size: 0.85rem; color: #fff; font-weight: 600; }
+    #installBanner span { font-size: 0.84rem; color: #fff; font-weight: 600; }
     #installBtn {
-      background: var(--accent); color: #0a1d24; border: none; border-radius: 8px;
-      padding: 8px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap;
+      background: var(--accent); color: #08141c; border: none; border-radius: 10px;
+      padding: 8px 14px; font-weight: 700; font-size: 0.84rem; cursor: pointer; white-space: nowrap;
     }
 
     .alert-box {
-      display: none; color: #fff; padding: 12px 14px;
-      margin: 12px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      display: none; color: #fff; padding: 14px;
+      margin: 14px 14px 0; border-radius: 16px; box-shadow: var(--shadow);
     }
-    #alertLaurent { background: var(--alert); }
-    #alertGarage { background: var(--garage); }
-    .alert-box .top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.92rem; }
+    #alertLaurent { background: linear-gradient(135deg, #ea580c, #c2410c); }
+    #alertGarage { background: linear-gradient(135deg, #0284c7, #0369a1); }
+    .alert-box .top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.9rem; }
     .alert-box button {
-      margin-top: 8px; width: 100%; background: #fff; border: none;
-      padding: 10px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      margin-top: 10px; width: 100%; background: #fff; border: none;
+      padding: 11px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
     }
-    #alertLaurent button { color: var(--alert); }
-    #alertGarage button { color: var(--garage); }
+    #alertLaurent button { color: #c2410c; }
+    #alertGarage button { color: #0369a1; }
 
     #exportResult {
-      display: none; background: var(--ok); color: #fff; padding: 12px; margin: 12px;
-      border-radius: 12px; text-align: center; font-size: 0.9rem;
+      display: none; background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff; padding: 14px; margin: 14px; border-radius: 16px;
+      text-align: center; font-size: 0.9rem; box-shadow: var(--shadow);
     }
     #exportResult a {
-      display: inline-block; margin-top: 8px; background: #fff; color: var(--ok);
-      padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 700;
+      display: inline-block; margin-top: 8px; background: #fff; color: #15803d;
+      padding: 9px 16px; border-radius: 10px; text-decoration: none; font-weight: 700;
     }
 
-    .container { padding: 12px; max-width: 720px; margin: auto; }
-    .tab-content { display: none; }
+    .container { padding: 14px; max-width: 720px; margin: auto; }
+    .tab-content { display: none; animation: fadeIn 0.2s ease; }
     .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    .scan-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 10px; margin-bottom: 14px; }
-    .scan-box {
-      background: var(--card); border: 2px dashed var(--accent); border-radius: 16px;
-      padding: 18px 10px; text-align: center; cursor: pointer;
+    /* ONGLETS PILULES SEGMENTÉS (STYLE MODERNE) */
+    .pill-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(11, 27, 36, 0.9);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-    .scan-box.garage-border { border-color: #4fc3f7; }
-    .scan-box.laurent-border { border-color: #81c784; }
-    .scan-box.vigne-border { border-color: #ce93d8; }
-    .scan-box.compta-border { border-color: #ff9800; }
-    .scan-box.alt { border-style: solid; border-color: #2b5869; }
-    .scan-box span { font-size: 1.8rem; display: block; margin-bottom: 5px; }
-    .scan-box strong { color: var(--accent); font-size: 0.92rem; display: block; }
-    .scan-box.garage-border strong { color: #4fc3f7; }
-    .scan-box.laurent-border strong { color: #81c784; }
-    .scan-box.vigne-border strong { color: #ce93d8; }
-    .scan-box.compta-border strong { color: #ffcc80; }
+    .pill-tabs::-webkit-scrollbar { display: none; }
+    .pill-tab-btn {
+      flex: 1;
+      min-width: fit-content;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .pill-tab-btn.active {
+      background: rgba(245, 176, 39, 0.18);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* TUILES PORTAIL D'ACCUEIL MODERNISÉES */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .portal-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px 12px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .portal-tile:active { transform: scale(0.96); }
+    .tile-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      margin-bottom: 10px;
+    }
+    .portal-tile h3 { margin: 0 0 4px; font-size: 0.96rem; font-weight: 700; color: #fff; letter-spacing: -0.2px; }
+    .portal-tile p { margin: 0; font-size: 0.72rem; line-height: 1.25; color: var(--muted); }
+
+    .scan-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 10px; margin-bottom: 14px; }
+    .scan-box {
+      background: var(--card);
+      border: 1.5px dashed rgba(245, 176, 39, 0.6);
+      border-radius: 18px;
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: transform 0.1s;
+    }
+    .scan-box:active { transform: scale(0.98); }
+    .scan-box.garage-border { border-color: rgba(56, 189, 248, 0.65); }
+    .scan-box.laurent-border { border-color: rgba(74, 222, 128, 0.65); }
+    .scan-box.vigne-border { border-color: rgba(192, 132, 252, 0.65); }
+    .scan-box.compta-border { border-color: rgba(251, 146, 60, 0.65); }
+    .scan-box.alt { border-style: solid; border-color: var(--border); }
+    .scan-box span { font-size: 1.75rem; display: block; margin-bottom: 5px; }
+    .scan-box strong { color: var(--accent); font-size: 0.9rem; display: block; }
+    .scan-box.garage-border strong { color: #38bdf8; }
+    .scan-box.laurent-border strong { color: #4ade80; }
+    .scan-box.vigne-border strong { color: #c084fc; }
+    .scan-box.compta-border strong { color: #fdba74; }
     .scan-box.alt strong { color: #fff; }
     input[type="file"] { display: none; }
 
     .choice-card {
-      background: var(--card); border: 2px solid #2b5869; border-radius: 16px;
-      padding: 20px 16px; margin-bottom: 12px; text-align: center; cursor: pointer;
-      transition: transform 0.1s, border-color 0.2s;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 16px;
+      margin-bottom: 12px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      transition: transform 0.1s;
     }
     .choice-card:active { transform: scale(0.98); }
-    .choice-card.green { border-color: #66bb6a; }
-    .choice-card.gold { border-color: var(--accent); }
-    .choice-card.purple { border-color: #ce93d8; }
-    .choice-card.blue { border-color: #4fc3f7; }
-    .choice-card.orange { border-color: #ff9800; }
-    .choice-card .icon { font-size: 2.3rem; display: block; margin-bottom: 6px; }
-    .choice-card h3 { margin: 0 0 5px; font-size: 1.12rem; color: #fff; }
-    .choice-card p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+    .choice-card .icon { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+    .choice-card h3 { margin: 0 0 5px; font-size: 1.08rem; color: #fff; }
+    .choice-card p { margin: 0; font-size: 0.82rem; color: var(--muted); }
 
     .btn-back {
-      background: #234e5e; color: #fff; border: 1px solid #2b5869; border-radius: 10px;
-      padding: 9px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
-      margin-bottom: 12px; display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(24, 59, 77, 0.85); color: #fff; border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 14px; font-size: 0.86rem; font-weight: 700;
+      cursor: pointer; margin-bottom: 12px; display: inline-flex; align-items: center; gap: 6px;
     }
 
-    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .card-title { font-size: 0.92rem; font-weight: 700; color: var(--accent); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: -0.2px;
+    }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 10px 0 5px; font-weight: 600; }
     input[type="text"], input[type="number"], input[type="month"], textarea, select {
-      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #2b5869;
-      background: #0c222b; color: #fff; font-size: 0.95rem;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #fff;
+      font-size: 0.95rem;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
     }
     textarea { min-height: 90px; line-height: 1.45; resize: none; overflow: hidden; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row3 { display: grid; grid-template-columns: 1fr 0.8fr 1fr; gap: 6px; margin-top: 6px; }
+    .row3 { display: grid; grid-template-columns: 1fr 0.85fr 1fr; gap: 8px; margin-top: 6px; }
 
     .copy-group { display: flex; align-items: stretch; gap: 6px; }
     .copy-group input, .copy-group textarea { flex: 1; min-width: 0; }
     .btn-copy-cell {
-      background: #234e5e; color: var(--accent); border: 1px solid #2b5869;
-      border-radius: 8px; padding: 0 11px; font-size: 1rem; cursor: pointer;
+      background: rgba(28, 66, 84, 0.9); color: var(--accent); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0 12px; font-size: 1rem; cursor: pointer;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .btn-copy-cell.copied { background: var(--ok); color: #fff; border-color: var(--ok); }
 
     .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 10px; font-weight: 700;
-      font-size: 0.96rem; cursor: pointer; margin-top: 10px;
+      width: 100%;
+      padding: 13px 14px;
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: transform 0.08s, opacity 0.15s;
     }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); color: #0a1d24; }
-    .btn-garage { background: #4fc3f7; color: #0a1d24; }
-    .btn-laurent { background: #66bb6a; color: #0a1d24; }
-    .btn-urssaf { background: linear-gradient(135deg, #29b6f6, #0288d1); color: #fff; }
-    .btn-tva { background: linear-gradient(135deg, #ba68c8, #8e24aa); color: #fff; }
-    .btn-secondary { background: #265363; color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-warning { background: var(--alert); color: #fff; }
-    .btn-small { padding: 8px 12px; font-size: 0.84rem; margin-top: 6px; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #08141c; }
+    .btn-garage { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #08141c; }
+    .btn-laurent { background: linear-gradient(135deg, #4ade80, #16a34a); color: #08141c; }
+    .btn-urssaf { background: linear-gradient(135deg, #38bdf8, #0369a1); color: #fff; }
+    .btn-tva { background: linear-gradient(135deg, #c084fc, #9333ea); color: #fff; }
+    .btn-secondary { background: rgba(30, 68, 86, 0.9); color: #fff; border: 1px solid var(--border); }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
+    .btn-warning { background: linear-gradient(135deg, #f97316, #c2410c); color: #fff; }
+    .btn-small { padding: 8px 12px; font-size: 0.82rem; margin-top: 6px; border-radius: 10px; }
+
+    /* BADGE CASE FISCALE IMPÔTS */
+    .tax-box-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .tax-case-pill {
+      display: inline-block;
+      background: rgba(245, 176, 39, 0.16);
+      border: 1px solid rgba(245, 176, 39, 0.5);
+      color: #fde68a;
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 3px;
+    }
 
     .or-list-item {
-      background: #0c222b; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-left: 4px solid var(--accent);
     }
-    .or-list-item.from-laurent { border-left-color: #66bb6a; }
+    .or-list-item.from-laurent { border-left-color: #4ade80; }
     .or-list-info { flex: 1; cursor: pointer; }
     .or-list-info .top-line { font-weight: 700; font-size: 0.92rem; color: #fff; }
     .or-list-info .sub-line { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
     .badge-src {
-      display: inline-block; background: #2e7d32; color: #fff; font-size: 0.68rem;
-      padding: 2px 6px; border-radius: 6px; margin-left: 6px; vertical-align: middle;
+      display: inline-block; background: rgba(22, 163, 74, 0.25); border: 1px solid #4ade80;
+      color: #bbf7d0; font-size: 0.68rem; padding: 2px 7px; border-radius: 999px; margin-left: 6px;
     }
     .btn-del {
-      background: var(--danger); color: #fff; border: none; border-radius: 8px;
-      padding: 7px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+      background: rgba(220, 38, 38, 0.9); color: #fff; border: none; border-radius: 10px;
+      padding: 8px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
 
     .piece-item {
-      background: #0c222b; padding: 10px; border-radius: 10px; margin-bottom: 10px;
-      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 11px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--accent);
     }
-    .piece-item.garage-item { border-left-color: #4fc3f7; }
-    .piece-item.matched-item { border-left-color: #66bb6a; }
-    .piece-item.unmatched-item { border-left-color: #ff9800; }
+    .piece-item.garage-item { border-left-color: #38bdf8; }
+    .piece-item.matched-item { border-left-color: #4ade80; }
+    .piece-item.unmatched-item { border-left-color: #fb923c; }
     .piece-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 6px; margin-top: 6px; }
 
-    .verso-section {
-      margin-top: 14px; padding-top: 12px; border-top: 1px dashed #2b5869;
-    }
+    .verso-section { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
     .verso-line-header {
       display: flex; justify-content: space-between; align-items: center;
       font-size: 0.78rem; color: var(--muted); margin-bottom: 6px;
     }
     .btn-remove-line {
-      background: transparent; border: 1px solid #c62828; color: #ff8a80;
-      border-radius: 6px; padding: 2px 7px; font-size: 0.75rem; cursor: pointer;
+      background: transparent; border: 1px solid #ef4444; color: #fca5a5;
+      border-radius: 8px; padding: 3px 8px; font-size: 0.75rem; cursor: pointer;
     }
 
     .ck-section-title {
-      font-size: 0.92rem; font-weight: 800; color: #4fc3f7; margin: 14px 0 8px;
+      font-size: 0.92rem; font-weight: 800; color: #38bdf8; margin: 14px 0 8px;
       display: flex; align-items: center; gap: 6px;
     }
     .ck-alert-banner {
-      background: #3b1215; border-left: 5px solid #ef4444; color: #fecaca;
-      padding: 12px; border-radius: 10px; margin-bottom: 12px;
+      background: rgba(69, 10, 10, 0.88); border-left: 4px solid #ef4444; color: #fecaca;
+      padding: 12px; border-radius: 14px; margin-bottom: 12px;
       animation: ckPulse 2s infinite;
     }
     @keyframes ckPulse { 0% { border-color: #ef4444; } 50% { border-color: #fca5a5; } 100% { border-color: #ef4444; } }
     .ck-badge-banner {
-      background: #33240a; border-left: 5px solid var(--accent); color: #fde68a;
-      padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 0.84rem;
+      background: rgba(66, 32, 6, 0.85); border-left: 4px solid var(--accent); color: #fde68a;
+      padding: 10px 12px; border-radius: 14px; margin-bottom: 12px; font-size: 0.84rem;
     }
     .ck-card {
-      background: #0c222b; border-radius: 12px; padding: 13px; margin-bottom: 12px;
-      border-top: 4px solid #4fc3f7; border-left: 1px solid #2b5869; border-right: 1px solid #2b5869; border-bottom: 1px solid #2b5869;
+      background: var(--surface); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+      border-top: 4px solid #38bdf8; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
     }
-    .ck-card.attendu { border-top-color: #9ec0cc; }
-    .ck-card.urgent { border-top-color: #ef4444; background: #261215; }
-    .ck-card.termine { border-top-color: #66bb6a; }
+    .ck-card.attendu { border-top-color: #94a3b8; }
+    .ck-card.urgent { border-top-color: #ef4444; background: rgba(69, 10, 10, 0.5); }
+    .ck-card.termine { border-top-color: #4ade80; }
     .ck-card-header {
       display: flex; justify-content: space-between; align-items: flex-start;
-      border-bottom: 1px solid #1e4656; padding-bottom: 8px; margin-bottom: 8px; gap: 8px;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; gap: 8px;
     }
     .ck-immat {
-      background: #1b4859; color: #fff; border: 1px solid #4fc3f7;
-      padding: 3px 9px; border-radius: 6px; font-weight: 800; letter-spacing: 1px; font-size: 0.95rem;
+      background: rgba(14, 165, 233, 0.18); color: #fff; border: 1px solid rgba(56, 189, 248, 0.5);
+      padding: 3px 9px; border-radius: 8px; font-weight: 800; letter-spacing: 1px; font-size: 0.94rem;
       display: inline-block;
     }
     .ck-vehicule { font-weight: 700; font-size: 1rem; color: #fff; margin-top: 4px; }
     .ck-or-num { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
     .ck-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .ck-tag {
-      font-size: 0.76rem; padding: 3px 8px; border-radius: 6px;
-      background: #163845; color: #fff; font-weight: 600; border: 1px solid #2b5869;
+      font-size: 0.76rem; padding: 4px 9px; border-radius: 999px;
+      background: rgba(19, 43, 56, 0.95); color: #fff; font-weight: 600; border: 1px solid var(--border);
     }
-    .ck-tag.badge { background: #103b52; color: #4fc3f7; border-color: #0288d1; }
-    .ck-tag.statut { background: #3b2a0c; color: #f5b027; border-color: #b45309; }
-    .ck-tag.statut.Attendu { background: #1e3a47; color: #9ec0cc; border-color: #356c80; }
-    .ck-tag.statut.Terminé { background: #143d22; color: #81c784; border-color: #2e7d32; }
+    .ck-tag.badge { background: rgba(14, 165, 233, 0.2); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); }
+    .ck-tag.statut { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .ck-tag.statut.Attendu { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.4); }
+    .ck-tag.statut.Terminé { background: rgba(34, 197, 94, 0.2); color: #86efac; border-color: rgba(74, 222, 128, 0.45); }
     .ck-ebp-box {
-      background: #163845; border: 1px solid #2b5869; border-radius: 8px;
+      background: rgba(19, 43, 56, 0.9); border: 1px solid var(--border); border-radius: 10px;
       padding: 10px; font-size: 0.86rem; white-space: pre-wrap; margin-top: 6px; color: #fff;
     }
     .ck-checklist-item {
-      background: #0c222b; border: 1px solid #2b5869; border-radius: 8px; padding: 10px; margin-bottom: 8px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px;
     }
-    .ck-checklist-item.missing { border: 2px solid #ef4444; background: #2b1215; }
+    .ck-checklist-item.missing { border: 2px solid #ef4444; background: rgba(69, 10, 10, 0.5); }
     .ck-checklist-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 6px; }
     .ck-chk-btn {
-      padding: 8px 4px; border: 1px solid #2b5869; border-radius: 6px; background: #163845;
+      padding: 8px 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-solid);
       color: #fff; font-weight: 600; font-size: 0.8rem; cursor: pointer; text-align: center;
     }
-    .ck-chk-btn.selected-FAIT { background: var(--ok); border-color: #66bb6a; }
-    .ck-chk-btn.selected-PREVOIR { background: var(--alert); border-color: #f5b027; }
+    .ck-chk-btn.selected-FAIT { background: var(--ok); border-color: #4ade80; }
+    .ck-chk-btn.selected-PREVOIR { background: var(--alert); border-color: #fbbf24; }
     .ck-chk-btn.selected-RAS { background: #475569; border-color: #94a3b8; }
 
     .ck-modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(6, 17, 22, 0.88);
-      z-index: 200; overflow-y: auto; padding: 12px;
+      display: none; position: fixed; inset: 0; background: rgba(4, 12, 18, 0.9);
+      z-index: 200; overflow-y: auto; padding: 12px; backdrop-filter: blur(8px);
     }
     .ck-modal-content {
-      background: var(--card); border: 1px solid #4fc3f7; max-width: 640px;
-      margin: 10px auto; border-radius: 14px; padding: 16px; color: #fff;
+      background: var(--card-solid); border: 1px solid rgba(56, 189, 248, 0.4); max-width: 640px;
+      margin: 10px auto; border-radius: 20px; padding: 16px; color: #fff; box-shadow: var(--shadow);
     }
     .ck-mic-btn {
-      background: #dc2626; color: white; width: 100%; padding: 13px; font-size: 0.98rem;
-      border: none; border-radius: 10px; font-weight: 700; cursor: pointer; margin: 8px 0;
+      background: linear-gradient(135deg, #ef4444, #b91c1c); color: white; width: 100%; padding: 13px; font-size: 0.96rem;
+      border: none; border-radius: 12px; font-weight: 700; cursor: pointer; margin: 8px 0;
     }
-    .ck-mic-btn.recording { animation: ckPulse 1s infinite; background: #7f1d1d; }
+    .ck-mic-btn.recording { animation: ckPulse 1s infinite; }
 
     .acd-unknown-card {
-      background: #2b1215; border: 2px solid #ef4444; border-radius: 12px;
+      background: rgba(69, 10, 10, 0.65); border: 1.5px solid #ef4444; border-radius: 14px;
       padding: 12px; margin-bottom: 10px;
     }
-    .acd-preview-table {
-      width: 100%; border-collapse: collapse; font-size: 0.74rem; margin-top: 8px;
-    }
-    .acd-preview-table th, .acd-preview-table td {
-      border: 1px solid #2b5869; padding: 5px 6px; text-align: left;
-    }
-    .acd-preview-table th { background: #0a1d24; color: var(--accent); }
-    .acd-preview-table tr:nth-child(even) { background: #0c222b; }
+    .acd-preview-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; margin-top: 8px; }
+    .acd-preview-table th, .acd-preview-table td { border: 1px solid var(--border); padding: 6px; text-align: left; }
+    .acd-preview-table th { background: var(--surface); color: var(--accent); }
+    .acd-preview-table tr:nth-child(even) { background: rgba(11, 27, 36, 0.55); }
     .acd-num { text-align: right !important; font-family: monospace; font-weight: 700; }
 
     .search-result-card {
-      background: #0c222b; border: 1px solid #2b5869; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px; margin-top: 10px;
     }
-    .search-result-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
+    .search-result-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .search-result-top .ref { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
     .search-result-top .name { font-size: 0.94rem; color: #fff; font-weight: 600; margin-top: 2px; }
     .search-result-top .price { font-size: 1.15rem; color: var(--accent); font-weight: 800; white-space: nowrap; }
     .btn-gain {
-      background: #1b4859; color: #81c784; border: 1px solid #356c80; border-radius: 8px;
-      padding: 7px 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-      margin-top: 8px; width: 100%;
+      background: rgba(24, 59, 77, 0.9); color: #86efac; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; margin-top: 8px; width: 100%;
     }
-    .gain-panel {
-      display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #2b5869;
-    }
-    .sim-row {
-      display: flex; justify-content: space-between; padding: 5px 0;
-      font-size: 0.86rem; border-bottom: 1px solid #163845;
-    }
+    .gain-panel { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .sim-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.86rem; border-bottom: 1px solid rgba(148, 197, 214, 0.08); }
     .sim-row:last-child { border-bottom: none; }
     .sim-row.total-revient { font-weight: 700; color: var(--accent); font-size: 0.92rem; padding-top: 7px; }
-    .sim-row.marge-ok { font-weight: 800; color: #81c784; font-size: 0.98rem; padding-top: 6px; }
-    .sim-row.marge-bad { font-weight: 800; color: #ff8a80; font-size: 0.98rem; padding-top: 6px; }
+    .sim-row.marge-ok { font-weight: 800; color: #4ade80; font-size: 0.98rem; padding-top: 6px; }
+    .sim-row.marge-bad { font-weight: 800; color: #f87171; font-size: 0.98rem; padding-top: 6px; }
 
     .drop-zone-xlsx {
-      background: #0c222b; border: 2px dashed var(--accent); border-radius: 14px;
-      padding: 16px 12px; text-align: center; cursor: pointer;
+      background: var(--surface); border: 1.5px dashed rgba(245, 176, 39, 0.6); border-radius: 16px;
+      padding: 18px 12px; text-align: center; cursor: pointer;
     }
-    .drop-zone-xlsx.vigne { border-color: #ce93d8; }
+    .drop-zone-xlsx.vigne { border-color: rgba(192, 132, 252, 0.65); }
     .memo-status-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: #0c222b; border: 1px solid #2b5869; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       padding: 8px 10px; margin-top: 10px; font-size: 0.78rem; color: var(--muted);
     }
     .btn-reload-memo {
-      background: #234e5e; color: #fff; border: 1px solid #356c80; border-radius: 8px;
+      background: rgba(30, 68, 86, 0.9); color: #fff; border: 1px solid var(--border); border-radius: 8px;
       padding: 6px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .file-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .file-badge {
-      background: #1b4859; border: 1px solid #356c80; color: #81c784;
-      padding: 4px 9px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+      background: rgba(22, 163, 74, 0.18); border: 1px solid rgba(74, 222, 128, 0.4); color: #86efac;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
     }
     .pnl-section-title {
-      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px;
-      color: var(--muted); font-weight: 700; margin: 12px 0 4px;
+      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--muted); font-weight: 700; margin: 14px 0 6px;
     }
     .pnl-line {
-      display: flex; justify-content: space-between; padding: 6px 0;
-      font-size: 0.88rem; border-bottom: 1px solid #204b5c;
+      display: flex; justify-content: space-between; padding: 7px 0;
+      font-size: 0.88rem; border-bottom: 1px solid rgba(148, 197, 214, 0.1);
     }
     .pnl-line.sub { padding-left: 12px; font-size: 0.82rem; color: var(--muted); }
     .pnl-line.total {
-      font-weight: 800; font-size: 0.96rem; color: #fff; border-top: 1px solid #3c758c;
-      border-bottom: none; padding-top: 8px;
+      font-weight: 800; font-size: 0.96rem; color: #fff; border-top: 1px solid rgba(148, 197, 214, 0.3);
+      border-bottom: none; padding-top: 9px;
     }
     .urssaf-card {
-      display: none; background: #0b2530; border: 2px solid #29b6f6;
-      border-radius: 14px; padding: 14px; margin-top: 12px;
+      display: none; background: var(--surface); border: 1.5px solid #38bdf8;
+      border-radius: 16px; padding: 14px; margin-top: 12px;
     }
     .urssaf-box {
-      background: #133847; border-radius: 10px; padding: 10px 12px; margin-top: 8px;
-      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(19, 43, 56, 0.9); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
     }
     .tva-box {
-      background: #2b1a36; border-radius: 10px; padding: 10px 12px; margin-top: 8px;
-      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(46, 16, 101, 0.45); border: 1px solid rgba(192, 132, 252, 0.35); border-radius: 12px;
+      padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
     }
-    .urssaf-box .u-val { font-size: 1.35rem; font-weight: 800; color: #4fc3f7; }
-    .tva-box .t-val { font-size: 1.25rem; font-weight: 800; color: #e1bee7; }
+    .urssaf-box .u-val { font-size: 1.3rem; font-weight: 800; color: #38bdf8; }
+    .tva-box .t-val { font-size: 1.25rem; font-weight: 800; color: #e9d5ff; }
 
     .total-banner {
-      background: linear-gradient(135deg, #1b4859, #0c222b); border: 2px solid #66bb6a;
-      border-radius: 14px; padding: 14px; text-align: center; margin-top: 14px;
+      background: linear-gradient(135deg, rgba(24, 59, 77, 0.9), rgba(11, 27, 36, 0.95));
+      border: 1.5px solid rgba(74, 222, 128, 0.55);
+      border-radius: 18px;
+      padding: 15px;
+      text-align: center;
+      margin-top: 14px;
     }
-    .total-banner .lbl { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .total-banner .amount { font-size: 1.9rem; font-weight: 800; color: #81c784; margin: 4px 0; }
+    .total-banner .lbl { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .total-banner .amount { font-size: 1.85rem; font-weight: 800; color: #4ade80; margin: 4px 0; letter-spacing: -0.5px; }
     .total-banner .sub { font-size: 0.74rem; color: var(--muted); }
 
     .loader { display: none; text-align: center; padding: 18px; color: var(--accent); font-weight: 600; }
 
     nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #0a1d24;
-      display: none; border-top: 1px solid #244b59; height: 68px; z-index: 50;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(8, 20, 28, 0.94);
+      display: none; border-top: 1px solid var(--border);
+      height: 70px; z-index: 50; backdrop-filter: blur(14px);
     }
     nav button {
       flex: 1; background: none; border: none; color: var(--muted); font-size: 0.72rem;
       font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     }
-    nav button.active { color: var(--accent); background: rgba(245, 176, 39, 0.08); }
-    nav button span { font-size: 1.2rem; }
+    nav button.active { color: var(--accent); background: rgba(245, 176, 39, 0.1); }
+    nav button span { font-size: 1.25rem; }
   </style>
 </head>
 <body>
@@ -425,7 +642,7 @@
     <button class="key-btn" onclick="pressKey('7')">7</button>
     <button class="key-btn" onclick="pressKey('8')">8</button>
     <button class="key-btn" onclick="pressKey('9')">9</button>
-    <button class="key-btn" style="font-size:0.9rem; color:var(--muted);" onclick="clearPin()">Effacer</button>
+    <button class="key-btn" style="font-size:0.88rem; color:var(--muted);" onclick="clearPin()">Effacer</button>
     <button class="key-btn" onclick="pressKey('0')">0</button>
     <button class="key-btn" style="font-size:1rem; color:var(--accent);" onclick="backspacePin()">⌫</button>
   </div>
@@ -454,50 +671,50 @@
   <div class="container">
 
     <!-- ========================================================= -->
-    <!-- PORTAIL D'ACCUEIL ADMIN (CHARLIE - 7 VIGNETTES CARRÉES)   -->
+    <!-- PORTAIL D'ACCUEIL ADMIN (CHARLIE - 7 TUILES MODERNES)     -->
     <!-- ========================================================= -->
     <div id="tab-admin-portal" class="tab-content">
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-        <div class="choice-card green" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('agri')">
-          <span class="icon" style="font-size:2rem; margin-bottom:5px;">🚜</span>
-          <h3 style="font-size:0.96rem; margin-bottom:3px;">Dépannage Agri</h3>
-          <p style="font-size:0.72rem; line-height:1.2;">OR, chiffrage Pennylane & tarifs</p>
+      <div class="portal-grid">
+        <div class="portal-tile" onclick="selectAdminActivity('agri')">
+          <div class="tile-icon-wrap" style="background:rgba(34,197,94,0.16); color:#4ade80;">🚜</div>
+          <h3>Dépannage Agri</h3>
+          <p>OR, Pennylane & tarifs</p>
         </div>
 
-        <div class="choice-card purple" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('vigne')">
-          <span class="icon" style="font-size:2rem; margin-bottom:5px;">🍇</span>
-          <h3 style="font-size:0.96rem; margin-bottom:3px;">Entreprise Vigne</h3>
-          <p style="font-size:0.72rem; line-height:1.2;">Rentabilité, Phytoviti & TVA</p>
+        <div class="portal-tile" onclick="selectAdminActivity('vigne')">
+          <div class="tile-icon-wrap" style="background:rgba(192,132,252,0.16); color:#c084fc;">🍇</div>
+          <h3>Entreprise Vigne</h3>
+          <p>Rentabilité, Phyto & TVA</p>
         </div>
 
-        <div class="choice-card blue" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('garage')">
-          <span class="icon" style="font-size:2rem; margin-bottom:5px;">🔧</span>
-          <h3 style="font-size:0.96rem; margin-bottom:3px;">Garage Mateo</h3>
-          <p style="font-size:0.72rem; line-height:1.2;">Scan OR, réception & BL EBP</p>
+        <div class="portal-tile" onclick="selectAdminActivity('garage')">
+          <div class="tile-icon-wrap" style="background:rgba(14,165,233,0.16); color:#38bdf8;">🔧</div>
+          <h3>Garage Mateo</h3>
+          <p>Scan OR, réception & BL</p>
         </div>
 
-        <div class="choice-card orange" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('compta')">
-          <span class="icon" style="font-size:2rem; margin-bottom:5px;">📊</span>
-          <h3 style="font-size:0.96rem; margin-bottom:3px;">Compta Garage</h3>
-          <p style="font-size:0.72rem; line-height:1.2;">Banque BP/CA, factures & ACD</p>
+        <div class="portal-tile" onclick="selectAdminActivity('compta')">
+          <div class="tile-icon-wrap" style="background:rgba(249,115,22,0.16); color:#fb923c;">📊</div>
+          <h3>Compta Garage</h3>
+          <p>Banque BP/CA, achats & ACD</p>
         </div>
 
-        <div class="choice-card" style="border-color:#26a69a; margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('sci')">
-          <span class="icon" style="font-size:2rem; margin-bottom:5px;">🏢</span>
-          <h3 style="font-size:0.96rem; margin-bottom:3px;">SCI CLES</h3>
-          <p style="font-size:0.72rem; line-height:1.2;">Loyers Mateo & RM Auto, TVA trim.</p>
+        <div class="portal-tile" onclick="selectAdminActivity('sci')">
+          <div class="tile-icon-wrap" style="background:rgba(20,184,166,0.16); color:#2dd4bf;">🏢</div>
+          <h3>SCI CLES</h3>
+          <p>Mateo & RM Auto, TVA trim.</p>
         </div>
 
-        <div class="choice-card gold" style="margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('immo')">
-          <span class="icon" style="font-size:2rem; margin-bottom:5px;">🏠</span>
-          <h3 style="font-size:0.96rem; margin-bottom:3px;">Immobilier</h3>
-          <p style="font-size:0.72rem; line-height:1.2;">40B, 40T, Le Clos & Chalet</p>
+        <div class="portal-tile" onclick="selectAdminActivity('immo')">
+          <div class="tile-icon-wrap" style="background:rgba(245,176,39,0.16); color:#fbbf24;">🏠</div>
+          <h3>Immobilier</h3>
+          <p>40B, 40T, Le Clos & Chalet</p>
         </div>
 
-        <div class="choice-card" style="border-color:#ec407a; margin-bottom:0; aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px 8px;" onclick="selectAdminActivity('comptes')">
-          <span class="icon" style="font-size:2rem; margin-bottom:5px;">💳</span>
-          <h3 style="font-size:0.96rem; margin-bottom:3px;">Gestion des comptes</h3>
-          <p style="font-size:0.72rem; line-height:1.2;">9 comptes, multi-mensualités & CA</p>
+        <div class="portal-tile" onclick="selectAdminActivity('comptes')">
+          <div class="tile-icon-wrap" style="background:rgba(236,72,153,0.16); color:#f472b6;">💳</div>
+          <h3>Comptes & Impôts</h3>
+          <p>9 comptes, multi & 2042/2044</p>
         </div>
       </div>
     </div>
@@ -507,8 +724,8 @@
     <!-- ========================================================= -->
     <div id="tab-sci" class="tab-content">
       <div class="card">
-        <div class="card-title" style="color:#4db6ac;">
-          <span>🏢 SCI CLES — Loyers Commerciaux & TVA Trimestrielle</span>
+        <div class="card-title" style="color:#2dd4bf;">
+          <span>🏢 SCI CLES — Loyers Commerciaux & TVA</span>
           <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="loadSciClesUI()">🔄</button>
         </div>
 
@@ -528,8 +745,8 @@
           </div>
         </div>
 
-        <div class="pnl-section-title" style="color:#4db6ac; margin-top:12px;">Locataire 1 : SAS GARAGE MATEO</div>
-        <div style="background:#0c222b; border:1px solid #2b5869; border-radius:10px; padding:10px;">
+        <div class="pnl-section-title" style="color:#2dd4bf;">Locataire 1 : SAS GARAGE MATEO</div>
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px;">
           <div class="row2">
             <div>
               <label style="margin-top:0;">Loyer mensuel HT (€)</label>
@@ -543,8 +760,8 @@
           <div id="sciMateoStatusBox" style="margin-top:8px;"></div>
         </div>
 
-        <div class="pnl-section-title" style="color:#4db6ac; margin-top:12px;">Locataire 2 : RM AUTOMOBILES</div>
-        <div style="background:#0c222b; border:1px solid #2b5869; border-radius:10px; padding:10px;">
+        <div class="pnl-section-title" style="color:#2dd4bf;">Locataire 2 : RM AUTOMOBILES</div>
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px;">
           <div class="row2">
             <div>
               <label style="margin-top:0;">Loyer mensuel HT (€)</label>
@@ -559,17 +776,15 @@
         </div>
       </div>
 
-      <!-- BILAN TVA TRIMESTRIELLE SCI -->
-      <div class="card" style="border:1px solid #26a69a;">
-        <div class="card-title" style="color:#80cbc4;">
-          <span>📑 Déclaration TVA Trimestrielle SCI CLES (<span id="sciTvaTitleQ">T1</span>)</span>
+      <div class="card" style="border-color:rgba(45,212,191,0.4);">
+        <div class="card-title" style="color:#5eead4;">
+          <span>📑 TVA Trimestrielle SCI CLES (<span id="sciTvaTitleQ">T1</span>)</span>
         </div>
         <div id="sciTvaSummaryBox"></div>
       </div>
 
-      <!-- AJOUT DÉPENSE / FACTURE SCI -->
       <div class="card">
-        <div class="card-title" style="color:#ffcc80;">
+        <div class="card-title" style="color:#fdba74;">
           <span>🧾 Enregistrer une dépense / facture SCI</span>
         </div>
         <div class="row2">
@@ -609,23 +824,19 @@
     <!-- ONGLET 11 : IMMOBILIER (40B, 40T, LE CLOS, CHALET)        -->
     <!-- ========================================================= -->
     <div id="tab-immo" class="tab-content">
-      <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom:12px;">
-        <button type="button" id="iSubBtn-40B" class="btn btn-secondary btn-small" style="margin:0; border:2px solid var(--accent); color:var(--accent);" onclick="switchImmoSubTab('40B')">☀️ 40B</button>
-        <button type="button" id="iSubBtn-40T" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchImmoSubTab('40T')">🏡 40T</button>
-        <button type="button" id="iSubBtn-CLOS" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchImmoSubTab('CLOS')">🏘️ Le Clos</button>
-        <button type="button" id="iSubBtn-CHALET" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchImmoSubTab('CHALET')">🏔️ Chalet</button>
+      <div class="pill-tabs">
+        <button type="button" id="iSubBtn-40B" class="pill-tab-btn active" onclick="switchImmoSubTab('40B')">☀️ 40B</button>
+        <button type="button" id="iSubBtn-40T" class="pill-tab-btn" onclick="switchImmoSubTab('40T')">🏡 40T</button>
+        <button type="button" id="iSubBtn-CLOS" class="pill-tab-btn" onclick="switchImmoSubTab('CLOS')">🏘️ Le Clos</button>
+        <button type="button" id="iSubBtn-CHALET" class="pill-tab-btn" onclick="switchImmoSubTab('CHALET')">🏔️ Chalet</button>
       </div>
 
-      <!-- SOUS-ONGLET 40B : RÉSIDENCE PRINCIPALE + SOLAIRE ENPHASE + BATTERIES MARSTEK -->
+      <!-- SOUS-ONGLET 40B -->
       <div id="iSub-40B">
         <div class="card">
           <div class="card-title" style="color:var(--accent);">
             <span>☀️ 40B — Solaire Enphase & Batteries Marstek</span>
           </div>
-          <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">
-            Suivi mensuel de ta production photovoltaïque, du stockage sur tes 2 batteries Marstek et de l'amortissement du crédit panneaux.
-          </p>
-
           <div class="row2">
             <div>
               <label style="margin-top:0;">Mois relevé</label>
@@ -636,7 +847,6 @@
               <input type="number" step="1" id="solProd" placeholder="Ex: 420">
             </div>
           </div>
-
           <div class="row3">
             <div>
               <label style="margin-top:0;">Autoconso (kWh)</label>
@@ -651,7 +861,6 @@
               <input type="number" step="1" id="solMarstek" placeholder="Ex: 140">
             </div>
           </div>
-
           <div class="row2">
             <div>
               <label>Économies + Revente (€)</label>
@@ -662,23 +871,22 @@
               <input type="number" step="0.01" id="solCreditEur" placeholder="Ex: 110.00">
             </div>
           </div>
-
           <button type="button" class="btn btn-primary" onclick="submitImmoSolaire()">💾 Enregistrer le relevé mensuel 40B</button>
         </div>
 
         <div class="card">
-          <div class="card-title" style="color:#81c784;">
+          <div class="card-title" style="color:#4ade80;">
             <span>📈 Bilan Rentabilité Solaire & Batteries</span>
           </div>
           <div id="solaireSummaryBox"></div>
         </div>
       </div>
 
-      <!-- SOUS-ONGLET 40T : LOCATION LONGUE DURÉE + RÉEL 2026 -->
+      <!-- SOUS-ONGLET 40T -->
       <div id="iSub-40T" style="display:none;">
         <div class="card">
-          <div class="card-title" style="color:#81c784;">
-            <span>🏡 40T — Suivi Loyer & Quittance (Pointage 1 clic)</span>
+          <div class="card-title" style="color:#4ade80;">
+            <span>🏡 40T — Pointage Loyer & Quittance PDF</span>
           </div>
           <div class="row2">
             <div>
@@ -707,14 +915,13 @@
         </div>
       </div>
 
-      <!-- SOUS-ONGLET LE CLOS : LOCATION LONGUE DURÉE + ALERTE CAF -->
+      <!-- SOUS-ONGLET LE CLOS -->
       <div id="iSub-CLOS" style="display:none;">
         <div class="card">
-          <div class="card-title" style="color:#4fc3f7;">
-            <span>🏘️ Le Clos — Suivi Loyer & Alerte Variation CAF</span>
+          <div class="card-title" style="color:#38bdf8;">
+            <span>🏘️ Le Clos — Loyer & Alerte Variation CAF</span>
           </div>
           <div id="cafVariationAlertBox" style="display:none;" class="ck-alert-banner"></div>
-
           <div class="row2">
             <div>
               <label style="margin-top:0;">Nom de la locataire</label>
@@ -738,7 +945,7 @@
               <input type="number" step="0.01" id="locClosCharges" value="20">
             </div>
             <div>
-              <label style="margin-top:0; color:#ffcc80;">Aide CAF reçue (€)</label>
+              <label style="margin-top:0; color:#fdba74;">Aide CAF (€)</label>
               <input type="number" step="0.01" id="locClosCaf" value="0">
             </div>
           </div>
@@ -746,62 +953,55 @@
         </div>
       </div>
 
-      <!-- BLOC COMMUN 40T & LE CLOS : DÉCLARATION REVENUS FONCIERS AU RÉEL (2044) -->
-      <div id="immoReelFiscalCard" class="card" style="display:none; border:1px solid var(--accent);">
+      <!-- BLOC FACTURES / CHARGES MANUELLES POUR 40T, LE CLOS OU CHALET -->
+      <div id="immoReelFiscalCard" class="card" style="display:none;">
         <div class="card-title" style="color:var(--accent);">
-          <span>🧾 Préparation Impôts — Revenus Fonciers au RÉEL (2026)</span>
+          <span>🧾 Ajouter une facture directe (Travaux, Taxe foncière...)</span>
         </div>
         <p style="font-size:0.76rem; color:var(--muted); margin-top:0;">
-          Cumul automatique (40T + Le Clos) des loyers encaissés et des charges déductibles (sans copropriété) pour anticiper ta déclaration 2044.
+          Ces charges s'additionnent automatiquement avec celles que tu coches sur ton compte bancaire dans <b>Comptes & Impôts > 🏛️ Impôts</b>.
         </p>
-        <div id="immoReelSummaryBox"></div>
-
-        <div class="verso-section">
-          <div class="card-title" style="color:#fff; font-size:0.86rem;">
-            <span>➕ Ajouter une dépense déductible (Travaux, Taxe foncière, Assurance...)</span>
+        <div class="row2">
+          <div>
+            <label style="margin-top:0;">Bien concerné</label>
+            <select id="immoExpBien">
+              <option value="40T">🏡 40T</option>
+              <option value="CLOS">🏘️ Le Clos</option>
+              <option value="CHALET">🏔️ Chalet Les Angles</option>
+            </select>
           </div>
-          <div class="row2">
-            <div>
-              <label style="margin-top:0;">Bien concerné</label>
-              <select id="immoExpBien">
-                <option value="40T">🏡 40T</option>
-                <option value="CLOS">🏘️ Le Clos</option>
-                <option value="CHALET">🏔️ Chalet Les Angles</option>
-              </select>
-            </div>
-            <div>
-              <label style="margin-top:0;">Date dépense</label>
-              <input type="text" id="immoExpDate" placeholder="JJ/MM/AAAA">
-            </div>
+          <div>
+            <label style="margin-top:0;">Date dépense</label>
+            <input type="text" id="immoExpDate" placeholder="JJ/MM/AAAA">
           </div>
-          <label>Catégorie fiscale (Formulaire 2044)</label>
-          <select id="immoExpCat">
-            <option value="Travaux entretien / réparation">Travaux d'entretien, réparation ou amélioration</option>
-            <option value="Assurance PNO / GLI">Assurance (PNO / Loyers impayés)</option>
-            <option value="Taxe foncière (hors TEOM)">Taxe foncière (hors ordures ménagères)</option>
-            <option value="Intérêts emprunt & frais">Intérêts d'emprunt & assurance prêt</option>
-            <option value="Copropriété / Agence (Chalet)">Charges copropriété / Commission agence (Chalet)</option>
-          </select>
-          <div class="row2">
-            <div>
-              <label>Fournisseur / Libellé</label>
-              <input type="text" id="immoExpLib" placeholder="Ex: Artisan, Taxe foncière...">
-            </div>
-            <div>
-              <label>Montant TTC (€)</label>
-              <input type="number" step="0.01" id="immoExpMontant">
-            </div>
-          </div>
-          <button type="button" class="btn btn-laurent" onclick="submitImmoExpense()">💾 Enregistrer la charge déductible</button>
-          <div id="immoExpensesHistoryList" style="margin-top:10px;"></div>
         </div>
+        <label>Catégorie fiscale (Formulaire 2044)</label>
+        <select id="immoExpCat">
+          <option value="Travaux entretien / réparation">Travaux d'entretien, réparation ou amélioration</option>
+          <option value="Assurance PNO / GLI">Assurance (PNO / Loyers impayés)</option>
+          <option value="Taxe foncière (hors TEOM)">Taxe foncière (hors ordures ménagères)</option>
+          <option value="Intérêts emprunt & frais">Intérêts d'emprunt & assurance prêt</option>
+          <option value="Charges Chalet">Charges Chalet (Copro, EDF, Taxe foncière...)</option>
+        </select>
+        <div class="row2">
+          <div>
+            <label>Fournisseur / Libellé</label>
+            <input type="text" id="immoExpLib" placeholder="Ex: Artisan, Taxe foncière...">
+          </div>
+          <div>
+            <label>Montant TTC (€)</label>
+            <input type="number" step="0.01" id="immoExpMontant">
+          </div>
+        </div>
+        <button type="button" class="btn btn-laurent" onclick="submitImmoExpense()">💾 Enregistrer la facture</button>
+        <div id="immoExpensesHistoryList" style="margin-top:10px;"></div>
       </div>
 
       <!-- SOUS-ONGLET CHALET LES ANGLES -->
       <div id="iSub-CHALET" style="display:none;">
         <div class="card">
-          <div class="card-title" style="color:#ce93d8;">
-            <span>🏔️ Chalet Les Angles — Location Saisonnière (Airbnb / Agence)</span>
+          <div class="card-title" style="color:#c084fc;">
+            <span>🏔️ Chalet Les Angles — Location Saisonnière (Micro-BIC)</span>
           </div>
           <div class="row2">
             <div>
@@ -821,7 +1021,7 @@
           <input type="text" id="chaletPeriode" placeholder="Ex: Semaine Noël / Février 2026">
           <div class="row2">
             <div>
-              <label>Loyer Brut (€)</label>
+              <label>Loyer Brut (€) [base Micro-BIC]</label>
               <input type="number" step="0.01" id="chaletBrut" placeholder="Ex: 950">
             </div>
             <div>
@@ -836,24 +1036,25 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- ONGLET 12 : GESTION DES COMPTES (9 COMPTES + MULTI + CA)  -->
+    <!-- ONGLET 12 : COMPTES & PRÉPARATION IMPÔTS SUR LE REVENU    -->
     <!-- ========================================================= -->
     <div id="tab-comptes" class="tab-content">
-      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom:12px;">
-        <button type="button" id="cpSubBtn-prev" class="btn btn-secondary btn-small" style="margin:0; border:2px solid #ec407a; color:#f48fb1;" onclick="switchComptesSubTab('prev')">📅 Prévisionnel</button>
-        <button type="button" id="cpSubBtn-multi" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchComptesSubTab('multi')">➕ Mensualités</button>
-        <button type="button" id="cpSubBtn-ca" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchComptesSubTab('ca')">🔍 Dépenses CA</button>
+      <div class="pill-tabs">
+        <button type="button" id="cpSubBtn-prev" class="pill-tab-btn active" onclick="switchComptesSubTab('prev')">📅 Prévisionnel</button>
+        <button type="button" id="cpSubBtn-multi" class="pill-tab-btn" onclick="switchComptesSubTab('multi')">➕ Mensualités</button>
+        <button type="button" id="cpSubBtn-ca" class="pill-tab-btn" onclick="switchComptesSubTab('ca')">🔍 Comptes CA</button>
+        <button type="button" id="cpSubBtn-impots" class="pill-tab-btn" onclick="switchComptesSubTab('impots')">🏛️ Impôts</button>
       </div>
 
       <!-- SOUS-ONGLET 12A : PRÉVISIONNEL MULTI-MOIS & CONSEILS -->
       <div id="cpSub-prev">
         <div class="card">
-          <div class="card-title" style="color:#f48fb1;">
-            <span>💳 Sélection du compte & Solde actuel</span>
+          <div class="card-title" style="color:#f472b6;">
+            <span>💳 Pilotage des 9 comptes & Soldes</span>
             <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="loadComptesUI()">🔄</button>
           </div>
 
-          <label style="margin-top:0;">Compte à piloter</label>
+          <label style="margin-top:0;">Compte sélectionné</label>
           <select id="cpSelectCompte" onchange="renderComptesForecast()">
             <option value="CA Perso">🏦 Compte Perso Crédit Agricole</option>
             <option value="Crédit Mutuel Perso">🏦 Compte Perso Crédit Mutuel</option>
@@ -871,23 +1072,21 @@
               <label style="margin-top:0;">Solde réel du jour (€)</label>
               <input type="number" step="0.01" id="cpSoldeInput">
             </div>
-            <button type="button" class="btn btn-laurent" style="margin-top:0;" onclick="saveCompteCurrentSolde()">💾 Mettre à jour solde</button>
+            <button type="button" class="btn btn-laurent" style="margin-top:0;" onclick="saveCompteCurrentSolde()">💾 Valider solde</button>
           </div>
 
           <div id="cpAllAccountsMiniBar" style="margin-top:12px;"></div>
         </div>
 
-        <!-- DIAGNOSTIC & CONSEILS DE GESTION -->
-        <div class="card" style="border:1px solid #4fc3f7;">
-          <div class="card-title" style="color:#4fc3f7;">
-            <span>💡 Analyse & Conseils de gestion personnalisés</span>
+        <div class="card" style="border-color:rgba(56,189,248,0.4);">
+          <div class="card-title" style="color:#38bdf8;">
+            <span>💡 Analyse & Conseils de gestion</span>
           </div>
           <div id="cpConseilsBox" style="font-size:0.84rem; line-height:1.45;"></div>
         </div>
 
-        <!-- PROJECTION SUR 6 MOIS -->
         <div class="card">
-          <div class="card-title" style="color:#81c784;">
+          <div class="card-title" style="color:#4ade80;">
             <span>🔮 Visibilité sur les 6 prochains mois</span>
           </div>
           <div id="cpForecastList"></div>
@@ -897,8 +1096,8 @@
       <!-- SOUS-ONGLET 12B : CRÉER / GÉRER LES PAIEMENTS EN PLUSIEURS FOIS & RÉCURRENTS -->
       <div id="cpSub-multi" style="display:none;">
         <div class="card">
-          <div class="card-title" style="color:#f48fb1;">
-            <span>➕ Ajouter un paiement en plusieurs fois ou prélèvement</span>
+          <div class="card-title" style="color:#f472b6;">
+            <span>➕ Ajouter une mensualité multiple ou récurrente</span>
           </div>
           <div class="row2">
             <div>
@@ -976,16 +1175,16 @@
         </div>
       </div>
 
-      <!-- SOUS-ONGLET 12C : CATÉGORISATION DÉPENSES COMPTE PERSO CRÉDIT AGRICOLE -->
+      <!-- SOUS-ONGLET 12C : CATÉGORISATION & FLÉCHAGE FISCAL COMPTE PERSO CA -->
       <div id="cpSub-ca" style="display:none;">
         <div class="card">
-          <div class="card-title" style="color:#81c784;">
-            <span>🔍 Analyse des dépenses — Compte Perso Crédit Agricole</span>
+          <div class="card-title" style="color:#4ade80;">
+            <span>🔍 Dépenses CA Perso & Fléchage Impôts</span>
           </div>
-          <div class="drop-zone-xlsx" style="border-color:#ec407a;" onclick="document.getElementById('fileCaPerso').click()">
+          <div class="drop-zone-xlsx" style="border-color:rgba(244,114,182,0.65);" onclick="document.getElementById('fileCaPerso').click()">
             <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📥</span>
-            <strong style="color:#f48fb1;">Importer l'export Excel/CSV du Compte Perso CA</strong>
-            <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">Catégorisation automatique pour repérer les postes à optimiser</div>
+            <strong style="color:#f472b6;">Importer l'export Excel/CSV du Compte Perso CA</strong>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">Coche les dépenses liées aux locations (40T, Le Clos, Chalet) ou dons pour remplir ta déclaration d'impôts</div>
           </div>
           <input type="file" id="fileCaPerso" accept=".xlsx,.xls,.csv" onchange="handleCaPersoUpload(this)">
 
@@ -997,11 +1196,75 @@
 
         <div id="caPersoResultsCard" class="card" style="display:none;">
           <div class="card-title" style="color:var(--accent);">
-            <span>📊 Répartition de tes dépenses CA Perso</span>
+            <span>📊 Répartition par catégorie</span>
           </div>
           <div id="caPersoChartBox"></div>
-          <div class="pnl-section-title" style="margin-top:14px;">Détail des opérations (clique sur une catégorie pour corriger & mémoriser)</div>
-          <div id="caPersoTxList" style="max-height:360px; overflow-y:auto;"></div>
+          <div class="pnl-section-title" style="margin-top:14px;">Opérations (catégorie + affectation fiscale automatique)</div>
+          <div id="caPersoTxList" style="max-height:460px; overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET 12D : PRÉPARATION DÉCLARATION D'IMPÔTS SUR LE REVENU -->
+      <div id="cpSub-impots" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="color:var(--accent);">
+            <span>🏛️ Préparation Déclaration d'Impôts (Cases 2042 / 2044)</span>
+            <select id="impotsYearSelect" style="width:auto; padding:6px 10px;" onchange="loadImpotsUI()">
+              <option value="2026">Revenus 2026</option>
+              <option value="2027">Revenus 2027</option>
+            </select>
+          </div>
+
+          <!-- 1. BULLETINS DE SALAIRE -->
+          <div class="pnl-section-title" style="color:#38bdf8;">1. Bulletins de salaire & Prélèvement à la source</div>
+          <div class="scan-grid" style="margin-bottom:8px;">
+            <div class="scan-box garage-border" style="padding:12px 8px;" onclick="document.getElementById('fileBulletinSalaire').click()">
+              <span style="font-size:1.4rem;">📄</span>
+              <strong style="font-size:0.82rem;">Importer Bulletin PDF</strong>
+            </div>
+            <div class="scan-box alt" style="padding:12px 8px;" onclick="document.getElementById('camBulletinSalaire').click()">
+              <span style="font-size:1.4rem;">📷</span>
+              <strong style="font-size:0.82rem;">Photo Bulletin Paie</strong>
+            </div>
+          </div>
+          <input type="file" id="fileBulletinSalaire" accept="application/pdf,image/*" onchange="handleBulletinSalaireUpload(this)">
+          <input type="file" id="camBulletinSalaire" accept="image/*" capture="environment" onchange="handleBulletinSalaireUpload(this)">
+          <div id="loaderBulletin" class="loader" style="color:#38bdf8;">🔍 Lecture du bulletin de paie (Net imposable & PAS)...</div>
+          <div id="impotsSalairesList" style="margin-bottom:10px;"></div>
+
+          <!-- 2. RELEVÉ 2072 SCI CLES -->
+          <div class="pnl-section-title" style="color:#2dd4bf;">2. Parts de SCI CLES (Formulaire 2072 du comptable)</div>
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px;">
+            <div class="row2">
+              <div>
+                <label style="margin-top:0;">Revenus bruts SCI [Case 111]</label>
+                <input type="number" step="1" id="sci2072_111" value="0">
+              </div>
+              <div>
+                <label style="margin-top:0;">Frais & charges [Case 112]</label>
+                <input type="number" step="1" id="sci2072_112" value="0">
+              </div>
+            </div>
+            <div class="row2">
+              <div>
+                <label>Intérêts emprunt [Case 113]</label>
+                <input type="number" step="1" id="sci2072_113" value="0">
+              </div>
+              <div>
+                <label style="color:#5eead4;">Bénéfice / Déficit net [Case 114]</label>
+                <input type="number" step="1" id="sci2072_114" value="0">
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-small" onclick="submitSci2072()">💾 Enregistrer le relevé 2072 SCI</button>
+          </div>
+        </div>
+
+        <!-- RÉCAPITULATIF COMPLET DES CASES FISCALES À REPORTER -->
+        <div class="card" style="border-color:rgba(245,176,39,0.5);">
+          <div class="card-title" style="color:var(--accent);">
+            <span>📋 Feuille de route — Cases à remplir sur impots.gouv.fr</span>
+          </div>
+          <div id="impotsCasesSummaryBox"></div>
         </div>
       </div>
     </div>
@@ -1009,16 +1272,16 @@
     <!-- ONGLET 9 : COMPTA GARAGE (BANQUE + FACTURES + PLAN ACD)   -->
     <!-- ========================================================= -->
     <div id="tab-compta-acd" class="tab-content">
-      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom:12px;">
-        <button type="button" id="cSubBtn-banque" class="btn btn-secondary btn-small" style="margin:0; border:2px solid #ff9800; color:#ffcc80;" onclick="switchComptaSubTab('banque')">🏦 Banque</button>
-        <button type="button" id="cSubBtn-factures" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchComptaSubTab('factures')">🧾 Factures</button>
-        <button type="button" id="cSubBtn-plan" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchComptaSubTab('plan')">📒 Plan ACD</button>
+      <div class="pill-tabs">
+        <button type="button" id="cSubBtn-banque" class="pill-tab-btn active" onclick="switchComptaSubTab('banque')">🏦 Banque</button>
+        <button type="button" id="cSubBtn-factures" class="pill-tab-btn" onclick="switchComptaSubTab('factures')">🧾 Factures</button>
+        <button type="button" id="cSubBtn-plan" class="pill-tab-btn" onclick="switchComptaSubTab('plan')">📒 Plan ACD</button>
       </div>
 
       <!-- SOUS-ONGLET 9A : INTÉGRATION BANCAIRE (BP & CA) -->
       <div id="cSub-banque">
         <div class="card">
-          <div class="card-title" style="color:#ffcc80;">
+          <div class="card-title" style="color:#fdba74;">
             <span>🏦 Compta Garage — Intégration Bancaire</span>
           </div>
 
@@ -1028,16 +1291,16 @@
             <button type="button" id="btnBankCA" class="btn btn-secondary btn-small" style="margin:0;" onclick="selectComptaBank('CA')">🌱 Crédit Agricole (51290000)</button>
           </div>
 
-          <div class="drop-zone-xlsx" style="border-color:#ff9800;" onclick="document.getElementById('fileComptaBank').click()">
+          <div class="drop-zone-xlsx" style="border-color:rgba(251,146,60,0.65);" onclick="document.getElementById('fileComptaBank').click()">
             <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📥</span>
-            <strong style="color:#ffcc80;" id="bankDropLabel">Importer l'export Excel Banque Populaire (.xlsx / .xls / .csv)</strong>
+            <strong style="color:#fdba74;" id="bankDropLabel">Importer l'export Excel Banque Populaire (.xlsx / .xls / .csv)</strong>
             <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;" id="bankDropSub">Colonnes : Date comptable, Libellé, Informations, Référence, Montant</div>
           </div>
           <input type="file" id="fileComptaBank" accept=".xlsx,.xls,.csv" onchange="handleComptaBankFile(this)">
         </div>
 
-        <div id="acdUnknownSection" class="card" style="display:none; border:2px solid #ef4444;">
-          <div class="card-title" style="color:#ff8a80;">
+        <div id="acdUnknownSection" class="card" style="display:none; border:1.5px solid #ef4444;">
+          <div class="card-title" style="color:#fca5a5;">
             <span>🚨 Opérations à identifier avant export (<span id="acdUnknownCount">0</span>)</span>
           </div>
           <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
@@ -1048,12 +1311,12 @@
         </div>
 
         <div id="acdResultSection" class="card" style="display:none;">
-          <div class="card-title" style="color:#81c784;">
+          <div class="card-title" style="color:#4ade80;">
             <span>✅ Écritures prêtes (<span id="acdEntriesCount">0</span> lignes — <span id="acdOpsCount">0</span> opérations)</span>
           </div>
-          <div id="acdDedupInfo" style="display:none; font-size:0.78rem; color:#4fc3f7; margin-bottom:8px;"></div>
+          <div id="acdDedupInfo" style="display:none; font-size:0.78rem; color:#38bdf8; margin-bottom:8px;"></div>
 
-          <button type="button" class="btn btn-laurent" style="margin-top:0; font-size:1.02rem;" onclick="copyAcdBankEntries(this)">📋 Copier toutes les écritures (8 colonnes)</button>
+          <button type="button" class="btn btn-laurent" style="margin-top:0; font-size:1rem;" onclick="copyAcdBankEntries(this)">📋 Copier toutes les écritures (8 colonnes)</button>
 
           <div style="overflow-x:auto; max-height:380px; margin-top:12px;">
             <table class="acd-preview-table">
@@ -1078,7 +1341,7 @@
       <!-- SOUS-ONGLET 9B : INTÉGRATION FACTURES FOURNISSEURS (ACD + BROTHER + DRIVE) -->
       <div id="cSub-factures" style="display:none;">
         <div class="card">
-          <div class="card-title" style="color:#ffcc80;">
+          <div class="card-title" style="color:#fdba74;">
             <span>🧾 Factures d'achat & Classement Auto (ACD)</span>
           </div>
 
@@ -1101,17 +1364,17 @@
           <input type="file" id="fileComptaInvPdf" accept="application/pdf,image/*" multiple onchange="handleComptaInvoiceUpload(this)">
           <input type="file" id="camComptaInv" accept="image/*" capture="environment" onchange="handleComptaInvoiceUpload(this)">
 
-          <div id="loaderComptaInv" class="loader" style="color:#ffcc80;">🔍 Analyse comptable ACD (ventilation, TVA, Autodoc, doublons)...</div>
+          <div id="loaderComptaInv" class="loader" style="color:#fdba74;">🔍 Analyse comptable ACD (ventilation, TVA, Autodoc, doublons)...</div>
         </div>
 
         <div id="comptaInvoicesQueue"></div>
 
-        <div id="comptaInvExportSection" class="card" style="display:none; border:2px solid #66bb6a;">
-          <div class="card-title" style="color:#81c784;">
+        <div id="comptaInvExportSection" class="card" style="display:none; border:1.5px solid #4ade80;">
+          <div class="card-title" style="color:#4ade80;">
             <span>✅ Écritures d'achats validées (<span id="comptaInvLinesCount">0</span> lignes)</span>
           </div>
 
-          <button type="button" class="btn btn-laurent" style="margin-top:0; font-size:1.02rem;" onclick="copyComptaInvoiceEntries(this)">
+          <button type="button" class="btn btn-laurent" style="margin-top:0; font-size:1rem;" onclick="copyComptaInvoiceEntries(this)">
             📋 Copier toutes les écritures (8 colonnes)
           </button>
           <button type="button" class="btn btn-secondary btn-small" onclick="clearComptaInvoiceExportList()">🗑️ Vider la liste après collage dans ACD</button>
@@ -1139,18 +1402,18 @@
       <!-- SOUS-ONGLET 9C : PLAN COMPTABLE ACD -->
       <div id="cSub-plan" style="display:none;">
         <div class="card">
-          <div class="card-title" style="color:#ffcc80;">
+          <div class="card-title" style="color:#fdba74;">
             <span>📒 Plan Comptable ACD — SAS Garage MATEO</span>
           </div>
 
-          <div class="drop-zone-xlsx" style="border-color:#ff9800;" onclick="document.getElementById('filePlanComptablePdf').click()">
+          <div class="drop-zone-xlsx" style="border-color:rgba(251,146,60,0.65);" onclick="document.getElementById('filePlanComptablePdf').click()">
             <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📄</span>
-            <strong style="color:#ffcc80;">Importer / Mettre à jour « Plan comptable.pdf » (ACD)</strong>
+            <strong style="color:#fdba74;">Importer / Mettre à jour « Plan comptable.pdf » (ACD)</strong>
             <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">Extrait automatiquement tous les comptes Clients, Fournisseurs et Généraux vers Google Sheets</div>
           </div>
           <input type="file" id="filePlanComptablePdf" accept="application/pdf" onchange="handlePlanComptablePdf(this)">
 
-          <div id="loaderPlanPdf" class="loader" style="color:#ffcc80;">⏳ Lecture des pages du Plan Comptable ACD...</div>
+          <div id="loaderPlanPdf" class="loader" style="color:#fdba74;">⏳ Lecture des pages du Plan Comptable ACD...</div>
 
           <div class="memo-status-bar">
             <span id="acdPlanStatus">⏳ Chargement du plan comptable...</span>
@@ -1301,7 +1564,7 @@
       <button id="btnBackFromTarifs" class="btn-back" style="display:none;" onclick="showLaurentMenu()">← Retour au menu</button>
 
       <div class="card">
-        <div class="card-title" style="color:#81c784;">
+        <div class="card-title" style="color:#4ade80;">
           <span>🔍 Recherche de tarif & gain pièce</span>
         </div>
         <input type="text" id="tarifSearchInput" placeholder="Tape une référence ou un nom (ex : phare, batterie, 6005...)" oninput="filterTarifsAndGain()">
@@ -1345,7 +1608,7 @@
         <button type="button" class="btn btn-urssaf" onclick="toggleUrssafPanel()">🏛️ Déclaration mensuelle URSSAF</button>
 
         <div id="urssafPanel" class="urssaf-card">
-          <div style="font-weight:800; color:#4fc3f7; font-size:0.95rem; margin-bottom:4px;">🏛️ Montants encaissés à déclarer à l'URSSAF</div>
+          <div style="font-weight:800; color:#38bdf8; font-size:0.95rem; margin-bottom:4px;">🏛️ Montants encaissés à déclarer à l'URSSAF</div>
           <div style="font-size:0.76rem; color:var(--muted);" id="urssafSubtitle">Calculé sur les factures encaissées sur le mois</div>
 
           <div class="urssaf-box">
@@ -1381,21 +1644,21 @@
     <!-- ONGLET 5 : ENTREPRISE VIGNE (TVA / RÉCOLTE / PHYTO / VEND.) -->
     <!-- ========================================================= -->
     <div id="tab-renta-vigne" class="tab-content">
-      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom:12px;">
-        <button type="button" id="vSubBtn-compta" class="btn btn-secondary btn-small" style="margin:0; border:2px solid #ce93d8;" onclick="switchVigneSubTab('compta')">📊 Compta & TVA</button>
-        <button type="button" id="vSubBtn-phyto" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchVigneSubTab('phyto')">🧪 Phytoviti & Stock</button>
-        <button type="button" id="vSubBtn-vend" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchVigneSubTab('vend')">🍇 Vendanges</button>
+      <div class="pill-tabs">
+        <button type="button" id="vSubBtn-compta" class="pill-tab-btn active" onclick="switchVigneSubTab('compta')">📊 Compta & TVA</button>
+        <button type="button" id="vSubBtn-phyto" class="pill-tab-btn" onclick="switchVigneSubTab('phyto')">🧪 Phytoviti & Stock</button>
+        <button type="button" id="vSubBtn-vend" class="pill-tab-btn" onclick="switchVigneSubTab('vend')">🍇 Vendanges</button>
       </div>
 
       <div id="vSub-compta">
         <div class="card">
-          <div class="card-title" style="color:#ce93d8;">
+          <div class="card-title" style="color:#c084fc;">
             <span>🍇 Comptabilité & Fiscalité — Entreprise Vigne</span>
           </div>
 
           <div class="drop-zone-xlsx vigne" onclick="document.getElementById('filePennylaneVigne').click()">
             <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📥</span>
-            <strong style="color:#ce93d8;">Ajouter / Mettre à jour les exports Pennylane (.xlsx)</strong>
+            <strong style="color:#c084fc;">Ajouter / Mettre à jour les exports Pennylane (.xlsx)</strong>
             <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Fusion automatique dans la mémoire partagée</div>
           </div>
           <input type="file" id="filePennylaneVigne" accept=".xlsx,.xls,.csv" multiple onchange="handlePennylaneUpload(this, 'vigne')">
@@ -1407,14 +1670,14 @@
           <div id="vigneLoadedBadges" class="file-badges"></div>
         </div>
 
-        <div id="vigneTvaSection" class="card" style="display:none; border:1px solid #8e24aa;">
-          <div class="card-title" style="color:#e1bee7;">
+        <div id="vigneTvaSection" class="card" style="display:none; border-color:rgba(192,132,252,0.45);">
+          <div class="card-title" style="color:#e9d5ff;">
             <span>1️⃣ Déclaration annuelle TVA (Janvier → Décembre)</span>
           </div>
           <label style="margin-top:0;">Année civile de déclaration CA12</label>
           <select id="vigneTvaYearSelect" onchange="computeAnnualVigneTVA()"></select>
 
-          <div class="pnl-section-title" style="color:#e1bee7;">Bases Hors Taxes à déclarer</div>
+          <div class="pnl-section-title" style="color:#e9d5ff;">Bases Hors Taxes à déclarer</div>
           <div class="tva-box">
             <div>
               <div style="font-size:0.8rem; color:#fff; font-weight:700;">Ventes taxables (5,5 % / 20 %)</div>
@@ -1437,10 +1700,10 @@
             </div>
           </div>
 
-          <div class="pnl-section-title" style="color:#e1bee7; margin-top:12px;">Calcul TVA annuelle</div>
+          <div class="pnl-section-title" style="color:#e9d5ff; margin-top:12px;">Calcul TVA annuelle</div>
           <div class="pnl-line"><span>TVA brute collectée sur ventes</span><strong id="tvaCollecteeVal" style="color:#fff;">0 €</strong></div>
-          <div class="pnl-line"><span>TVA déductible sur biens (factures)</span><strong id="tvaDedBiensVal" style="color:#81c784;">- 0 €</strong></div>
-          <div class="pnl-line"><span>TVA déductible sur services (payés)</span><strong id="tvaDedServVal" style="color:#81c784;">- 0 €</strong></div>
+          <div class="pnl-line"><span>TVA déductible sur biens (factures)</span><strong id="tvaDedBiensVal" style="color:#4ade80;">- 0 €</strong></div>
+          <div class="pnl-line"><span>TVA déductible sur services (payés)</span><strong id="tvaDedServVal" style="color:#4ade80;">- 0 €</strong></div>
           <div class="pnl-line sub" id="tvaDedAttenteLine" style="display:none;">
             <span>↳ TVA sur services non encore payés (reportée)</span><span id="tvaDedAttenteVal">0 €</span>
           </div>
@@ -1452,8 +1715,8 @@
           </div>
         </div>
 
-        <div id="vigneRecolteSection" class="card" style="display:none; border:1px solid #66bb6a;">
-          <div class="card-title" style="color:#81c784;">
+        <div id="vigneRecolteSection" class="card" style="display:none; border-color:rgba(74,222,128,0.45);">
+          <div class="card-title" style="color:#4ade80;">
             <span>2️⃣ Rentabilité des Vendanges (Campagne Oct. → Sept.)</span>
           </div>
           <div style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">
@@ -1469,8 +1732,8 @@
 
           <div id="vignePnlBody" style="margin-top:10px;"></div>
 
-          <div style="margin-top:14px; padding:12px; background:#0c222b; border:1px solid #2b5869; border-radius:10px;">
-            <div class="pnl-section-title" style="margin-top:0; color:#ce93d8;">📏 Plafond Régime Micro-BA (Moyenne 3 ans ≤ 120 000 € HT)</div>
+          <div style="margin-top:14px; padding:12px; background:var(--surface); border:1px solid var(--border); border-radius:14px;">
+            <div class="pnl-section-title" style="margin-top:0; color:#c084fc;">📏 Plafond Régime Micro-BA (Moyenne 3 ans ≤ 120 000 € HT)</div>
             <div class="row2" style="margin-bottom:8px;">
               <div>
                 <label style="margin-top:0;">Recettes HT 2024 (€)</label>
@@ -1488,7 +1751,7 @@
 
       <div id="vSub-phyto" style="display:none;">
         <div class="card">
-          <div class="card-title" style="color:#81c784;">
+          <div class="card-title" style="color:#4ade80;">
             <span>📋 À saisir sur Phytoviti (Carnet de Laurent)</span>
             <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="loadVigneAllData()">🔄</button>
           </div>
@@ -1498,7 +1761,7 @@
         </div>
 
         <div class="card">
-          <div class="card-title" style="color:#ce93d8;">
+          <div class="card-title" style="color:#c084fc;">
             <span>📦 Entrée Stock Phyto (BL / Facture fournisseur)</span>
           </div>
           <div class="scan-grid">
@@ -1515,7 +1778,7 @@
           </div>
           <input type="file" id="camPhytoBL" accept="image/*" capture="environment" onchange="handlePhytoBLFile(this)">
           <input type="file" id="galPhytoBL" accept="image/*,application/pdf" onchange="handlePhytoBLFile(this)">
-          <div id="loaderPhytoBL" class="loader" style="color:#ce93d8;">🧪 Analyse des produits, AMM et usages Phytoviti...</div>
+          <div id="loaderPhytoBL" class="loader" style="color:#c084fc;">🧪 Analyse des produits, AMM et usages Phytoviti...</div>
 
           <div id="resultPhytoBL" style="display:none; margin-top:10px;">
             <label>Fournisseur</label>
@@ -1536,7 +1799,7 @@
 
       <div id="vSub-vend" style="display:none;">
         <div class="card">
-          <div class="card-title" style="color:#ce93d8;">
+          <div class="card-title" style="color:#c084fc;">
             <span>⏱️ Pointeuse Vendanges (1 clic = heure enregistrée)</span>
           </div>
           <div class="row2">
@@ -1593,7 +1856,7 @@
           </div>
 
           <label>Parcelles vendangées aujourd'hui</label>
-          <div id="vendParcellesBox" style="max-height:170px; overflow-y:auto; background:#0c222b; padding:8px; border-radius:8px; border:1px solid #2b5869;"></div>
+          <div id="vendParcellesBox" style="max-height:170px; overflow-y:auto; background:var(--surface); padding:8px; border-radius:12px; border:1px solid var(--border);"></div>
 
           <label>Équipe / Personnes présentes</label>
           <input type="text" id="vendEquipe" placeholder="Ex: Laurent, Charlotte, Beau-père">
@@ -1602,7 +1865,7 @@
         </div>
 
         <div class="card">
-          <div class="card-title" style="color:#81c784;">
+          <div class="card-title" style="color:#4ade80;">
             <span>📅 Historique des journées de vendanges</span>
           </div>
           <div id="vendHistoriqueList"></div>
@@ -1614,19 +1877,19 @@
     <!-- ONGLET 6 : ACCUEIL LAURENT (MENU À 3 CHOIX)               -->
     <!-- ========================================================= -->
     <div id="tab-laurent-home" class="tab-content">
-      <div class="choice-card green" onclick="openLaurentEstimation()">
+      <div class="choice-card" onclick="openLaurentEstimation()">
         <span class="icon">🚜</span>
         <h3>Estimation d'OR (Dépannage)</h3>
         <p>Prendre en photo le recto et le verso pour estimer le montant client et envoyer à Charlie</p>
       </div>
 
-      <div class="choice-card purple" onclick="openLaurentCarnetVigne()">
+      <div class="choice-card" onclick="openLaurentCarnetVigne()">
         <span class="icon">🍇</span>
         <h3>Carnet Vigne (Phytoviti)</h3>
         <p>Noter les travaux viticoles ou les traitements effectués par parcelle</p>
       </div>
 
-      <div class="choice-card gold" onclick="openLaurentTarifs()">
+      <div class="choice-card" onclick="openLaurentTarifs()">
         <span class="icon">🔍</span>
         <h3>Recherche de prix & gain</h3>
         <p>Vérifier le prix de vente d'une pièce et calculer le gain net après achat et charges</p>
@@ -1640,7 +1903,7 @@
       <button class="btn-back" onclick="showLaurentMenu()">← Retour au menu</button>
 
       <div class="card">
-        <div class="card-title" style="color:#ce93d8;">
+        <div class="card-title" style="color:#c084fc;">
           <span>🍇 Noter une intervention à la vigne</span>
         </div>
 
@@ -1658,8 +1921,8 @@
           </div>
         </div>
 
-        <label>Parcelle(s) concernée(s) — Surface totale : <strong id="lvSurfaceTot" style="color:#81c784;">0,00 ha</strong></label>
-        <div id="lvParcellesList" style="max-height:190px; overflow-y:auto; background:#0c222b; padding:8px; border-radius:8px; border:1px solid #2b5869;"></div>
+        <label>Parcelle(s) concernée(s) — Surface totale : <strong id="lvSurfaceTot" style="color:#4ade80;">0,00 ha</strong></label>
+        <div id="lvParcellesList" style="max-height:190px; overflow-y:auto; background:var(--surface); padding:8px; border-radius:12px; border:1px solid var(--border);"></div>
 
         <div id="lvBlocTravail">
           <label>Nature du travail</label>
@@ -1689,7 +1952,7 @@
             </div>
             <div>
               <label>Dose calculée / ha</label>
-              <input type="text" id="lvDoseHaDisplay" readonly style="color:#81c784; font-weight:700;">
+              <input type="text" id="lvDoseHaDisplay" readonly style="color:#4ade80; font-weight:700;">
             </div>
           </div>
         </div>
@@ -1708,7 +1971,7 @@
       <button class="btn-back" onclick="showLaurentMenu()">← Retour au menu</button>
 
       <div class="card">
-        <div class="card-title" style="color:#81c784;">
+        <div class="card-title" style="color:#4ade80;">
           <span>🚜 Estimer un OR (Recto + Verso)</span>
         </div>
 
@@ -1727,7 +1990,7 @@
         <input type="file" id="camLaurentRecto" accept="image/*" capture="environment" onchange="handleLaurentRecto(this)">
         <input type="file" id="camLaurentVerso" accept="image/*" capture="environment" onchange="handleLaurentVerso(this)">
 
-        <div id="loaderLaurentEst" class="loader" style="color:#81c784;">🪄 Analyse de la photo en cours...</div>
+        <div id="loaderLaurentEst" class="loader" style="color:#4ade80;">🪄 Analyse de la photo en cours...</div>
 
         <div style="margin-top:10px;">
           <div class="row2">
@@ -1775,17 +2038,17 @@
     <!-- ONGLET 8 : GARAGE MATEO (SCAN OR + RÉCEPTION + BL + COCKPIT) -->
     <!-- ========================================================= -->
     <div id="tab-garage" class="tab-content">
-      <div id="garageSubNav" style="display:grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom:12px;">
-        <button type="button" id="gSubBtn-scanor" class="btn btn-secondary btn-small" style="margin:0; border:2px solid #4fc3f7; color:#4fc3f7;" onclick="switchGarageSubTab('scanor')">📷 Scan OR & Facture</button>
-        <button type="button" id="gSubBtn-reception" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchGarageSubTab('reception')">🚗 Réception Véhicule</button>
-        <button type="button" id="gSubBtn-bl" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchGarageSubTab('bl')">📦 BL / Factures EBP</button>
-        <button type="button" id="gSubBtn-cockpit" class="btn btn-secondary btn-small" style="margin:0;" onclick="switchGarageSubTab('cockpit')">🔧 Cockpit Live</button>
+      <div id="garageSubNav" class="pill-tabs">
+        <button type="button" id="gSubBtn-scanor" class="pill-tab-btn active" onclick="switchGarageSubTab('scanor')">📷 Scan OR</button>
+        <button type="button" id="gSubBtn-reception" class="pill-tab-btn" onclick="switchGarageSubTab('reception')">🚗 Réception</button>
+        <button type="button" id="gSubBtn-bl" class="pill-tab-btn" onclick="switchGarageSubTab('bl')">📦 BL EBP</button>
+        <button type="button" id="gSubBtn-cockpit" class="pill-tab-btn" onclick="switchGarageSubTab('cockpit')">🔧 Cockpit</button>
       </div>
 
       <!-- SOUS-ONGLET 8A : SCAN OR PAPIER -->
       <div id="gSub-scanor">
         <div class="card">
-          <div class="card-title" style="color:#4fc3f7;">
+          <div class="card-title" style="color:#38bdf8;">
             <span>📷 Scan OR Papier — Contrôle & Facturation EBP</span>
           </div>
           <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
@@ -1810,16 +2073,16 @@
           <button type="button" class="btn btn-garage" id="btnLaunchGarageOrScan" onclick="runGaragePaperOrAnalysis()">
             🪄 Analyser l'OR (Contrôle oublis + Texte EBP)
           </button>
-          <div id="loaderGarageOrScan" class="loader" style="color:#4fc3f7;">🔍 Lecture de l'OR, contrôle des travaux demandés et mise en forme EBP...</div>
+          <div id="loaderGarageOrScan" class="loader" style="color:#38bdf8;">🔍 Lecture de l'OR, contrôle des travaux demandés et mise en forme EBP...</div>
         </div>
 
-        <div id="resultGarageOrScan" class="card" style="display:none; border:2px solid #4fc3f7;">
-          <div class="card-title" style="color:#81c784;">
+        <div id="resultGarageOrScan" class="card" style="display:none; border:1.5px solid #38bdf8;">
+          <div class="card-title" style="color:#4ade80;">
             <span>✅ Résultat de l'analyse OR</span>
           </div>
 
           <div id="gOrOublisBox" style="display:none; animation:none;" class="ck-alert-banner"></div>
-          <div id="gOrReceptionMatchBox" style="display:none; background:#103b52; border:1px solid #4fc3f7; border-radius:10px; padding:10px; margin-bottom:10px; font-size:0.82rem;"></div>
+          <div id="gOrReceptionMatchBox" style="display:none; background:rgba(14,165,233,0.14); border:1px solid rgba(56,189,248,0.45); border-radius:12px; padding:10px; margin-bottom:10px; font-size:0.82rem;"></div>
 
           <div class="row3" style="margin-top:0;">
             <div>
@@ -1850,7 +2113,7 @@
             </div>
           </div>
 
-          <label style="color:#81c784;">✨ Compte-rendu travaux mis en forme pour EBP</label>
+          <label style="color:#4ade80;">✨ Compte-rendu travaux mis en forme pour EBP</label>
           <div class="copy-group">
             <textarea id="gOrTexteFacture" oninput="autoResizeTextarea(this)"></textarea>
             <button type="button" class="btn-copy-cell" onclick="copyField('gOrTexteFacture', this)">📋</button>
@@ -1858,7 +2121,7 @@
           <button type="button" class="btn btn-laurent btn-small" onclick="copyField('gOrTexteFacture', this)">📋 Copier le texte travaux pour EBP</button>
 
           <div id="gOrAPrevoirSection" style="margin-top:10px;">
-            <label style="color:#ffcc80;">⚠️ Observations / Travaux à prévoir (à noter sur facture)</label>
+            <label style="color:#fdba74;">⚠️ Observations / Travaux à prévoir (à noter sur facture)</label>
             <div class="copy-group">
               <textarea id="gOrAPrevoir" style="min-height:60px;" oninput="autoResizeTextarea(this)"></textarea>
               <button type="button" class="btn-copy-cell" onclick="copyField('gOrAPrevoir', this)">📋</button>
@@ -1866,7 +2129,7 @@
           </div>
 
           <div class="verso-section">
-            <div class="card-title" style="color:#4fc3f7; margin-bottom:6px;">
+            <div class="card-title" style="color:#38bdf8; margin-bottom:6px;">
               <span>🔩 Pièces & consommables notés par le mécanicien</span>
             </div>
             <div id="gOrPiecesList"></div>
@@ -1879,7 +2142,7 @@
       <!-- SOUS-ONGLET 8B : RÉCEPTION VÉHICULE EXPRESS -->
       <div id="gSub-reception" style="display:none;">
         <div class="card">
-          <div class="card-title" style="color:#81c784;">
+          <div class="card-title" style="color:#4ade80;">
             <span>🚗 Tour du véhicule — Réception Express</span>
           </div>
           <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
@@ -1908,17 +2171,17 @@
             </div>
           </div>
 
-          <div style="background:#0c222b; border:1px solid #2b5869; border-radius:10px; padding:10px; margin-top:10px;">
-            <label style="margin-top:0; color:#4fc3f7;">🛡️ Validité du Contrôle Technique (Vignette pare-brise)</label>
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px; margin-top:10px;">
+            <label style="margin-top:0; color:#38bdf8;">🛡️ Validité du Contrôle Technique (Vignette pare-brise)</label>
             <div class="row2" style="align-items:center;">
               <input type="month" id="recCtDate" onchange="checkRecCtAlert()">
               <div id="recCtBadge" style="font-size:0.8rem; font-weight:700; color:var(--muted);">Sélectionner mois/année</div>
             </div>
           </div>
 
-          <div style="background:#0c222b; border:1px solid #2b5869; border-radius:10px; padding:10px; margin-top:10px;">
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px; margin-top:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="font-size:0.84rem; color:#4fc3f7;">🛞 Pneumatiques (Dimensions & Usure)</strong>
+              <strong style="font-size:0.84rem; color:#38bdf8;">🛞 Pneumatiques (Dimensions & Usure)</strong>
               <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0; padding:4px 8px; font-size:0.74rem;" onclick="copyFrontTiresToRear()">= Idem AV à l'AR</button>
             </div>
 
@@ -1954,15 +2217,15 @@
           </div>
 
           <label>🔍 Tour carrosserie / Remarques visuelles (cocher si impact/rayure)</label>
-          <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; background:#0c222b; padding:10px; border-radius:10px; border:1px solid #2b5869; font-size:0.8rem;">
+          <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; background:var(--surface); padding:10px; border-radius:12px; border:1px solid var(--border); font-size:0.8rem;">
             <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fff;"><input type="checkbox" class="rec-carro-chk" value="Pare-chocs AV" style="width:auto;"> Pare-chocs AV</label>
             <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fff;"><input type="checkbox" class="rec-carro-chk" value="Pare-chocs AR" style="width:auto;"> Pare-chocs AR</label>
             <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fff;"><input type="checkbox" class="rec-carro-chk" value="Côté Gauche" style="width:auto;"> Côté Gauche</label>
             <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fff;"><input type="checkbox" class="rec-carro-chk" value="Côté Droit" style="width:auto;"> Côté Droit</label>
             <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fff;"><input type="checkbox" class="rec-carro-chk" value="Jantes frottées" style="width:auto;"> Jantes frottées</label>
             <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fff;"><input type="checkbox" class="rec-carro-chk" value="Pare-brise / Optiques" style="width:auto;"> Pare-brise / Optiques</label>
-            <label style="margin:0; display:flex; align-items:center; gap:6px; color:#ffcc80;"><input type="checkbox" class="rec-carro-chk" value="Voyant tableau de bord" style="width:auto;"> Voyant tableau bord</label>
-            <label style="margin:0; display:flex; align-items:center; gap:6px; color:#81c784;"><input type="checkbox" class="rec-carro-chk" value="Écrou antivol repéré" style="width:auto;"> Écrou antivol OK</label>
+            <label style="margin:0; display:flex; align-items:center; gap:6px; color:#fdba74;"><input type="checkbox" class="rec-carro-chk" value="Voyant tableau de bord" style="width:auto;"> Voyant tableau bord</label>
+            <label style="margin:0; display:flex; align-items:center; gap:6px; color:#4ade80;"><input type="checkbox" class="rec-carro-chk" value="Écrou antivol repéré" style="width:auto;"> Écrou antivol OK</label>
           </div>
 
           <label>Notes complémentaires (emplacement écrou antivol, rayure précise...)</label>
@@ -1998,10 +2261,10 @@
         <input type="file" id="camGarage" accept="image/*" capture="environment" onchange="handleGarageFile(this)">
         <input type="file" id="galGarage" accept="image/*,application/pdf" onchange="handleGarageFile(this)">
 
-        <div id="loaderGarage" class="loader" style="color:#4fc3f7;">🔧 Lecture du BL / Facture Garage MATEO...</div>
+        <div id="loaderGarage" class="loader" style="color:#38bdf8;">🔧 Lecture du BL / Facture Garage MATEO...</div>
 
         <div id="resultGarage" class="card" style="display:none;">
-          <div class="card-title" style="color:#4fc3f7;">
+          <div class="card-title" style="color:#38bdf8;">
             <span>🔧 Pièces Garage MATEO (EBP)</span>
           </div>
           <label>Fournisseur détecté</label>
@@ -2027,7 +2290,7 @@
           </div>
         </div>
 
-        <div id="ckLoader" class="loader" style="color:#4fc3f7;">🔧 Chargement du Cockpit Atelier...</div>
+        <div id="ckLoader" class="loader" style="color:#38bdf8;">🔧 Chargement du Cockpit Atelier...</div>
 
         <div id="ckVueAccueil" style="display:none;">
           <div id="ckZoneUrgences"></div>
@@ -2059,12 +2322,12 @@
   <!-- MODAL FICHE MÉCANICIEN (COCKPIT GARAGE) -->
   <div class="ck-modal-overlay" id="ckModalAtelier">
     <div class="ck-modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2b5869; padding-bottom:10px; gap:8px;">
-        <h3 id="ckModTitre" style="margin:0; font-size:1.05rem; color:#4fc3f7;"></h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; gap:8px;">
+        <h3 id="ckModTitre" style="margin:0; font-size:1.05rem; color:#38bdf8;"></h3>
         <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="fermerModalCockpit()">✕ Fermer</button>
       </div>
       <p id="ckModSousTitre" style="color:var(--muted); margin:6px 0 12px 0; font-size:0.84rem; font-weight:600;"></p>
-      <div id="ckModAlerteRetour" style="display:none; padding:10px; border-radius:8px; margin-bottom:12px; font-weight:700; font-size:0.86rem;"></div>
+      <div id="ckModAlerteRetour" style="display:none; padding:10px; border-radius:10px; margin-bottom:12px; font-weight:700; font-size:0.86rem;"></div>
 
       <div class="card-title" style="color:#fff; margin-top:8px;">1. Points obligatoires à contrôler / réaliser :</div>
       <div id="ckModChecklist"></div>
@@ -2080,7 +2343,7 @@
         <button type="button" class="btn btn-laurent" id="ckBtnTerminerOR" onclick="enregistrerTravailCockpit(true)">✅ TERMINER</button>
       </div>
 
-      <div style="background:#261215; border:1px solid #ef4444; padding:12px; border-radius:10px; margin-top:14px;">
+      <div style="background:rgba(69,10,10,0.65); border:1px solid #ef4444; padding:12px; border-radius:14px; margin-top:14px;">
         <div style="font-weight:700; color:#fecaca; font-size:0.86rem; margin-bottom:6px;">⚠️ Anomalie urgente à chiffrer (Pneus, freins, sécurité...) :</div>
         <button type="button" class="btn btn-warning btn-small" style="margin-top:0; margin-bottom:6px;" id="ckBtnMicroUrgence" onclick="toggleCockpitDictee('ckModUrgenceTexte', 'ckBtnMicroUrgence')">🎤 Dicter l'urgence pour l'accueil</button>
         <textarea id="ckModUrgenceTexte" rows="2" placeholder="Ex: Pneus AV au témoin 205/55 R16 91V, danger..."></textarea>
@@ -2181,7 +2444,7 @@
       sessionStorage.setItem("cfm_pin", pinBuffer);
       unlockApp(res.user, res.status);
     } catch (e) {
-      errEl.style.color = "#ff8a80";
+      errEl.style.color = "#fca5a5";
       errEl.innerText = "❌ Code incorrect";
       pinBuffer = "";
       updatePinDots();
@@ -2215,7 +2478,7 @@
       document.getElementById("switchActivityBadge").style.display = "none";
       nav.style.display = "none";
       switchTab("garage");
-      document.getElementById("garageSubNav").style.display = "grid";
+      document.getElementById("garageSubNav").style.display = "flex";
       document.getElementById("cockpitTopBar").style.display = "block";
     }
     updateUI(status);
@@ -2496,8 +2759,8 @@
 
       document.getElementById(boxId).innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; margin-bottom:6px;">
-          <span>TTC à encaisser : <strong>${ttc.toFixed(2)} €</strong> (dont TVA ${tva.toFixed(2)} €)</span>
-          <span class="ck-tag" style="background:${isPaid ? '#143d22' : '#3b2a0c'}; color:${isPaid ? '#81c784' : '#f5b027'};">
+          <span>TTC à encaisser : <strong>${ttc.toFixed(2)} €</strong> (TVA ${tva.toFixed(2)} €)</span>
+          <span class="ck-tag" style="background:${isPaid ? 'rgba(34,197,94,0.2)' : 'rgba(245,158,11,0.2)'}; color:${isPaid ? '#86efac' : '#fcd34d'};">
             ${isPaid ? '✅ Encaissé le ' + rec.datePaiement : '⏳ En attente'}
           </span>
         </div>
@@ -2524,11 +2787,10 @@
       }
     });
 
-    let tvaDed = 0, htDep = 0;
+    let tvaDed = 0;
     (SCI_DATA.depenses || []).forEach(d => {
       if (d.trimestre === trim && d.date.endsWith(yearStr)) {
         tvaDed += d.tva;
-        htDep += d.ht;
       }
     });
 
@@ -2536,10 +2798,10 @@
     document.getElementById("sciTvaSummaryBox").innerHTML = `
       <div class="pnl-line"><span>Loyers HT encaissés (${trim} ${yearStr})</span><strong>${formatEur(htColl)}</strong></div>
       <div class="pnl-line"><span>TVA collectée (20 %)</span><strong>${formatEur(tvaColl)}</strong></div>
-      <div class="pnl-line"><span>TVA déductible sur factures SCI (${trim})</span><strong style="color:#81c784;">- ${formatEur(tvaDed)}</strong></div>
-      <div class="total-banner" style="margin-top:10px; padding:10px; border-color:${netTva > 0 ? '#ff8a80' : '#81c784'};">
+      <div class="pnl-line"><span>TVA déductible sur factures SCI (${trim})</span><strong style="color:#4ade80;">- ${formatEur(tvaDed)}</strong></div>
+      <div class="total-banner" style="margin-top:10px; padding:12px; border-color:${netTva > 0 ? '#f87171' : '#4ade80'};">
         <div class="lbl">${netTva > 0 ? 'TVA trimestrielle à payer (CA3)' : 'Crédit de TVA trimestriel'}</div>
-        <div class="amount" style="font-size:1.5rem; color:${netTva > 0 ? '#ff8a80' : '#81c784'};">${Math.abs(netTva)} €</div>
+        <div class="amount" style="font-size:1.55rem; color:${netTva > 0 ? '#f87171' : '#4ade80'};">${Math.abs(netTva)} €</div>
       </div>
     `;
 
@@ -2547,7 +2809,7 @@
     expEl.innerHTML = (SCI_DATA.depenses || []).slice(0, 15).map(d => `
       <div class="pnl-line" style="font-size:0.82rem;">
         <span><b>${d.date}</b> • ${d.libelle} <span style="color:var(--muted);">(${d.trimestre})</span></span>
-        <span>${d.ttc.toFixed(2)} € <span style="color:#81c784;">(TVA ${d.tva.toFixed(2)} €)</span></span>
+        <span>${d.ttc.toFixed(2)} € <span style="color:#4ade80;">(TVA ${d.tva.toFixed(2)} €)</span></span>
       </div>
     `).join("");
   }
@@ -2598,9 +2860,7 @@
   function switchImmoSubTab(sub) {
     ["40B", "40T", "CLOS", "CHALET"].forEach(k => {
       document.getElementById("iSub-" + k).style.display = (k === sub) ? "block" : "none";
-      const btn = document.getElementById("iSubBtn-" + k);
-      btn.style.border = (k === sub) ? "2px solid var(--accent)" : "1px solid #2b5869";
-      btn.style.color = (k === sub) ? "var(--accent)" : "#fff";
+      document.getElementById("iSubBtn-" + k).classList.toggle("active", k === sub);
     });
     document.getElementById("immoReelFiscalCard").style.display = (sub === "40T" || sub === "CLOS" || sub === "CHALET") ? "block" : "none";
     if (sub === "40T" || sub === "CLOS" || sub === "CHALET") {
@@ -2618,7 +2878,7 @@
       renderSolaire40B();
       renderImmoLongueDuree("40T");
       renderImmoLongueDuree("CLOS");
-      renderImmoReelFiscal();
+      renderImmoExpensesHistory();
       renderChaletUI();
     } catch (e) { console.error(e); }
   }
@@ -2636,17 +2896,17 @@
       <div class="pnl-line"><span>Production totale Enphase</span><strong>${totProd} kWh</strong></div>
       <div class="pnl-line"><span>Autoconsommation directe + Marstek</span><strong>${totAuto} kWh (dont ${totMarstek} kWh batteries)</strong></div>
       <div class="pnl-line"><span>Surplus revendu réseau</span><strong>${totRev} kWh</strong></div>
-      <div class="pnl-line"><span>Économies + Revente cumulées</span><strong style="color:#81c784;">+ ${formatEur(totGain)}</strong></div>
-      <div class="pnl-line"><span>Mensualités crédit cumulées</span><span style="color:#ff8a80;">- ${formatEur(totCredit)}</span></div>
+      <div class="pnl-line"><span>Économies + Revente cumulées</span><strong style="color:#4ade80;">+ ${formatEur(totGain)}</strong></div>
+      <div class="pnl-line"><span>Mensualités crédit cumulées</span><span style="color:#f87171;">- ${formatEur(totCredit)}</span></div>
       <div class="pnl-line total">
-        <span>Solde net opérationnel (hors amort. initial)</span>
-        <span style="color:${bilanNet >= 0 ? '#81c784' : '#ffcc80'};">${bilanNet >= 0 ? '+' : ''}${formatEur(bilanNet)}</span>
+        <span>Solde net opérationnel</span>
+        <span style="color:${bilanNet >= 0 ? '#4ade80' : '#fdba74'};">${bilanNet >= 0 ? '+' : ''}${formatEur(bilanNet)}</span>
       </div>
       <div style="margin-top:10px;">
         ${list.slice(0, 6).map(s => `
           <div class="pnl-line" style="font-size:0.8rem;">
             <span><b>${s.ym}</b> • Prod ${s.prodKwh} kWh • Marstek ${s.marstekKwh} kWh</span>
-            <span style="color:${s.netEur >= 0 ? '#81c784' : '#ff8a80'};">${s.netEur >= 0 ? '+' : ''}${s.netEur.toFixed(2)} €</span>
+            <span style="color:${s.netEur >= 0 ? '#4ade80' : '#f87171'};">${s.netEur >= 0 ? '+' : ''}${s.netEur.toFixed(2)} €</span>
           </div>
         `).join("")}
       </div>
@@ -2720,7 +2980,7 @@
       const isPaid = rec && rec.statut === "ENCAISSÉ";
 
       html += `
-        <div class="or-list-item" style="border-left-color:${isPaid ? '#66bb6a' : '#f5b027'}; padding:8px 10px;">
+        <div class="or-list-item" style="border-left-color:${isPaid ? '#4ade80' : '#f5b027'}; padding:9px 11px;">
           <div style="flex:1;">
             <div class="top-line" style="font-size:0.88rem;">${MONTH_NAMES[mStr]} ${year}</div>
             <div class="sub-line">
@@ -2730,11 +2990,11 @@
             </div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-del" style="background:${isPaid ? '#265363' : 'var(--ok)'};"
+            <button type="button" class="btn-del" style="background:${isPaid ? '#1e4456' : 'var(--ok)'};"
               onclick="toggleImmoMonthPaid('${bien}', '${ym}', ${!isPaid})">
               ${isPaid ? '↩️' : '✅ Encaissé'}
             </button>
-            ${isPaid ? `<button type="button" class="btn-del" style="background:var(--accent); color:#0a1d24;" onclick="generateQuittancePDF('${bien}', '${ym}')">📄 Quittance</button>` : ''}
+            ${isPaid ? `<button type="button" class="btn-del" style="background:var(--accent); color:#08141c;" onclick="generateQuittancePDF('${bien}', '${ym}')">📄 Quittance</button>` : ''}
           </div>
         </div>
       `;
@@ -2755,7 +3015,6 @@
         payload: { bien, ym, locataire, loyerHc, charges, cafRecue, paid }
       });
       renderImmoLongueDuree(bien);
-      renderImmoReelFiscal();
     } catch (e) { alert("Erreur : " + e.message); }
   }
 
@@ -2797,37 +3056,12 @@
     doc.save(`Quittance_${bien}_${ym}_${rec.locataire.replace(/\s+/g, "_")}.pdf`);
   }
 
-  function renderImmoReelFiscal() {
-    const year = "2026";
-    let loyersBrutsHc = 0;
-    (IMMO_DATA.locations || []).forEach(l => {
-      if ((l.bien === "40T" || l.bien === "CLOS") && l.ym.startsWith(year + "-") && l.statut === "ENCAISSÉ") {
-        loyersBrutsHc += l.loyerHc;
-      }
-    });
-
-    let chargesDed = 0;
-    const bienTravaux = (IMMO_DATA.travaux || []).filter(t => (t.bien === "40T" || t.bien === "CLOS") && t.annee === year);
-    bienTravaux.forEach(t => { chargesDed += t.montant; });
-    const forfaitGestion = 40;
-    const totalCharges = chargesDed + forfaitGestion;
-    const revenuFoncierNet = loyersBrutsHc - totalCharges;
-
-    document.getElementById("immoReelSummaryBox").innerHTML = `
-      <div class="pnl-line"><span>Loyers bruts encaissés (40T + Le Clos — 2026)</span><strong>${formatEur(loyersBrutsHc)}</strong></div>
-      <div class="pnl-line"><span>Travaux, Taxe foncière, Assurances, Intérêts</span><span style="color:#81c784;">- ${formatEur(chargesDed)}</span></div>
-      <div class="pnl-line"><span>Forfait frais de gestion (20 € × 2 biens)</span><span style="color:#81c784;">- 40,00 €</span></div>
-      <div class="pnl-line total">
-        <span>${revenuFoncierNet >= 0 ? 'Revenu Foncier Net Imposable (2044)' : 'Déficit Foncier déductible'}</span>
-        <span style="color:${revenuFoncierNet >= 0 ? 'var(--accent)' : '#81c784'};">${formatEur(Math.abs(revenuFoncierNet))}</span>
-      </div>
-    `;
-
+  function renderImmoExpensesHistory() {
     const hist = document.getElementById("immoExpensesHistoryList");
     hist.innerHTML = (IMMO_DATA.travaux || []).slice(0, 12).map(t => `
       <div class="pnl-line" style="font-size:0.8rem;">
         <span><b>[${t.bien}]</b> ${t.date} — ${t.libelle} <span style="color:var(--muted);">(${t.categorie})</span></span>
-        <strong style="color:#ff8a80;">${t.montant.toFixed(2)} €</strong>
+        <strong style="color:#f87171;">${t.montant.toFixed(2)} €</strong>
       </div>
     `).join("");
   }
@@ -2848,33 +3082,33 @@
       });
       document.getElementById("immoExpLib").value = "";
       document.getElementById("immoExpMontant").value = "";
-      renderImmoReelFiscal();
+      renderImmoExpensesHistory();
       renderChaletUI();
-      alert("✅ Charge déductible enregistrée !");
+      alert("✅ Facture enregistrée (sera reprise automatiquement dans Préparation Impôts) !");
     } catch (e) { alert("Erreur : " + e.message); }
   }
 
   function renderChaletUI() {
     const revs = IMMO_DATA.chaletRevenus || [];
     const deps = (IMMO_DATA.travaux || []).filter(t => t.bien === "CHALET");
-    let totNet = 0, totComm = 0, totCharges = 0;
-    revs.forEach(r => { totNet += r.net; totComm += r.commission; });
+    let totBrut = 0, totNet = 0, totComm = 0, totCharges = 0;
+    revs.forEach(r => { totBrut += r.brut; totNet += r.net; totComm += r.commission; });
     deps.forEach(d => { totCharges += d.montant; });
     const resNet = totNet - totCharges;
 
     document.getElementById("chaletSummaryBox").innerHTML = `
-      <div class="pnl-line"><span>Loyers nets encaissés (Airbnb + Agence)</span><strong style="color:#ce93d8;">${formatEur(totNet)}</strong></div>
-      <div class="pnl-line sub"><span>↳ Dont commissions d'agence déduites</span><span>${formatEur(totComm)}</span></div>
-      <div class="pnl-line"><span>Charges Chalet (Copro, EDF, Taxe foncière...)</span><span style="color:#ff8a80;">- ${formatEur(totCharges)}</span></div>
+      <div class="pnl-line"><span>Recettes brutes (base Micro-BIC 5ND)</span><strong style="color:var(--accent);">${formatEur(totBrut)}</strong></div>
+      <div class="pnl-line"><span>Loyers nets encaissés (après comm. agence)</span><strong style="color:#c084fc;">${formatEur(totNet)}</strong></div>
+      <div class="pnl-line"><span>Charges réelles Chalet (suivi rentabilité)</span><span style="color:#f87171;">- ${formatEur(totCharges)}</span></div>
       <div class="pnl-line total">
-        <span>Résultat net Chalet Les Angles</span>
-        <span style="color:${resNet >= 0 ? '#81c784' : '#ff8a80'};">${resNet >= 0 ? '+' : ''}${formatEur(resNet)}</span>
+        <span>Cash-flow net Chalet Les Angles</span>
+        <span style="color:${resNet >= 0 ? '#4ade80' : '#f87171'};">${resNet >= 0 ? '+' : ''}${formatEur(resNet)}</span>
       </div>
       <div style="margin-top:10px;">
         ${revs.slice(0, 8).map(r => `
           <div class="pnl-line" style="font-size:0.8rem;">
             <span><b>${r.date}</b> • ${r.canal} (${r.periode})</span>
-            <strong style="color:#81c784;">+${r.net.toFixed(2)} €</strong>
+            <strong style="color:#4ade80;">+${r.net.toFixed(2)} €</strong>
           </div>
         `).join("")}
       </div>
@@ -2902,9 +3136,10 @@
   }
 
   // =========================================================
-  // MODULE 12 : GESTION DES COMPTES (9 COMPTES + MULTI + CA)
+  // MODULE 12 : GESTION DES COMPTES & PRÉPARATION IMPÔTS
   // =========================================================
   let COMPTES_DATA = { soldes: [], echeances: [], caTransactions: [], caRules: [] };
+  let IMPOTS_DATA = { salaires: [], sci2072: {}, fiscalMap: {}, fiscalRules: [], foncierDirect: {}, chaletMicroBic: 0, reductions: {} };
 
   const CA_PERSO_CATEGORIES = [
     "Courses / Alimentation",
@@ -2936,12 +3171,11 @@
   ];
 
   function switchComptesSubTab(sub) {
-    ["prev", "multi", "ca"].forEach(k => {
+    ["prev", "multi", "ca", "impots"].forEach(k => {
       document.getElementById("cpSub-" + k).style.display = (k === sub) ? "block" : "none";
-      const btn = document.getElementById("cpSubBtn-" + k);
-      btn.style.border = (k === sub) ? "2px solid #ec407a" : "1px solid #2b5869";
-      btn.style.color = (k === sub) ? "#f48fb1" : "#fff";
+      document.getElementById("cpSubBtn-" + k).classList.toggle("active", k === sub);
     });
+    if (sub === "impots") loadImpotsUI();
   }
 
   function toggleEchMensualites() {
@@ -2954,10 +3188,16 @@
       document.getElementById("echMoisDebut").value = getCurrentYM();
     }
     try {
-      COMPTES_DATA = await callApi({ action: "getComptesData" });
+      const [cData, iData] = await Promise.all([
+        callApi({ action: "getComptesData" }),
+        callApi({ action: "getImpotsData", annee: document.getElementById("impotsYearSelect").value || "2026" })
+      ]);
+      COMPTES_DATA = cData;
+      IMPOTS_DATA = iData;
       renderComptesForecast();
       renderComptesEcheancesList();
       initCaPersoMonths();
+      renderImpotsDashboard();
     } catch (e) { console.error(e); }
   }
 
@@ -2979,25 +3219,23 @@
     const soldeInitial = soldeObj ? soldeObj.solde : 0;
     document.getElementById("cpSoldeInput").value = soldeInitial.toFixed(2);
 
-    // Mini barre récapitulative de tous les comptes & livrets
     let totalEpargne = 0;
     let totalCourant = 0;
     const miniHtml = (COMPTES_DATA.soldes || []).map(s => {
       if (s.compte.toLowerCase().includes("livret")) totalEpargne += s.solde;
       else if (!s.compte.includes("SCI") && !s.compte.includes("Vigne") && !s.compte.includes("Mécanique")) totalCourant += s.solde;
-      return `<span class="ck-tag" style="border-color:${s.compte === selected ? '#ec407a' : '#2b5869'}; cursor:pointer;"
+      return `<span class="ck-tag" style="border-color:${s.compte === selected ? '#f472b6' : 'var(--border)'}; cursor:pointer;"
         onclick="document.getElementById('cpSelectCompte').value='${s.compte.replace(/'/g, "\\'")}'; renderComptesForecast();">
-        ${s.compte} : <strong style="color:${s.solde >= 0 ? '#81c784' : '#ff8a80'};">${s.solde.toFixed(0)} €</strong>
+        ${s.compte} : <strong style="color:${s.solde >= 0 ? '#4ade80' : '#f87171'};">${s.solde.toFixed(0)} €</strong>
       </span>`;
     }).join("");
     document.getElementById("cpAllAccountsMiniBar").innerHTML = `
       <div class="ck-tags">${miniHtml}</div>
       <div style="font-size:0.78rem; color:var(--muted); margin-top:8px;">
-        🐷 Total Livrets A famille : <strong style="color:#81c784;">${formatEur(totalEpargne)}</strong> • 🏦 Comptes courants perso : <strong>${formatEur(totalCourant)}</strong>
+        🐷 Total Livrets A famille : <strong style="color:#4ade80;">${formatEur(totalEpargne)}</strong> • 🏦 Comptes courants perso : <strong>${formatEur(totalCourant)}</strong>
       </div>
     `;
 
-    // Calcul projection sur 6 mois (Mois en cours -> M+5)
     const baseYM = getCurrentYM();
     const compteEchs = (COMPTES_DATA.echeances || []).filter(e => e.compte === selected);
     let runningSolde = soldeInitial;
@@ -3043,17 +3281,17 @@
         minMonthLabel = formatYM(targetYM);
       }
 
-      const borderCol = runningSolde < 0 ? "#ef4444" : (runningSolde < 300 ? "#f5b027" : "#66bb6a");
+      const borderCol = runningSolde < 0 ? "#ef4444" : (runningSolde < 300 ? "#f5b027" : "#4ade80");
       forecastHtml += `
         <div class="or-list-item" style="border-left-color:${borderCol}; flex-direction:column; align-items:stretch;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong style="font-size:0.94rem;">${formatYM(targetYM)} ${i === 0 ? '(Mois en cours)' : ''}</strong>
-            <strong style="font-size:1.05rem; color:${runningSolde >= 0 ? '#81c784' : '#ff8a80'};">
+            <strong style="font-size:1.05rem; color:${runningSolde >= 0 ? '#4ade80' : '#f87171'};">
               Solde fin de mois : ${runningSolde.toFixed(2)} €
             </strong>
           </div>
           <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">
-            Entrées prévues : <span style="color:#81c784;">+${entrees.toFixed(2)} €</span> • Sorties prévues : <span style="color:#ff8a80;">-${sorties.toFixed(2)} €</span>
+            Entrées prévues : <span style="color:#4ade80;">+${entrees.toFixed(2)} €</span> • Sorties prévues : <span style="color:#f87171;">-${sorties.toFixed(2)} €</span>
           </div>
           ${details.length > 0 ? `<details style="margin-top:6px; font-size:0.78rem; color:#fff;"><summary style="cursor:pointer; color:var(--accent);">Voir les ${details.length} mouvement(s) prévu(s)</summary><div style="margin-top:4px; padding-left:8px;">${details.join("<br>")}</div></details>` : ''}
         </div>
@@ -3061,10 +3299,9 @@
     }
     document.getElementById("cpForecastList").innerHTML = forecastHtml;
 
-    // Génération des conseils automatiques personnalisés
     const conseils = [];
     if (minSolde6M < 0) {
-      conseils.push(`🚨 <b>Alerte découvert prévisionnel :</b> Sur <b>${selected}</b>, le solde risque de passer négatif (<b>${minSolde6M.toFixed(2)} €</b>) en <b>${minMonthLabel}</b>. Évite d'ajouter un nouveau paiement en plusieurs fois avant cette date ou prévois un virement d'équilibre.`);
+      conseils.push(`🚨 <b>Alerte découvert prévisionnel :</b> Sur <b>${selected}</b>, le solde risque de passer négatif (<b>${minSolde6M.toFixed(2)} €</b>) en <b>${minMonthLabel}</b>. Évite d'ajouter un nouveau paiement en plusieurs fois avant cette date.`);
     } else if (minSolde6M < 300) {
       conseils.push(`⚠️ <b>Marge de sécurité serrée :</b> Ton point bas sur les 6 prochains mois est de <b>${minSolde6M.toFixed(2)} €</b> (${minMonthLabel}). Garde un matelas de sécurité avant d'engager de nouveaux achats fractionnés.`);
     } else {
@@ -3072,10 +3309,9 @@
     }
 
     if (totalMultiActifs > 0) {
-      conseils.push(`🔢 <b>Poids des paiements en plusieurs fois :</b> Tu as actuellement <b>${totalMultiActifs.toFixed(2)} €/mois</b> de mensualités fractionnées engagées sur ce compte. Attends la fin d'une série avant d'en ouvrir une nouvelle pour conserver ta souplesse.`);
+      conseils.push(`🔢 <b>Poids des paiements en plusieurs fois :</b> Tu as actuellement <b>${totalMultiActifs.toFixed(2)} €/mois</b> de mensualités fractionnées engagées sur ce compte.`);
     }
 
-    // Analyse des dépenses CA Perso si disponibles
     const caTxs = (COMPTES_DATA.caTransactions || []).filter(t => t.montant < 0);
     if (caTxs.length > 0) {
       const byCat = {};
@@ -3085,7 +3321,7 @@
       });
       const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
       if (sortedCats.length > 0) {
-        conseils.push(`📊 <b>Poste n°1 sur ton CA Perso :</b> <b>${sortedCats[0][0]}</b> (${sortedCats[0][1].toFixed(2)} € cumulés). Vérifie dans l'onglet <i>Dépenses CA</i> les petits achats récurrents ou abonnements cumulés.`);
+        conseils.push(`📊 <b>Poste n°1 sur ton CA Perso :</b> <b>${sortedCats[0][0]}</b> (${sortedCats[0][1].toFixed(2)} € cumulés).`);
       }
     }
 
@@ -3110,11 +3346,11 @@
       return;
     }
     el.innerHTML = list.map(e => `
-      <div class="or-list-item" style="border-left-color:${e.sens === 'CREDIT' ? '#66bb6a' : (e.type === 'MULTI' ? '#ec407a' : '#4fc3f7')};">
+      <div class="or-list-item" style="border-left-color:${e.sens === 'CREDIT' ? '#4ade80' : (e.type === 'MULTI' ? '#f472b6' : '#38bdf8')};">
         <div style="flex:1;">
           <div class="top-line" style="font-size:0.88rem;">
             [${e.compte}] ${e.libelle}
-            <span class="badge-src" style="background:#234e5e;">${e.type === 'MULTI' ? e.nbMensualites + 'x' : e.type}</span>
+            <span class="badge-src" style="background:rgba(30,68,86,0.9); border-color:var(--border); color:#fff;">${e.type === 'MULTI' ? e.nbMensualites + 'x' : e.type}</span>
           </div>
           <div class="sub-line">
             ${e.sens === 'CREDIT' ? '+' : '-'}${e.montant.toFixed(2)} €/mois • Début : ${e.moisDebut} • ${e.categorie}
@@ -3282,42 +3518,257 @@
       const pct = totDepenses > 0 ? Math.round((sum / totDepenses) * 100) : 0;
       return `
         <div style="margin-bottom:8px;">
-          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:2px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:3px;">
             <span><strong>${cat}</strong></span>
             <span>${sum.toFixed(2)} € (${pct}%)</span>
           </div>
-          <div style="background:#0c222b; height:8px; border-radius:4px; overflow:hidden;">
-            <div style="width:${pct}%; background:${cat === 'À classer' ? '#ff8a80' : '#ec407a'}; height:100%;"></div>
+          <div style="background:var(--surface); height:8px; border-radius:4px; overflow:hidden;">
+            <div style="width:${pct}%; background:${cat === 'À classer' ? '#f87171' : '#f472b6'}; height:100%;"></div>
           </div>
         </div>
       `;
-    }).join("") + `<div class="pnl-line total"><span>Total sorties de la période</span><span style="color:#ff8a80;">${totDepenses.toFixed(2)} €</span></div>`;
+    }).join("") + `<div class="pnl-line total"><span>Total sorties de la période</span><span style="color:#f87171;">${totDepenses.toFixed(2)} €</span></div>`;
 
+    const fiscMap = IMPOTS_DATA.fiscalMap || {};
     document.getElementById("caPersoTxList").innerHTML = filtered.slice(0, 80).map(t => {
       const opts = CA_PERSO_CATEGORIES.map(c => `<option value="${c}" ${t.categorie === c ? "selected" : ""}>${c}</option>`).join("");
+      const f = fiscMap[t.key] || { tag: "AUCUN", bien: "" };
+      const fiscVal = f.tag === "IMMO_REEL" ? `IMMO_${f.bien}` : f.tag;
+
       return `
-        <div class="pnl-line" style="flex-direction:column; gap:4px;">
+        <div class="pnl-line" style="flex-direction:column; gap:6px; padding:10px 0;">
           <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
             <span><b>${t.date}</b> • ${t.libelle}</span>
-            <strong style="color:${t.montant < 0 ? '#ff8a80' : '#81c784'};">${t.montant.toFixed(2)} €</strong>
+            <strong style="color:${t.montant < 0 ? '#f87171' : '#4ade80'};">${t.montant.toFixed(2)} €</strong>
           </div>
-          <select style="padding:5px 8px; font-size:0.78rem;" onchange="updateCaPersoTxCategory('${t.libelle.replace(/'/g, "\\'")}', this.value)">
-            ${opts}
-          </select>
+          <div class="row2" style="gap:6px;">
+            <select style="padding:6px 8px; font-size:0.78rem;" onchange="updateCaPersoTxCategory('${t.libelle.replace(/'/g, "\\'")}', this.value, 'KEEP', '')">
+              ${opts}
+            </select>
+            <select style="padding:6px 8px; font-size:0.78rem; border-color:${fiscVal !== 'AUCUN' ? '#f5b027' : 'var(--border)'}; color:${fiscVal !== 'AUCUN' ? '#fde68a' : '#fff'};"
+              onchange="updateCaPersoTxFiscal('${t.libelle.replace(/'/g, "\\'")}', this.value)">
+              <option value="AUCUN" ${fiscVal === "AUCUN" ? "selected" : ""}>🏛️ Impôts : Aucun</option>
+              <option value="IMMO_40T" ${fiscVal === "IMMO_40T" ? "selected" : ""}>🏡 Location 40T (Réel 2044)</option>
+              <option value="IMMO_CLOS" ${fiscVal === "IMMO_CLOS" ? "selected" : ""}>🏘️ Location Le Clos (Réel 2044)</option>
+              <option value="CHALET_MICRO" ${fiscVal === "CHALET_MICRO" ? "selected" : ""}>🏔️ Recette Chalet (Micro-BIC)</option>
+              <option value="DON_7UF" ${fiscVal === "DON_7UF" ? "selected" : ""}>❤️ Don association (Case 7UF)</option>
+              <option value="DOMICILE_7DB" ${fiscVal === "DOMICILE_7DB" ? "selected" : ""}>🧹 Emploi domicile (Case 7DB)</option>
+            </select>
+          </div>
         </div>
       `;
     }).join("");
   }
 
-  async function updateCaPersoTxCategory(libelle, newCat) {
+  async function updateCaPersoTxCategory(libelle, newCat, fiscalTag, fiscalBien) {
     const kw = cleanSingleLine(libelle).toUpperCase().slice(0, 22);
     try {
-      COMPTES_DATA = await callApi({ action: "saveCaPersoRule", keyword: kw, categorie: newCat });
+      COMPTES_DATA = await callApi({
+        action: "saveCaPersoRule",
+        keyword: kw,
+        categorie: newCat,
+        fiscalTag: fiscalTag || "KEEP",
+        fiscalBien: fiscalBien || "",
+        fiscalCat: "Charge déductible compte bancaire"
+      });
+      IMPOTS_DATA = await callApi({ action: "getImpotsData", annee: document.getElementById("impotsYearSelect").value || "2026" });
       renderCaPersoAnalysis();
       renderComptesForecast();
     } catch (e) { alert("Erreur : " + e.message); }
   }
 
+  async function updateCaPersoTxFiscal(libelle, fiscCode) {
+    let tag = "AUCUN", bien = "";
+    if (fiscCode === "IMMO_40T") { tag = "IMMO_REEL"; bien = "40T"; }
+    else if (fiscCode === "IMMO_CLOS") { tag = "IMMO_REEL"; bien = "CLOS"; }
+    else if (fiscCode === "CHALET_MICRO") { tag = "CHALET_MICRO"; bien = "CHALET"; }
+    else if (fiscCode === "DON_7UF") { tag = "DON_7UF"; }
+    else if (fiscCode === "DOMICILE_7DB") { tag = "DOMICILE_7DB"; }
+
+    await updateCaPersoTxCategory(libelle, "", tag, bien);
+  }
+
+  // =========================================================
+  // MODULE 12D : PRÉPARATION IMPÔTS SUR LE REVENU (2042 / 2044)
+  // =========================================================
+  async function loadImpotsUI() {
+    const annee = document.getElementById("impotsYearSelect").value || "2026";
+    try {
+      IMPOTS_DATA = await callApi({ action: "getImpotsData", annee });
+      renderImpotsDashboard();
+    } catch (e) { console.error(e); }
+  }
+
+  function handleBulletinSalaireUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+    document.getElementById("loaderBulletin").style.display = "block";
+
+    prepareFile(file, async (b64, mime) => {
+      try {
+        const res = await callApi({ action: "analyzeBulletinSalaire", base64: b64, mimeType: mime });
+        const ym = res.ym || getCurrentYM();
+        const declarant = res.declarant || "Charlie";
+        const netImp = Number(res.net_imposable) || 0;
+        const pas = Number(res.prelevement_source) || 0;
+        const netPaye = Number(res.net_paye) || 0;
+
+        IMPOTS_DATA = await callApi({
+          action: "saveBulletinSalaire",
+          payload: {
+            ym,
+            declarant,
+            employeur: res.employeur || "SAS GARAGE MATEO",
+            netImposable: netImp,
+            pas: pas,
+            netPaye: netPaye
+          }
+        });
+        document.getElementById("impotsYearSelect").value = ym.split("-")[0] || "2026";
+        renderImpotsDashboard();
+        alert(`✅ Bulletin enregistré (${formatYM(ym)}) :\n• Net imposable : ${netImp.toFixed(2)} €\n• Impôt prélevé à la source : ${pas.toFixed(2)} €`);
+      } catch (e) {
+        alert("Erreur lecture bulletin : " + e.message);
+      } finally {
+        document.getElementById("loaderBulletin").style.display = "none";
+        input.value = "";
+      }
+    });
+  }
+
+  async function submitSci2072() {
+    const annee = document.getElementById("impotsYearSelect").value || "2026";
+    const b111 = parseFloat(document.getElementById("sci2072_111").value) || 0;
+    const c112 = parseFloat(document.getElementById("sci2072_112").value) || 0;
+    const i113 = parseFloat(document.getElementById("sci2072_113").value) || 0;
+    const r114Input = document.getElementById("sci2072_114").value;
+
+    try {
+      IMPOTS_DATA = await callApi({
+        action: "saveSci2072Data",
+        payload: {
+          annee,
+          brut111: b111,
+          charges112: c112,
+          interets113: i113,
+          resultat114: r114Input
+        }
+      });
+      renderImpotsDashboard();
+      alert("✅ Relevé 2072 SCI CLES enregistré !");
+    } catch (e) { alert("Erreur : " + e.message); }
+  }
+
+  function renderTaxRow(formName, caseCode, title, subtitle, amountNum, colorHex) {
+    const rounded = Math.round(Number(amountNum) || 0);
+    return `
+      <div class="tax-box-row">
+        <div style="flex:1; min-width:0;">
+          <span class="tax-case-pill">${formName} • Case ${caseCode}</span>
+          <div style="font-size:0.86rem; font-weight:700; color:#fff;">${title}</div>
+          <div style="font-size:0.74rem; color:var(--muted);">${subtitle}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <strong style="font-size:1.15rem; color:${colorHex || '#fff'}; white-space:nowrap;">${rounded} €</strong>
+          <button type="button" class="btn-copy-cell" style="padding:8px 10px;" onclick="copyTextDirect('${rounded}', this)">📋</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderImpotsDashboard() {
+    const annee = document.getElementById("impotsYearSelect").value || "2026";
+    const sals = IMPOTS_DATA.salaires || [];
+    let totNetImpCharlie = 0, totPasCharlie = 0;
+    sals.forEach(s => {
+      totNetImpCharlie += s.netImposable;
+      totPasCharlie += s.pas;
+    });
+
+    document.getElementById("impotsSalairesList").innerHTML = sals.length === 0
+      ? `<div style="font-size:0.8rem; color:var(--muted);">Aucun bulletin scanné pour ${annee}.</div>`
+      : sals.map(s => `
+        <div class="pnl-line" style="font-size:0.8rem;">
+          <span><b>${formatYM(s.ym)}</b> (${s.declarant})</span>
+          <span>Imposable : <b>${s.netImposable.toFixed(2)} €</b> • PAS : <b style="color:#38bdf8;">${s.pas.toFixed(2)} €</b></span>
+        </div>
+      `).join("");
+
+    // Remplissage champs 2072 SCI
+    const s2072 = IMPOTS_DATA.sci2072 || {};
+    document.getElementById("sci2072_111").value = s2072.brut111 || 0;
+    document.getElementById("sci2072_112").value = s2072.charges112 || 0;
+    document.getElementById("sci2072_113").value = s2072.interets113 || 0;
+    document.getElementById("sci2072_114").value = s2072.resultat114 || 0;
+
+    // Calcul Foncier direct (40T + Le Clos)
+    const fd = IMPOTS_DATA.foncierDirect || {};
+    const recettesDirectes = (fd.loyers40T || 0) + (fd.loyersClos || 0);
+    const chargesDirectes = (fd.charges40T || 0) + (fd.chargesClos || 0) + (fd.forfaitGestion || 40);
+    const resultatDirect = recettesDirectes - chargesDirectes;
+
+    // Total Revenus Fonciers (Ligne 420 de la 2044 = SCI 2072 [Case 114] + Direct [Case 263])
+    const resSci2072 = Number(s2072.resultat114) || 0;
+    const totalFoncier420 = resSci2072 + resultatDirect;
+
+    // Reprise activités Laurent depuis Pennylane Memory
+    let agriMarchYear = 0, agriPrestYear = 0;
+    Object.entries(URSSAF_HISTORIQUE_AGRI).forEach(([ym, h]) => {
+      if (ym.startsWith(annee + "-") && ym < "2026-08") {
+        agriMarchYear += h.march;
+        agriPrestYear += h.prest;
+      }
+    });
+    (pennylaneStore.agri.salesHeaders || []).forEach(inv => {
+      const ym = parsePennylaneDateToYM(inv["Date de paiement"]);
+      if (String(inv["Statut"]).toLowerCase() === "encaissée" && ym && ym.startsWith(annee + "-") && ym >= "2026-08") {
+        const id = String(inv["Identifiant facture"] || "");
+        (pennylaneStore.agri.salesLines || []).filter(l => String(l["Identifiant facture"] || "") === id).forEach(l => {
+          const mt = Number(l["Montant HT"] || l["Montant TTC"] || 0);
+          if (classifyAgriSaleLine(l) === "PIECES") agriMarchYear += mt;
+          else agriPrestYear += mt;
+        });
+      }
+    });
+
+    let vigneMicroBaYear = 0;
+    (pennylaneStore.vigne.salesHeaders || []).forEach(inv => {
+      const isDraft = String(inv["Brouillon"]).toLowerCase() === "true" || String(inv["Statut"]).toLowerCase() === "brouillon";
+      const ym = parsePennylaneDateToYM(inv["Date"]);
+      if (!isDraft && ym && ym.startsWith(annee + "-")) {
+        vigneMicroBaYear += Number(inv["Total HT"] || 0);
+      }
+    });
+
+    const chaletBrut = Number(IMPOTS_DATA.chaletMicroBic) || 0;
+    const red = IMPOTS_DATA.reductions || {};
+
+    let html = `
+      <div class="pnl-section-title" style="color:#38bdf8; margin-top:4px;">Traitements, Salaires & Prélèvement à la source</div>
+      ${renderTaxRow("2042", "1AJ", "Salaires imposables Charlie", `Cumul net imposable (${sals.length} bulletin(s))`, totNetImpCharlie, "#38bdf8")}
+      ${renderTaxRow("2042", "8HV", "Prélèvement à la source déjà payé", "Impôt retenu sur tes fiches de paie", totPasCharlie, "#4ade80")}
+
+      <div class="pnl-section-title" style="color:#2dd4bf;">Revenus Fonciers au Réel (Formulaire 2044)</div>
+      ${renderTaxRow("2044", "114", "Parts SCI CLES (Bénéfice ou Déficit 2072)", `Brut ${Math.round(s2072.brut111 || 0)} € − Charges ${Math.round((s2072.charges112 || 0) + (s2072.interets113 || 0))} €`, resSci2072, "#2dd4bf")}
+      ${renderTaxRow("2044", "211", "Loyers bruts encaissés (40T + Le Clos)", `40T : ${Math.round(fd.loyers40T || 0)} € • Le Clos : ${Math.round(fd.loyersClos || 0)} €`, recettesDirectes, "#fff")}
+      ${renderTaxRow("2044", "221–250", "Total charges déductibles (40T + Le Clos)", `Dépenses fléchées + factures + 40 € forfait`, chargesDirectes, "#f87171")}
+      ${renderTaxRow("2044 → 2042", totalFoncier420 >= 0 ? "420 / 4BA" : "420 / 4BB", "Total Revenus Fonciers Nets (SCI + Direct)", "Somme automatique de la 2072 SCI et de tes locations 40T/Clos", totalFoncier420, totalFoncier420 >= 0 ? "#fbbf24" : "#4ade80")}
+
+      <div class="pnl-section-title" style="color:#c084fc;">Location Saisonnière & Activités Indépendantes (2042 C PRO)</div>
+      ${renderTaxRow("2042 C PRO", "5ND", "Chalet Les Angles — Recettes brutes Micro-BIC", `Abattement forfaitaire appliqué par les impôts`, chaletBrut, "#c084fc")}
+      ${renderTaxRow("2042 C PRO", "5XB", "Entreprise Vigne Laurent — Recettes Micro-BA", "Apports cave & aides PAC HT de l'année", vigneMicroBaYear, "#c084fc")}
+      ${renderTaxRow("2042 C PRO", "5KO", "Dépannage Agri Laurent — Ventes marchandises", "Pièces encaissées (abattement 71 %)", agriMarchYear, "#4ade80")}
+      ${renderTaxRow("2042 C PRO", "5KP", "Dépannage Agri Laurent — Prestations services", "Main-d'œuvre & déplacements (abattement 50 %)", agriPrestYear, "#4ade80")}
+    `;
+
+    if ((red.dons7UF || 0) > 0 || (red.emploiDom7DB || 0) > 0) {
+      html += `<div class="pnl-section-title" style="color:#f472b6;">Réductions & Crédits d'impôt (2042 RICI)</div>`;
+      if ((red.dons7UF || 0) > 0) html += renderTaxRow("2042 RICI", "7UF", "Dons aux associations", "Fléchés depuis ton compte bancaire", red.dons7UF, "#f472b6");
+      if ((red.emploiDom7DB || 0) > 0) html += renderTaxRow("2042 RICI", "7DB", "Services à la personne / Emploi à domicile", "Crédit d'impôt 50 %", red.emploiDom7DB, "#f472b6");
+    }
+
+    document.getElementById("impotsCasesSummaryBox").innerHTML = html;
+  }
   // =========================================================
   // MODULE INTÉGRATION COMPTA ACD (BANQUE + FACTURES + PLAN COMPTABLE)
   // =========================================================
@@ -3438,9 +3889,7 @@
   function switchComptaSubTab(sub) {
     ["banque", "factures", "plan"].forEach(k => {
       document.getElementById("cSub-" + k).style.display = (k === sub) ? "block" : "none";
-      const btn = document.getElementById("cSubBtn-" + k);
-      btn.style.border = (k === sub) ? "2px solid #ff9800" : "1px solid #2b5869";
-      btn.style.color = (k === sub) ? "#ffcc80" : "#fff";
+      document.getElementById("cSubBtn-" + k).classList.toggle("active", k === sub);
     });
   }
 
@@ -3900,7 +4349,7 @@
         <div class="acd-unknown-card" data-idx="${idx}">
           <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.86rem;">
             <span>${u.op.date} — ${cleanSingleLine(u.op.libRaw).slice(0, 48)}</span>
-            <span style="color:${u.op.amount < 0 ? '#ff8a80' : '#81c784'};">${u.op.amount.toFixed(2)} €</span>
+            <span style="color:${u.op.amount < 0 ? '#fca5a5' : '#4ade80'};">${u.op.amount.toFixed(2)} €</span>
           </div>
           ${u.op.infoRaw ? `<div style="font-size:0.75rem; color:var(--muted); margin-top:2px;">${cleanSingleLine(u.op.infoRaw)}</div>` : ""}
           <div class="row2" style="margin-top:8px;">
@@ -3915,7 +4364,7 @@
           </div>
           <div style="margin-top:6px; display:flex; align-items:center; gap:8px;">
             <input type="checkbox" class="unk-save" checked style="width:auto;">
-            <span style="font-size:0.76rem; color:#ffcc80;">Mémoriser avec le mot-clé :</span>
+            <span style="font-size:0.76rem; color:#fdba74;">Mémoriser avec le mot-clé :</span>
             <input type="text" class="unk-kw" value="${u.suggestionKw.replace(/"/g, '&quot;')}" style="padding:4px 8px; font-size:0.78rem; flex:1;">
           </div>
         </div>
@@ -4281,13 +4730,13 @@
       const isNonComptable = inv.typeDoc === "NON_COMPTABLE";
       const missingTiers = !inv.compteTiers;
       const hasSuspects = (inv.articlesSuspects || []).length > 0;
-      const borderCol = (isNonComptable || inv.duplicateWarning || missingTiers) ? "#ef4444" : (hasSuspects ? "#ff9800" : "#66bb6a");
+      const borderCol = (isNonComptable || inv.duplicateWarning || missingTiers) ? "#ef4444" : (hasSuspects ? "#f97316" : "#4ade80");
 
       const suspectsHtml = hasSuspects ? `
         <div class="ck-badge-banner" style="margin-top:8px;">
           <div style="font-weight:800; margin-bottom:6px;">🛠️ Articles détectés : Pièce (60700000) ou Matériel / Atelier (60630000) ?</div>
           ${inv.articlesSuspects.map((a, aIdx) => `
-            <div style="background:#163845; padding:7px; border-radius:8px; margin-bottom:6px; border:1px solid #2b5869;">
+            <div style="background:var(--surface); padding:8px; border-radius:10px; margin-bottom:6px; border:1px solid var(--border);">
               <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#fff; margin-bottom:5px;">
                 <span>${a.designation}</span>
                 <strong>${a.montant_ht.toFixed(2)} € HT</strong>
@@ -4303,7 +4752,7 @@
         </div>` : "";
 
       const lignesHtml = (inv.lignes || []).map((l, lIdx) => `
-        <div class="row3" style="align-items:center; background:#163845; padding:6px; border-radius:8px; margin-top:6px;">
+        <div class="row3" style="align-items:center; background:var(--surface); padding:7px; border-radius:10px; margin-top:6px;">
           <div>
             <label style="margin:0 0 2px; font-size:0.7rem;">Compte Charge</label>
             <input type="text" value="${l.compte_charge}" list="acdInvPlanDatalist" onchange="updateInvQueueLine(${idx}, ${lIdx}, 'compte_charge', this.value)">
@@ -4320,10 +4769,10 @@
       `).join("");
 
       return `
-        <div class="card" style="border:2px solid ${borderCol};">
+        <div class="card" style="border:1.5px solid ${borderCol};">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div>
-              <span class="ck-tag" style="background:${inv.typeDoc === 'AVOIR' ? '#3b1215' : '#1b4859'}; color:${inv.typeDoc === 'AVOIR' ? '#ff8a80' : '#ffcc80'};">
+              <span class="ck-tag" style="background:${inv.typeDoc === 'AVOIR' ? 'rgba(69,10,10,0.8)' : 'rgba(24,59,77,0.9)'}; color:${inv.typeDoc === 'AVOIR' ? '#fca5a5' : '#fdba74'};">
                 ${inv.typeDoc} ${inv.isAutodoc ? '• RÈGLE AUTODOC' : ''} • ${inv.regimeTva}
               </span>
               <div style="font-size:0.74rem; color:var(--muted); margin-top:3px;">Source : ${inv.sourceName}</div>
@@ -4353,11 +4802,11 @@
               <input type="text" value="${inv.fournisseur.replace(/"/g, '&quot;')}" onchange="ACD_INV_QUEUE[${idx}].fournisseur = this.value.toUpperCase()">
             </div>
             <div>
-              <label style="margin-top:0; color:${missingTiers ? '#ff8a80' : 'var(--muted)'};">
+              <label style="margin-top:0; color:${missingTiers ? '#fca5a5' : 'var(--muted)'};">
                 Compte Tiers ACD ${missingTiers ? '(À CHOISIR !)' : ''}
               </label>
               <input type="text" value="${inv.compteTiers}" list="acdInvPlanDatalist" placeholder="Ex: F40..., F40DIVE"
-                style="${missingTiers ? 'border:2px solid #ef4444;' : ''}"
+                style="${missingTiers ? 'border:1.5px solid #ef4444;' : ''}"
                 onchange="ACD_INV_QUEUE[${idx}].compteTiers = this.value.trim().toUpperCase()">
             </div>
           </div>
@@ -4604,10 +5053,7 @@
       const panel = document.getElementById("gSub-" + k);
       const btn = document.getElementById("gSubBtn-" + k);
       if (panel) panel.style.display = (k === sub) ? "block" : "none";
-      if (btn) {
-        btn.style.border = (k === sub) ? "2px solid #4fc3f7" : "1px solid #2b5869";
-        btn.style.color = (k === sub) ? "#4fc3f7" : "#fff";
-      }
+      if (btn) btn.classList.toggle("active", k === sub);
     });
     if (sub === "cockpit") loadCockpitData();
   }
@@ -4619,7 +5065,7 @@
       GARAGE_OR_PHOTOS[side] = { b64, mime };
       const st = document.getElementById(side === "recto" ? "statusGarageOrRecto" : "statusGarageOrVerso");
       st.innerText = "✅ Photo prête";
-      st.style.color = "#81c784";
+      st.style.color = "#4ade80";
       input.value = "";
     });
   }
@@ -4672,11 +5118,11 @@
       const recBox = document.getElementById("gOrReceptionMatchBox");
       if (rec) {
         recBox.innerHTML = `
-          <div style="font-weight:800; color:#4fc3f7; margin-bottom:4px;">📋 Fiche de Réception trouvée (${rec.horodatage}) :</div>
+          <div style="font-weight:800; color:#38bdf8; margin-bottom:4px;">📋 Fiche de Réception trouvée (${rec.horodatage}) :</div>
           <div>• <strong>Km arrivée :</strong> ${rec.km || "—"} | <strong>Échéance CT :</strong> ${rec.ctDate || "—"}</div>
           <div>• <strong>Pneus AV :</strong> ${rec.pneusAv} | <strong>AR :</strong> ${rec.pneusAr}</div>
           <div>• <strong>Tour carrosserie :</strong> ${rec.carrosserie} ${rec.observations ? `(${rec.observations})` : ""}</div>
-          ${rec.folderUrl ? `<div style="margin-top:4px;"><a href="${rec.folderUrl}" target="_blank" style="color:#81c784; font-weight:700;">📷 Ouvrir les photos d'arrivée sur Drive</a></div>` : ""}
+          ${rec.folderUrl ? `<div style="margin-top:4px;"><a href="${rec.folderUrl}" target="_blank" style="color:#4ade80; font-weight:700;">📷 Ouvrir les photos d'arrivée sur Drive</a></div>` : ""}
         `;
         recBox.style.display = "block";
       } else {
@@ -4748,13 +5194,13 @@
 
     if (diffDays < 0) {
       badge.innerText = "🚨 CT DÉPASSÉ !";
-      badge.style.color = "#ff8a80";
+      badge.style.color = "#f87171";
     } else if (diffDays <= 60) {
       badge.innerText = "⚠️ CT expire bientôt (< 2 mois)";
-      badge.style.color = "#ffcc80";
+      badge.style.color = "#fdba74";
     } else {
       badge.innerText = "✅ CT valide";
-      badge.style.color = "#81c784";
+      badge.style.color = "#4ade80";
     }
   }
 
@@ -4829,8 +5275,7 @@
       btn.innerText = "✅ Enregistrer la réception & archiver photos Drive";
     }
   }
-  
-// =========================================================
+  // =========================================================
   // MODULE COCKPIT ATELIER GARAGE MATEO (CHARLIE + JÉRÔME)
   // =========================================================
   let COCKPIT_DATA = { ors: [], equipe: [], badgesLibres: [], alertesBadges: [] };
@@ -4930,7 +5375,7 @@
             <span class="ck-tag statut Attendu">Attendu</span>
           </div>
           <div style="font-size:0.84rem; color:var(--muted);"><strong>Prévu :</strong> ${or.travauxBruts}</div>
-          <div style="margin-top:10px; padding-top:10px; border-top:1px solid #1e4656;">
+          <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
             <select id="ckSelBadArr_${or.rowIndex}">
               <option value="">-- Choisir le badge clé --</option>
               ${optsBadges}
@@ -4963,7 +5408,7 @@
       if (or.rapportIA) {
         blocRapport = `
           <div style="margin-top:10px;">
-            <strong style="font-size:0.82rem; color:#81c784;">✨ Rapport IA prêt pour EBP :</strong>
+            <strong style="font-size:0.82rem; color:#4ade80;">✨ Rapport IA prêt pour EBP :</strong>
             <div class="ck-ebp-box" id="ckIa_${or.rowIndex}">${or.rapportIA}</div>
             <button type="button" class="btn btn-primary" onclick="copierTexteCockpit('ckIa_${or.rowIndex}', this)">📋 Copier pour coller dans EBP</button>
             <details style="margin-top:8px; font-size:0.8rem; color:var(--muted);">
@@ -4991,7 +5436,7 @@
           <div style="font-size:0.84rem; color:var(--muted); margin-top:8px;"><strong>Demandé :</strong> ${or.travauxBruts}</div>
           ${blocRapport}
 
-          <div style="margin-top:12px; padding-top:10px; border-top:1px solid #1e4656;">
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
             <div class="row2">
               <select id="ckSelMec_${or.rowIndex}">
                 <option value="À attribuer">-- Compagnon --</option>
@@ -5036,7 +5481,7 @@
             </div>
             <span class="ck-tag badge">${or.badge ? "🔑 #" + or.badge : "Sans badge"}</span>
           </div>
-          <div style="font-weight:700; color:#81c784; font-size:0.88rem; margin:6px 0;">
+          <div style="font-weight:700; color:#4ade80; font-size:0.88rem; margin:6px 0;">
             📋 Points validés : ${nbFaits} / ${nbTotal}
           </div>
           <button type="button" class="btn btn-garage">Ouvrir la fiche de travail →</button>
@@ -5055,8 +5500,8 @@
     const boxRetour = document.getElementById("ckModAlerteRetour");
     if (COCKPIT_CURRENT_OR.urgenceDecision && COCKPIT_CURRENT_OR.urgenceDecision !== "En attente") {
       boxRetour.style.display = "block";
-      boxRetour.style.background = COCKPIT_CURRENT_OR.urgenceDecision === "Accord client OK" ? "#143d22" : "#3b1215";
-      boxRetour.style.color = COCKPIT_CURRENT_OR.urgenceDecision === "Accord client OK" ? "#81c784" : "#fecaca";
+      boxRetour.style.background = COCKPIT_CURRENT_OR.urgenceDecision === "Accord client OK" ? "rgba(22,163,74,0.25)" : "rgba(69,10,10,0.8)";
+      boxRetour.style.color = COCKPIT_CURRENT_OR.urgenceDecision === "Accord client OK" ? "#4ade80" : "#fecaca";
       boxRetour.innerText = `Réponse Accueil sur l'urgence : ${COCKPIT_CURRENT_OR.urgenceDecision}`;
     } else {
       boxRetour.style.display = "none";
@@ -5297,7 +5742,7 @@
         store.purchaseLines = res.store.purchaseLines || [];
         store.transactions = res.store.transactions || [];
         store.analyticalPurchases = res.store.analyticalPurchases || [];
-        statusEl.innerHTML = `✅ Mémoire chargée <span style="color:#81c784;">(MAJ : ${store.updatedAt})</span>`;
+        statusEl.innerHTML = `✅ Mémoire chargée <span style="color:#4ade80;">(MAJ : ${store.updatedAt})</span>`;
         refreshPennylaneBadgesAndMonths(target);
         if (forceNotify) alert("✅ Données rechargées depuis ton Google Sheet !");
       } else {
@@ -5326,7 +5771,7 @@
       const res = await callApi({ action: "savePennylaneMemory", target: target, store: payloadStore });
       store.updatedAt = res.updatedAt || "";
       store.loaded = true;
-      statusEl.innerHTML = `✅ Mémoire à jour <span style="color:#81c784;">(${store.updatedAt})</span>`;
+      statusEl.innerHTML = `✅ Mémoire à jour <span style="color:#4ade80;">(${store.updatedAt})</span>`;
     } catch (e) {
       statusEl.innerText = "⚠️ Calcul affiché (erreur sauvegarde mémoire)";
       console.error(e);
@@ -5626,17 +6071,17 @@
       <div class="pnl-line total"><span>Total CA</span><span style="color:var(--accent);">${formatEur(caTotal)}</span></div>
 
       <div class="pnl-section-title">Achats & Charges de la période (TTC)</div>
-      <div class="pnl-line"><span>Achats de pièces (601 / 607)</span><span style="color:#ff8a80;">- ${formatEur(achatsPieces)}</span></div>
+      <div class="pnl-line"><span>Achats de pièces (601 / 607)</span><span style="color:#f87171;">- ${formatEur(achatsPieces)}</span></div>
       <div class="pnl-line sub"><span>↳ Marge brute sur pièces</span><span>${formatEur(margePieces)}</span></div>
-      <div class="pnl-line"><span>Frais généraux facturés (outillage, entretien...)</span><span style="color:#ff8a80;">- ${formatEur(fraisGeneraux)}</span></div>
-      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture dans Pennylane</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
-      <div class="pnl-line"><span>Cotisations URSSAF du mois (réelles ou estimées)</span><span style="color:#ff8a80;">- ${formatEur(cotisURSSAF)}</span></div>
+      <div class="pnl-line"><span>Frais généraux facturés (outillage, entretien...)</span><span style="color:#f87171;">- ${formatEur(fraisGeneraux)}</span></div>
+      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture dans Pennylane</span><span style="color:#f87171;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
+      <div class="pnl-line"><span>Cotisations URSSAF du mois (réelles ou estimées)</span><span style="color:#f87171;">- ${formatEur(cotisURSSAF)}</span></div>
 
       <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
         <span>Bénéfice net réel</span>
-        <span style="color:${beneficeNet >= 0 ? '#81c784' : '#ff8a80'};">${beneficeNet >= 0 ? '+' : ''}${formatEur(beneficeNet)}</span>
+        <span style="color:${beneficeNet >= 0 ? '#4ade80' : '#f87171'};">${beneficeNet >= 0 ? '+' : ''}${formatEur(beneficeNet)}</span>
       </div>
-      ${missingReceipts.length > 0 ? `<div style="margin-top:10px; font-size:0.76rem; color:#ffcc80; background:#2b2110; padding:8px; border-radius:8px;">⚠️ Justificatifs manquants détectés : ${missingReceipts.join(" • ")}</div>` : ''}
+      ${missingReceipts.length > 0 ? `<div style="margin-top:10px; font-size:0.76rem; color:#fdba74; background:rgba(66,32,6,0.65); padding:8px; border-radius:10px;">⚠️ Justificatifs manquants détectés : ${missingReceipts.join(" • ")}</div>` : ''}
     `;
 
     const histMonth = URSSAF_HISTORIQUE_AGRI[ym];
@@ -5678,7 +6123,7 @@
   function switchVigneSubTab(sub) {
     ["compta", "phyto", "vend"].forEach(k => {
       document.getElementById("vSub-" + k).style.display = (k === sub) ? "block" : "none";
-      document.getElementById("vSubBtn-" + k).style.border = (k === sub) ? "2px solid #ce93d8" : "1px solid #2b5869";
+      document.getElementById("vSubBtn-" + k).classList.toggle("active", k === sub);
     });
     if (sub === "phyto" || sub === "vend") loadVigneAllData();
   }
@@ -5804,15 +6249,15 @@
         if (it.type === "TRAITEMENT") {
           const prodInfo = (vigneAllData.stock || []).find(s => s.nom.toUpperCase() === it.detail.toUpperCase());
           alertHtml = prodInfo
-            ? `<div style="margin-top:6px; padding:8px; background:#2b1a36; border-left:3px solid #ce93d8; border-radius:6px; font-size:0.78rem;">
+            ? `<div style="margin-top:6px; padding:8px; background:rgba(46,16,101,0.45); border-left:3px solid #c084fc; border-radius:8px; font-size:0.78rem;">
                 <div>🧪 <b>Fonction :</b> ${prodInfo.fonction || "Non précisée"} ${prodInfo.amm ? "(AMM " + prodInfo.amm + ")" : ""}</div>
                 <div>📋 <b>Usage Phytoviti :</b> ${prodInfo.usage || "Vigne"}</div>
                 <div>⚖️ <b>Dose :</b> ${it.qte} ${it.unite} soit <b>${it.doseHa}</b> ${prodInfo.doseMax ? "(Max: " + prodInfo.doseMax + ")" : ""}</div>
               </div>`
-            : `<div style="margin-top:6px; padding:6px; background:#2b2110; color:#ffcc80; border-radius:6px; font-size:0.76rem;">⚠️ Produit hors stock : ${it.detail} (${it.qte} ${it.unite} • ${it.doseHa})</div>`;
+            : `<div style="margin-top:6px; padding:6px; background:rgba(66,32,6,0.65); color:#fdba74; border-radius:8px; font-size:0.76rem;">⚠️ Produit hors stock : ${it.detail} (${it.qte} ${it.unite} • ${it.doseHa})</div>`;
         }
         return `
-          <div class="piece-item" style="border-left-color:${it.type === 'TRAITEMENT' ? '#ce93d8' : '#81c784'};">
+          <div class="piece-item" style="border-left-color:${it.type === 'TRAITEMENT' ? '#c084fc' : '#4ade80'};">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong>${it.date} — ${it.type === 'TRAITEMENT' ? '🧪 ' + it.detail : '✂️ ' + it.detail}</strong>
               <button type="button" class="btn-del" style="background:var(--ok);" onclick="validatePhytovitiLine(${it.row})">✅ Saisi</button>
@@ -5831,9 +6276,9 @@
         <div class="pnl-line" style="flex-direction:column; gap:2px;">
           <div style="display:flex; justify-content:space-between;">
             <strong>${s.nom} ${s.amm ? '<span style="font-size:0.72rem; color:var(--muted);">(AMM ' + s.amm + ')</span>' : ''}</strong>
-            <strong style="color:${s.qte <= 0 ? '#ff8a80' : '#81c784'};">${s.qte} ${s.unite}</strong>
+            <strong style="color:${s.qte <= 0 ? '#f87171' : '#4ade80'};">${s.qte} ${s.unite}</strong>
           </div>
-          <div style="font-size:0.75rem; color:#e1bee7;">${s.fonction} • ${s.usage}</div>
+          <div style="font-size:0.75rem; color:#e9d5ff;">${s.fonction} • ${s.usage}</div>
         </div>
       `).join("");
   }
@@ -5857,7 +6302,7 @@
         document.getElementById("phytoFournisseur").value = res.fournisseur || "";
         const cont = document.getElementById("phytoBLContainer");
         cont.innerHTML = (res.produits || []).map(p => `
-          <div class="piece-item" style="border-left-color:#ce93d8;">
+          <div class="piece-item" style="border-left-color:#c084fc;">
             <input type="text" class="ph-nom" value="${(p.nom || "").replace(/"/g, '&quot;')}" placeholder="Nom produit">
             <div class="row2" style="margin-top:6px;">
               <input type="text" class="ph-amm" value="${p.amm || ""}" placeholder="N° AMM">
@@ -5926,10 +6371,10 @@
           <div class="pnl-line" style="flex-direction:column; gap:2px;">
             <div style="display:flex; justify-content:space-between;">
               <strong>${v.date} (${v.debut || "--"} → ${v.fin || "--"})</strong>
-              <strong style="color:#81c784;">${v.dureeNet.toFixed(2)} h</strong>
+              <strong style="color:#4ade80;">${v.dureeNet.toFixed(2)} h</strong>
             </div>
             <div style="font-size:0.76rem; color:var(--muted);">${v.mode} • ${v.parcelles || "Parcelles non précisées"}</div>
-            ${v.equipe ? `<div style="font-size:0.74rem; color:#ce93d8;">👥 ${v.equipe}</div>` : ""}
+            ${v.equipe ? `<div style="font-size:0.74rem; color:#c084fc;">👥 ${v.equipe}</div>` : ""}
           </div>
         `).join("");
     }
@@ -6047,12 +6492,12 @@
 
     const resultat = produitsHT - chargesHT - cbNonJustifiees;
     document.getElementById("vignePnlBody").innerHTML = `
-      <div class="pnl-line"><span>Produits & ventes récolte (HT)</span><strong style="color:#ce93d8;">${formatEur(produitsHT)}</strong></div>
-      <div class="pnl-line"><span>Charges & achats récolte (HT)</span><span style="color:#ff8a80;">- ${formatEur(chargesHT)}</span></div>
-      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture</span><span style="color:#ff8a80;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
+      <div class="pnl-line"><span>Produits & ventes récolte (HT)</span><strong style="color:#c084fc;">${formatEur(produitsHT)}</strong></div>
+      <div class="pnl-line"><span>Charges & achats récolte (HT)</span><span style="color:#f87171;">- ${formatEur(chargesHT)}</span></div>
+      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture</span><span style="color:#f87171;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
       <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
         <span>Résultat de la récolte (HT)</span>
-        <span style="color:${resultat >= 0 ? '#81c784' : '#ff8a80'};">${resultat >= 0 ? '+' : ''}${formatEur(resultat)}</span>
+        <span style="color:${resultat >= 0 ? '#4ade80' : '#f87171'};">${resultat >= 0 ? '+' : ''}${formatEur(resultat)}</span>
       </div>
     `;
 
@@ -6067,14 +6512,14 @@
     const moyenne = Math.round(((r24 + r25 + r26) / 3) * 100) / 100;
     const PLAFOND_MICRO_BA = 120000;
     const pct = Math.min(100, Math.round((moyenne / PLAFOND_MICRO_BA) * 100));
-    const col = pct >= 85 ? "#ff8a80" : (pct >= 70 ? "#f5b027" : "#81c784");
+    const col = pct >= 85 ? "#f87171" : (pct >= 70 ? "#f5b027" : "#4ade80");
 
     document.getElementById("microBaGaugeResult").innerHTML = `
       <div style="font-size:0.8rem; display:flex; justify-content:space-between; margin-bottom:4px;">
         <span>Moyenne triennale (2024–2026)</span>
         <strong>${formatEur(moyenne)} / 120 000 € (${pct}%)</strong>
       </div>
-      <div style="background:#163845; height:8px; border-radius:4px; overflow:hidden;">
+      <div style="background:var(--card-solid); height:8px; border-radius:4px; overflow:hidden;">
         <div style="width:${pct}%; background:${col}; height:100%;"></div>
       </div>
       <div style="font-size:0.74rem; color:var(--muted); margin-top:6px;">
@@ -6165,12 +6610,12 @@
     const sub = document.getElementById("tvaFinalSub");
 
     if (soldeTva > 0) {
-      banner.style.borderColor = "#ff8a80"; lbl.innerText = "TVA nette à payer (" + targetYear + ")";
-      amt.style.color = "#ff8a80"; amt.innerText = soldeTva + " €";
+      banner.style.borderColor = "#f87171"; lbl.innerText = "TVA nette à payer (" + targetYear + ")";
+      amt.style.color = "#f87171"; amt.innerText = soldeTva + " €";
       sub.innerText = "TVA collectée supérieure à la TVA déductible";
     } else {
-      banner.style.borderColor = "#81c784"; lbl.innerText = "Crédit de TVA (" + targetYear + ")";
-      amt.style.color = "#81c784"; amt.innerText = Math.abs(soldeTva) + " €";
+      banner.style.borderColor = "#4ade80"; lbl.innerText = "Crédit de TVA (" + targetYear + ")";
+      amt.style.color = "#4ade80"; amt.innerText = Math.abs(soldeTva) + " €";
       sub.innerText = "Remboursement annuel ou report possible sur la CA12";
     }
   }
@@ -6530,7 +6975,7 @@
           texte_facture: res.texte_facture || ""
         };
         document.getElementById("statusLaurentRecto").innerText = "✅ Recto lu (" + (res.heures_mo || 0) + "h MO)";
-        document.getElementById("statusLaurentRecto").style.color = "#81c784";
+        document.getElementById("statusLaurentRecto").style.color = "#4ade80";
         recalcLaurentEstimation();
       } catch (err) { alert("Erreur : " + err.message); }
       finally { document.getElementById("loaderLaurentEst").style.display = "none"; input.value = ""; }
@@ -6548,7 +6993,7 @@
         container.innerHTML = "";
         (res.pieces || []).forEach(p => addLaurentPieceLine(p));
         document.getElementById("statusLaurentVerso").innerText = "✅ " + (res.pieces || []).length + " ligne(s) lue(s)";
-        document.getElementById("statusLaurentVerso").style.color = "#81c784";
+        document.getElementById("statusLaurentVerso").style.color = "#4ade80";
         recalcLaurentEstimation();
       } catch (err) { alert("Erreur : " + err.message); }
       finally { document.getElementById("loaderLaurentEst").style.display = "none"; input.value = ""; }
