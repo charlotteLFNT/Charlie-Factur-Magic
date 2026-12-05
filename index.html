@@ -1042,7 +1042,7 @@
       <div class="pill-tabs">
         <button type="button" id="cpSubBtn-prev" class="pill-tab-btn active" onclick="switchComptesSubTab('prev')">📅 Prévisionnel</button>
         <button type="button" id="cpSubBtn-multi" class="pill-tab-btn" onclick="switchComptesSubTab('multi')">➕ Mensualités</button>
-        <button type="button" id="cpSubBtn-ca" class="pill-tab-btn" onclick="switchComptesSubTab('ca')">🔍 Comptes CA</button>
+        <button type="button" id="cpSubBtn-ca" class="pill-tab-btn" onclick="switchComptesSubTab('ca')">🔍 Relevés & Pointage</button>
         <button type="button" id="cpSubBtn-impots" class="pill-tab-btn" onclick="switchComptesSubTab('impots')">🏛️ Impôts</button>
       </div>
 
@@ -1175,32 +1175,47 @@
         </div>
       </div>
 
-      <!-- SOUS-ONGLET 12C : CATÉGORISATION & FLÉCHAGE FISCAL COMPTE PERSO CA -->
+      <!-- SOUS-ONGLET 12C : IMPORT & POINTAGE BANCAIRE MULTI-COMPTES -->
       <div id="cpSub-ca" style="display:none;">
         <div class="card">
           <div class="card-title" style="color:#4ade80;">
-            <span>🔍 Dépenses CA Perso & Fléchage Impôts</span>
+            <span>🔍 Relevés Bancaires & Pointage Multi-Comptes</span>
           </div>
-          <div class="drop-zone-xlsx" style="border-color:rgba(244,114,182,0.65);" onclick="document.getElementById('fileCaPerso').click()">
+
+          <label style="margin-top:0;">1. Choisir le compte bancaire à importer / pointer</label>
+          <select id="caImportCompteSelect" onchange="renderCaPersoAnalysis()">
+            <option value="CA Perso">🏦 Compte Perso Crédit Agricole</option>
+            <option value="Crédit Mutuel Perso">🏦 Compte Perso Crédit Mutuel</option>
+            <option value="Boursobank Charlie">💳 Boursobank Charlie</option>
+            <option value="Livret A Charlie">🐷 Livret A Charlie</option>
+            <option value="Livret A Laurent">🐷 Livret A Laurent</option>
+            <option value="Livret A Laura">🐷 Livret A Laura</option>
+            <option value="Compte SCI CLES">🏢 Compte SCI CLES</option>
+            <option value="Compte Vigne Laurent">🍇 Compte Vigne Laurent</option>
+            <option value="Compte Mécanique Laurent">🚜 Compte Mécanique Laurent</option>
+          </select>
+
+          <div class="drop-zone-xlsx" style="border-color:rgba(244,114,182,0.65); margin-top:12px;" onclick="document.getElementById('fileCaPerso').click()">
             <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📥</span>
-            <strong style="color:#f472b6;">Importer l'export Excel/CSV du Compte Perso CA</strong>
-            <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">Coche les dépenses liées aux locations (40T, Le Clos, Chalet) ou dons pour remplir ta déclaration d'impôts</div>
+            <strong style="color:#f472b6;">Importer le relevé Excel / CSV de ce compte</strong>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">Compatible Crédit Agricole, Crédit Mutuel, Boursobank • Dédoublonnage automatique</div>
           </div>
           <input type="file" id="fileCaPerso" accept=".xlsx,.xls,.csv" onchange="handleCaPersoUpload(this)">
 
           <div id="caPersoMonthFilterBox" style="margin-top:10px;">
-            <label style="margin-top:0;">Mois à analyser</label>
+            <label style="margin-top:0;">Mois à afficher</label>
             <select id="caPersoMonthSelect" onchange="renderCaPersoAnalysis()"></select>
           </div>
         </div>
 
         <div id="caPersoResultsCard" class="card" style="display:none;">
           <div class="card-title" style="color:var(--accent);">
-            <span>📊 Répartition par catégorie</span>
+            <span>✅ Pointage & Répartition (<span id="caPointageCountBadge">0/0</span>)</span>
           </div>
+          <div id="caPointageSummaryBox" style="margin-bottom:12px;"></div>
           <div id="caPersoChartBox"></div>
-          <div class="pnl-section-title" style="margin-top:14px;">Opérations (catégorie + affectation fiscale automatique)</div>
-          <div id="caPersoTxList" style="max-height:460px; overflow-y:auto;"></div>
+          <div class="pnl-section-title" style="margin-top:14px;">Opérations (cocher pour pointer • classer • flécher Impôts)</div>
+          <div id="caPersoTxList" style="max-height:520px; overflow-y:auto;"></div>
         </div>
       </div>
 
@@ -3414,6 +3429,7 @@
   async function handleCaPersoUpload(input) {
     const file = input.files[0];
     if (!file) return;
+    const targetCompte = document.getElementById("caImportCompteSelect").value || "CA Perso";
 
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: "array", cellDates: true });
@@ -3423,25 +3439,26 @@
     let headerIdx = -1;
     for (let i = 0; i < Math.min(25, matrix.length); i++) {
       const rowStr = matrix[i].map(c => normalizeStr(c)).join("|");
-      if (rowStr.includes("date") && rowStr.includes("libelle")) {
+      if (rowStr.includes("date") && (rowStr.includes("libelle") || rowStr.includes("label") || rowStr.includes("operation"))) {
         headerIdx = i;
         break;
       }
     }
     if (headerIdx === -1) {
-      alert("En-têtes Date / Libellé introuvables dans le fichier Crédit Agricole.");
+      alert("En-têtes Date / Libellé introuvables dans ce relevé bancaire.");
       input.value = "";
       return;
     }
 
     const headers = matrix[headerIdx].map(h => normalizeStr(h));
     const colDate = headers.findIndex(h => h.includes("date"));
-    const colLib = headers.findIndex(h => h.includes("libelle"));
+    const colLib = headers.findIndex(h => h.includes("libelle") || h.includes("label") || h.includes("operation"));
     const colDebit = headers.findIndex(h => h.includes("debit"));
     const colCredit = headers.findIndex(h => h.includes("credit"));
-    const colMontant = headers.findIndex(h => h.includes("montant"));
+    const colMontant = headers.findIndex(h => h.includes("montant") || h.includes("amount"));
 
     const parsed = [];
+    const seenInFile = {};
     for (let r = headerIdx + 1; r < matrix.length; r++) {
       const row = matrix[r];
       const dateStr = normalizeDateString(row[colDate]);
@@ -3450,8 +3467,8 @@
       const lib = cleanSingleLine(row[colLib]);
       let amount = 0;
       if (colDebit >= 0 || colCredit >= 0) {
-        const deb = colDebit >= 0 ? parseFrenchAmount(row[colDebit]) : 0;
-        const cred = colCredit >= 0 ? parseFrenchAmount(row[colCredit]) : 0;
+        const deb = colDebit >= 0 ? Math.abs(parseFrenchAmount(row[colDebit])) : 0;
+        const cred = colCredit >= 0 ? Math.abs(parseFrenchAmount(row[colCredit])) : 0;
         amount = cred > 0 ? cred : (deb > 0 ? -deb : 0);
       } else if (colMontant >= 0) {
         amount = parseFrenchAmount(row[colMontant]);
@@ -3459,7 +3476,10 @@
       if (Math.abs(amount) < 0.01) continue;
 
       const ym = parsePennylaneDateToYM(dateStr);
-      const key = `${dateStr}|${amount.toFixed(2)}|${lib.toUpperCase()}`;
+      const baseKey = `${targetCompte}|${dateStr}|${amount.toFixed(2)}|${lib.toUpperCase()}`;
+      seenInFile[baseKey] = (seenInFile[baseKey] || 0) + 1;
+      const key = `${baseKey}#${seenInFile[baseKey]}`;
+
       parsed.push({
         key,
         date: dateStr,
@@ -3472,12 +3492,12 @@
 
     input.value = "";
     try {
-      const res = await callApi({ action: "saveCaPersoTransactions", transactions: parsed });
+      const res = await callApi({ action: "saveCaPersoTransactions", transactions: parsed, compte: targetCompte });
       COMPTES_DATA = res.data;
       initCaPersoMonths();
       renderComptesForecast();
-      alert(`✅ ${res.added} nouvelle(s) opération(s) importée(s) et catégorisée(s) !`);
-    } catch (e) { alert("Erreur import CA Perso : " + e.message); }
+      alert(`✅ ${res.added} nouvelle(s) opération(s) importée(s) sur « ${targetCompte} » !`);
+    } catch (e) { alert("Erreur import relevé : " + e.message); }
   }
 
   function initCaPersoMonths() {
@@ -3490,6 +3510,100 @@
       sorted.map(ym => `<option value="${ym}">${formatYM(ym)}</option>`).join("");
     if (sorted.length > 0) sel.value = sorted[0];
     renderCaPersoAnalysis();
+  }
+
+  async function toggleTxPointeeUI(txKey, isChecked) {
+    try {
+      COMPTES_DATA = await callApi({ action: "toggleTransactionPointee", key: txKey, pointee: isChecked });
+      renderCaPersoAnalysis();
+    } catch (e) { alert("Erreur pointage : " + e.message); }
+  }
+
+  function renderCaPersoAnalysis() {
+    const selectedCompte = document.getElementById("caImportCompteSelect").value || "CA Perso";
+    const allTxs = (COMPTES_DATA.caTransactions || []).filter(t => (t.compte || "CA Perso") === selectedCompte);
+    const card = document.getElementById("caPersoResultsCard");
+
+    if (allTxs.length === 0) {
+      card.style.display = "none";
+      return;
+    }
+    card.style.display = "block";
+    const ymFilter = document.getElementById("caPersoMonthSelect").value || "ALL";
+    const filtered = allTxs.filter(t => ymFilter === "ALL" || t.ym === ymFilter);
+
+    const byCat = {};
+    let totDepenses = 0;
+    let nbPointees = 0;
+    let totalNonPointe = 0;
+
+    filtered.forEach(t => {
+      if (t.pointee) nbPointees++;
+      else totalNonPointe += t.montant;
+
+      if (t.montant < 0) {
+        const abs = Math.abs(t.montant);
+        byCat[t.categorie] = (byCat[t.categorie] || 0) + abs;
+        totDepenses += abs;
+      }
+    });
+
+    document.getElementById("caPointageCountBadge").innerText = `${nbPointees}/${filtered.length} pointées`;
+    document.getElementById("caPointageSummaryBox").innerHTML = `
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; font-size:0.82rem; display:flex; justify-content:space-between; align-items:center;">
+        <span>Opérations restant à pointer : <strong>${filtered.length - nbPointees}</strong></span>
+        <span>Différence non pointée : <strong style="color:${totalNonPointe >= 0 ? '#4ade80' : '#f87171'};">${totalNonPointe >= 0 ? '+' : ''}${totalNonPointe.toFixed(2)} €</strong></span>
+      </div>
+    `;
+
+    const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    document.getElementById("caPersoChartBox").innerHTML = sortedCats.map(([cat, sum]) => {
+      const pct = totDepenses > 0 ? Math.round((sum / totDepenses) * 100) : 0;
+      return `
+        <div style="margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:3px;">
+            <span><strong>${cat}</strong></span>
+            <span>${sum.toFixed(2)} € (${pct}%)</span>
+          </div>
+          <div style="background:var(--surface); height:8px; border-radius:4px; overflow:hidden;">
+            <div style="width:${pct}%; background:${cat === 'À classer' ? '#f87171' : '#f472b6'}; height:100%;"></div>
+          </div>
+        </div>
+      `;
+    }).join("") + `<div class="pnl-line total"><span>Total sorties de la période</span><span style="color:#f87171;">${totDepenses.toFixed(2)} €</span></div>`;
+
+    const fiscMap = IMPOTS_DATA.fiscalMap || {};
+    document.getElementById("caPersoTxList").innerHTML = filtered.slice(0, 100).map(t => {
+      const opts = CA_PERSO_CATEGORIES.map(c => `<option value="${c}" ${t.categorie === c ? "selected" : ""}>${c}</option>`).join("");
+      const f = fiscMap[t.key] || { tag: "AUCUN", bien: "" };
+      const fiscVal = f.tag === "IMMO_REEL" ? `IMMO_${f.bien}` : f.tag;
+
+      return `
+        <div class="pnl-line" style="flex-direction:column; gap:6px; padding:10px 6px; border-radius:10px; background:${t.pointee ? 'rgba(22,163,74,0.08)' : 'transparent'};">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.82rem;">
+            <label style="margin:0; display:flex; align-items:center; gap:8px; color:#fff; cursor:pointer; flex:1; min-width:0;">
+              <input type="checkbox" ${t.pointee ? "checked" : ""} onchange="toggleTxPointeeUI('${t.key.replace(/'/g, "\\'")}', this.checked)" style="width:18px; height:18px; accent-color:#4ade80; flex-shrink:0;">
+              <span style="${t.pointee ? 'text-decoration:line-through; opacity:0.75;' : ''}"><b>${t.date}</b> • ${t.libelle}</span>
+            </label>
+            <strong style="color:${t.montant < 0 ? '#f87171' : '#4ade80'}; white-space:nowrap;">${t.montant.toFixed(2)} €</strong>
+          </div>
+          <div class="row2" style="gap:6px;">
+            <select style="padding:6px 8px; font-size:0.78rem;" onchange="updateCaPersoTxCategory('${t.libelle.replace(/'/g, "\\'")}', this.value, 'KEEP', '')">
+              ${opts}
+            </select>
+            <select style="padding:6px 8px; font-size:0.78rem; border-color:${fiscVal !== 'AUCUN' ? '#f5b027' : 'var(--border)'}; color:${fiscVal !== 'AUCUN' ? '#fde68a' : '#fff'};"
+              onchange="updateCaPersoTxFiscal('${t.libelle.replace(/'/g, "\\'")}', this.value)">
+              <option value="AUCUN" ${fiscVal === "AUCUN" ? "selected" : ""}>🏛️ Impôts : Aucun</option>
+              <option value="IMMO_40T" ${fiscVal === "IMMO_40T" ? "selected" : ""}>🏡 Location 40T (Réel 2044)</option>
+              <option value="IMMO_CLOS" ${fiscVal === "IMMO_CLOS" ? "selected" : ""}>🏘️ Location Le Clos (Réel 2044)</option>
+              <option value="CHALET_MICRO" ${fiscVal === "CHALET_MICRO" ? "selected" : ""}>🏔️ Recette Chalet (Micro-BIC)</option>
+              <option value="DON_7UF" ${fiscVal === "DON_7UF" ? "selected" : ""}>❤️ Don association (Case 7UF)</option>
+              <option value="DOMICILE_7DB" ${fiscVal === "DOMICILE_7DB" ? "selected" : ""}>🧹 Emploi domicile (Case 7DB)</option>
+            </select>
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   function renderCaPersoAnalysis() {
