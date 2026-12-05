@@ -1256,12 +1256,21 @@
             <option value="Compte Mécanique Laurent">🚜 Compte Mécanique Laurent</option>
           </select>
 
-          <div class="drop-zone-xlsx" style="border-color:rgba(244,114,182,0.65); margin-top:12px;" onclick="document.getElementById('fileCaPerso').click()">
-            <span style="font-size:1.7rem; display:block; margin-bottom:4px;">📥</span>
-            <strong style="color:#f472b6;">Importer le relevé Excel / CSV de ce compte</strong>
-            <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">Compatible Crédit Agricole, Crédit Mutuel, Boursobank • Dédoublonnage automatique</div>
+          <div class="scan-grid" style="margin-top:12px;">
+            <div class="drop-zone-xlsx" style="border-color:rgba(244,114,182,0.65); margin:0;" onclick="document.getElementById('fileCaPerso').click()">
+              <span style="font-size:1.5rem; display:block; margin-bottom:4px;">📊</span>
+              <strong style="color:#f472b6;">Relevé Excel / CSV</strong>
+              <div style="font-size:0.73rem; color:var(--muted); margin-top:3px;">12 derniers mois</div>
+            </div>
+            <div class="drop-zone-xlsx" style="border-color:rgba(192,132,252,0.7); margin:0;" onclick="document.getElementById('fileBankPdf').click()">
+              <span style="font-size:1.5rem; display:block; margin-bottom:4px;">📄</span>
+              <strong style="color:#c084fc;">Relevé mensuel PDF</strong>
+              <div style="font-size:0.73rem; color:var(--muted); margin-top:3px;">Archives 2024 / 2025</div>
+            </div>
           </div>
           <input type="file" id="fileCaPerso" accept=".xlsx,.xls,.csv" onchange="handleCaPersoUpload(this)">
+          <input type="file" id="fileBankPdf" accept="application/pdf" onchange="handleBankPdfUpload(this)">
+          <div id="loaderBankPdf" class="loader" style="color:#c084fc;">🔍 Extraction des opérations du relevé PDF en cours...</div>
 
           <div id="caPersoMonthFilterBox" style="margin-top:10px;">
             <label style="margin-top:0;">Mois à afficher</label>
@@ -3734,14 +3743,39 @@
       `;
     }).join("") + `<div class="pnl-line total"><span>Total sorties de la période</span><span style="color:#f87171;">${totDepenses.toFixed(2)} €</span></div>`;
 
+    const isVigneAccount = (selectedCompte === "Compte Vigne Laurent");
     const fiscMap = IMPOTS_DATA.fiscalMap || {};
-    document.getElementById("caPersoTxList").innerHTML = filtered.slice(0, 100).map(t => {
+    document.getElementById("caPersoTxList").innerHTML = filtered.slice(0, 150).map(t => {
       const opts = CA_PERSO_CATEGORIES.map(c => `<option value="${c}" ${t.categorie === c ? "selected" : ""}>${c}</option>`).join("");
       const f = fiscMap[t.key] || { tag: "AUCUN", bien: "" };
       const fiscVal = f.tag === "IMMO_REEL" ? `IMMO_${f.bien}` : f.tag;
       const safeKey = t.key.replace(/'/g, "\\'");
       const safeLib = t.libelle.replace(/'/g, "\\'");
       const safeNote = (t.note || "").replace(/"/g, "&quot;");
+
+      // Détection de la récolte enregistrée dans la note (ex: [R2024]) ou déduite de la date (1ères vendanges 2024)
+      const recMatch = (t.note || "").match(/\[R(202\d|HORS)\]/);
+      const autoRec = getVigneRecolteFromTx(t);
+      const selectedRec = recMatch ? recMatch[1] : autoRec;
+
+      const secondSelectHtml = isVigneAccount
+        ? `<select style="padding:6px 8px; font-size:0.78rem; border-color:#c084fc; color:#e9d5ff;"
+            onchange="setVigneTxRecolte('${safeKey}', this.value, '${safeNote}')">
+            <option value="2024" ${selectedRec === "2024" ? "selected" : ""}>🍇 Récolte 2024 (1ères vendanges)</option>
+            <option value="2025" ${selectedRec === "2025" ? "selected" : ""}>🍇 Récolte 2025</option>
+            <option value="2026" ${selectedRec === "2026" ? "selected" : ""}>🍇 Récolte 2026</option>
+            <option value="2027" ${selectedRec === "2027" ? "selected" : ""}>🍇 Récolte 2027</option>
+            <option value="HORS" ${selectedRec === "HORS" ? "selected" : ""}>🚫 Hors calcul récolte</option>
+          </select>`
+        : `<select style="padding:6px 8px; font-size:0.78rem; border-color:${fiscVal !== 'AUCUN' ? '#f5b027' : 'var(--border)'}; color:${fiscVal !== 'AUCUN' ? '#fde68a' : '#fff'};"
+            onchange="updateCaPersoTxFiscal('${safeLib}', this.value)">
+            <option value="AUCUN" ${fiscVal === "AUCUN" ? "selected" : ""}>🏛️ Impôts : Aucun</option>
+            <option value="IMMO_40T" ${fiscVal === "IMMO_40T" ? "selected" : ""}>🏡 Location 40T (Réel 2044)</option>
+            <option value="IMMO_CLOS" ${fiscVal === "IMMO_CLOS" ? "selected" : ""}>🏘️ Location Le Clos (Réel 2044)</option>
+            <option value="CHALET_MICRO" ${fiscVal === "CHALET_MICRO" ? "selected" : ""}>🏔️ Recette Chalet (Micro-BIC)</option>
+            <option value="DON_7UF" ${fiscVal === "DON_7UF" ? "selected" : ""}>❤️ Don association (Case 7UF)</option>
+            <option value="DOMICILE_7DB" ${fiscVal === "DOMICILE_7DB" ? "selected" : ""}>🧹 Emploi domicile (Case 7DB)</option>
+          </select>`;
 
       return `
         <div class="pnl-line" style="flex-direction:column; gap:6px; padding:10px 8px; border-radius:12px; margin-bottom:6px; background:${t.pointee ? 'rgba(22,163,74,0.09)' : 'rgba(11,27,36,0.55)'}; border:1px solid var(--border);">
@@ -3756,7 +3790,7 @@
           </div>
 
           <div style="display:flex; gap:6px; align-items:center;">
-            <input type="text" value="${safeNote}" placeholder="📝 Note perso (ex: Forfait mobile Laura)..."
+            <input type="text" value="${safeNote}" placeholder="📝 Note perso..."
               style="padding:6px 9px; font-size:0.78rem; flex:1;"
               onchange="saveTxNoteUI('${safeKey}', this.value)">
             <button type="button" class="btn-reload-memo" style="border-color:rgba(245,176,39,0.5); color:#fde68a;"
@@ -3769,20 +3803,11 @@
             <select style="padding:6px 8px; font-size:0.78rem;" onchange="updateCaPersoTxCategory('${safeLib}', this.value, 'KEEP', '')">
               ${opts}
             </select>
-            <select style="padding:6px 8px; font-size:0.78rem; border-color:${fiscVal !== 'AUCUN' ? '#f5b027' : 'var(--border)'}; color:${fiscVal !== 'AUCUN' ? '#fde68a' : '#fff'};"
-              onchange="updateCaPersoTxFiscal('${safeLib}', this.value)">
-              <option value="AUCUN" ${fiscVal === "AUCUN" ? "selected" : ""}>🏛️ Impôts : Aucun</option>
-              <option value="IMMO_40T" ${fiscVal === "IMMO_40T" ? "selected" : ""}>🏡 Location 40T (Réel 2044)</option>
-              <option value="IMMO_CLOS" ${fiscVal === "IMMO_CLOS" ? "selected" : ""}>🏘️ Location Le Clos (Réel 2044)</option>
-              <option value="CHALET_MICRO" ${fiscVal === "CHALET_MICRO" ? "selected" : ""}>🏔️ Recette Chalet (Micro-BIC)</option>
-              <option value="DON_7UF" ${fiscVal === "DON_7UF" ? "selected" : ""}>❤️ Don association (Case 7UF)</option>
-              <option value="DOMICILE_7DB" ${fiscVal === "DOMICILE_7DB" ? "selected" : ""}>🧹 Emploi domicile (Case 7DB)</option>
-            </select>
+            ${secondSelectHtml}
           </div>
         </div>
       `;
     }).join("");
-  }
 
   async function updateCaPersoTxCategory(libelle, newCat, fiscalTag, fiscalBien) {
     const kw = cleanSingleLine(libelle).toUpperCase().slice(0, 22);
@@ -6670,6 +6695,54 @@
       } catch (e) { console.error(e); }
     }
   }
+
+    function getVigneRecolteFromTx(t) {
+    const noteMatch = String(t.note || "").match(/\[R(202\d|HORS)\]/);
+    if (noteMatch) return noteMatch[1];
+    // Toutes les opérations de 2024 jusqu'aux vendanges 2024 relèvent des 1ères vendanges 2024
+    if (t.ym && t.ym <= "2024-10") return "2024";
+    return String(inferRecolteFromDate(t.date) || "2025");
+  }
+
+  async function setVigneTxRecolte(txKey, recolteVal, currentNote) {
+    const cleanNote = String(currentNote || "").replace(/\s*\[R(202\d|HORS)\]/g, "").trim();
+    const newNote = `${cleanNote} [R${recolteVal}]`.trim();
+    try {
+      COMPTES_DATA = await callApi({ action: "saveTransactionNote", key: txKey, note: newNote });
+      renderCaPersoAnalysis();
+      if (typeof renderVigneProfitability === "function") renderVigneProfitability();
+    } catch (e) { alert("Erreur affectation récolte : " + e.message); }
+  }
+
+  function handleBankPdfUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const targetCompte = document.getElementById("caImportCompteSelect").value || "Compte Vigne Laurent";
+    document.getElementById("loaderBankPdf").style.display = "block";
+
+    prepareFile(file, async (b64, mime) => {
+      try {
+        const res = await callApi({
+          action: "analyzeBankPdfStatement",
+          base64: b64,
+          mimeType: mime,
+          compte: targetCompte
+        });
+        COMPTES_DATA = res.data;
+        initCaPersoMonths();
+        renderComptesForecast();
+        if (targetCompte === "Compte Vigne Laurent" && typeof renderVigneProfitability === "function") {
+          renderVigneProfitability();
+        }
+        alert(`✅ ${res.added} opération(s) extraite(s) du relevé PDF sur « ${targetCompte} » !`);
+      } catch (e) {
+        alert("Erreur lecture relevé PDF : " + e.message);
+      } finally {
+        document.getElementById("loaderBankPdf").style.display = "none";
+        input.value = "";
+      }
+    });
+  }
   
   function renderVigneProfitability() {
     const store = pennylaneStore.vigne;
@@ -6725,7 +6798,8 @@
     const bankDetails = [];
 
     vigneBankTxs.forEach(t => {
-      const rec = inferRecolteFromDate(t.date);
+      const rec = getVigneRecolteFromTx(t);
+      if (rec === "HORS") return;
       if (targetRecolte !== "ALL" && rec !== targetRecolte) return;
 
       // Ignorer virements internes et règlements TVA / Impôts
