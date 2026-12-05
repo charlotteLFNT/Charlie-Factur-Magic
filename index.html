@@ -607,28 +607,56 @@
     }
     nav button.active { color: var(--accent); background: rgba(245, 176, 39, 0.1); }
     nav button span { font-size: 1.25rem; }
-/* === AFFICHAGE ÉLARGI SUR ORDINATEUR (>= 900px) === */
+    
+/* === AFFICHAGE ÉLARGI & TEXTE AGRANDI SUR ORDINATEUR (>= 900px) === */
     @media (min-width: 900px) {
+      html {
+        font-size: 18px !important;
+      }
       body {
-        font-size: 16px;
+        font-size: 1rem !important;
       }
       .container, .app-container, main {
-        max-width: 1280px !important;
-        width: 94% !important;
+        max-width: 1320px !important;
+        width: 95% !important;
         margin: 0 auto !important;
       }
       #caPersoTxList {
-        max-height: 72vh !important;
+        max-height: 75vh !important;
+      }
+      #caPersoTxList .pnl-line div,
+      #caPersoTxList label,
+      #caPersoTxList span {
+        font-size: 0.96rem !important;
+        line-height: 1.4 !important;
+      }
+      #caPersoTxList strong {
+        font-size: 1.02rem !important;
+      }
+      #caPersoTxList input[type="text"],
+      #caPersoTxList select,
+      #caPersoTxList button,
+      input, select, button, label {
+        font-size: 0.94rem !important;
+        padding-top: 9px !important;
+        padding-bottom: 9px !important;
+      }
+      #caPersoTxList input[type="checkbox"] {
+        width: 22px !important;
+        height: 22px !important;
       }
       .card {
-        padding: 20px 24px !important;
+        padding: 22px 26px !important;
+      }
+      .card-title {
+        font-size: 1.15rem !important;
       }
       .pill-tabs {
         justify-content: flex-start;
         gap: 10px;
       }
       .pill-tab-btn {
-        font-size: 0.95rem !important;
+        font-size: 0.98rem !important;
         padding: 10px 18px !important;
       }
     }
