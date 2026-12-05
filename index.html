@@ -1151,6 +1151,13 @@
               <input type="month" id="echMoisDebut">
             </div>
             <div>
+              <label>Mois de fin (laisser vide = sans fin)</label>
+              <input type="month" id="echMoisFin">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
               <label>Catégorie</label>
               <select id="echCat">
                 <option value="Paiement plusieurs fois">Paiement plusieurs fois</option>
@@ -1230,7 +1237,6 @@
             </select>
           </div>
 
-          <!-- 1. BULLETINS DE SALAIRE -->
           <div class="pnl-section-title" style="color:#38bdf8;">1. Bulletins de salaire & Prélèvement à la source</div>
           <div class="scan-grid" style="margin-bottom:8px;">
             <div class="scan-box garage-border" style="padding:12px 8px;" onclick="document.getElementById('fileBulletinSalaire').click()">
@@ -1247,7 +1253,6 @@
           <div id="loaderBulletin" class="loader" style="color:#38bdf8;">🔍 Lecture du bulletin de paie (Net imposable & PAS)...</div>
           <div id="impotsSalairesList" style="margin-bottom:10px;"></div>
 
-          <!-- 2. RELEVÉ 2072 SCI CLES -->
           <div class="pnl-section-title" style="color:#2dd4bf;">2. Parts de SCI CLES (Formulaire 2072 du comptable)</div>
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px;">
             <div class="row2">
@@ -1274,7 +1279,6 @@
           </div>
         </div>
 
-        <!-- RÉCAPITULATIF COMPLET DES CASES FISCALES À REPORTER -->
         <div class="card" style="border-color:rgba(245,176,39,0.5);">
           <div class="card-title" style="color:var(--accent);">
             <span>📋 Feuille de route — Cases à remplir sur impots.gouv.fr</span>
@@ -3267,9 +3271,10 @@
       compteEchs.forEach(e => {
         const diff = monthsDiffYM(e.moisDebut || baseYM, targetYM);
         if (diff < 0) return;
+        if (e.moisFin && targetYM > e.moisFin) return;
 
         let applies = false;
-        let labelSuffix = "";
+        let labelSuffix = e.moisFin ? ` (fin ${e.moisFin})` : "";
         if (e.type === "FIXE") {
           applies = true;
         } else if (e.type === "PONCTUEL") {
@@ -3336,7 +3341,7 @@
       });
       const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
       if (sortedCats.length > 0) {
-        conseils.push(`📊 <b>Poste n°1 sur ton CA Perso :</b> <b>${sortedCats[0][0]}</b> (${sortedCats[0][1].toFixed(2)} € cumulés).`);
+        conseils.push(`📊 <b>Poste n°1 sur tes relevés :</b> <b>${sortedCats[0][0]}</b> (${sortedCats[0][1].toFixed(2)} € cumulés).`);
       }
     }
 
@@ -3361,19 +3366,70 @@
       return;
     }
     el.innerHTML = list.map(e => `
-      <div class="or-list-item" style="border-left-color:${e.sens === 'CREDIT' ? '#4ade80' : (e.type === 'MULTI' ? '#f472b6' : '#38bdf8')};">
-        <div style="flex:1;">
-          <div class="top-line" style="font-size:0.88rem;">
-            [${e.compte}] ${e.libelle}
-            <span class="badge-src" style="background:rgba(30,68,86,0.9); border-color:var(--border); color:#fff;">${e.type === 'MULTI' ? e.nbMensualites + 'x' : e.type}</span>
+      <div class="or-list-item" style="border-left-color:${e.sens === 'CREDIT' ? '#4ade80' : (e.type === 'MULTI' ? '#f472b6' : '#38bdf8')}; flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="flex:1;">
+            <div class="top-line" style="font-size:0.88rem;">
+              [${e.compte}] ${e.libelle}
+              <span class="badge-src" style="background:rgba(30,68,86,0.9); border-color:var(--border); color:#fff;">${e.type === 'MULTI' ? e.nbMensualites + 'x' : e.type}</span>
+            </div>
+            <div class="sub-line">
+              ${e.sens === 'CREDIT' ? '+' : '-'}${e.montant.toFixed(2)} €/mois • Début : ${e.moisDebut}${e.moisFin ? ' → Fin : <strong style="color:#fde68a;">' + e.moisFin + '</strong>' : ' • Sans fin'}
+            </div>
           </div>
-          <div class="sub-line">
-            ${e.sens === 'CREDIT' ? '+' : '-'}${e.montant.toFixed(2)} €/mois • Début : ${e.moisDebut} • ${e.categorie}
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-del" style="background:rgba(30,68,86,0.95); border:1px solid var(--border);" onclick="toggleEditEcheanceBox(${e.row})">✏️</button>
+            <button type="button" class="btn-del" onclick="removeCompteEcheance(${e.row})">✕</button>
           </div>
         </div>
-        <button type="button" class="btn-del" onclick="removeCompteEcheance(${e.row})">✕</button>
+
+        <div id="editEchBox_${e.row}" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+          <div class="row2">
+            <div>
+              <label style="margin-top:0;">Libellé / Note</label>
+              <input type="text" id="editEchLib_${e.row}" value="${e.libelle.replace(/"/g, '&quot;')}">
+            </div>
+            <div>
+              <label style="margin-top:0;">Montant / mois (€)</label>
+              <input type="number" step="0.01" id="editEchMt_${e.row}" value="${e.montant.toFixed(2)}">
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label>Mois de début</label>
+              <input type="month" id="editEchDeb_${e.row}" value="${e.moisDebut}">
+            </div>
+            <div>
+              <label style="color:#fde68a;">Date de fin (AAAA-MM)</label>
+              <input type="month" id="editEchFin_${e.row}" value="${e.moisFin || ''}">
+            </div>
+          </div>
+          <button type="button" class="btn btn-laurent btn-small" onclick="saveEditedEcheance(${e.row})">💾 Enregistrer les modifications</button>
+        </div>
       </div>
     `).join("");
+  }
+
+  function toggleEditEcheanceBox(row) {
+    const box = document.getElementById("editEchBox_" + row);
+    if (box) box.style.display = (box.style.display === "none") ? "block" : "none";
+  }
+
+  async function saveEditedEcheance(row) {
+    const libelle = document.getElementById("editEchLib_" + row).value.trim();
+    const montant = parseFloat(document.getElementById("editEchMt_" + row).value) || 0;
+    const moisDebut = document.getElementById("editEchDeb_" + row).value;
+    const moisFin = document.getElementById("editEchFin_" + row).value;
+
+    try {
+      COMPTES_DATA = await callApi({
+        action: "updateCompteEcheance",
+        payload: { row, libelle, montant, moisDebut, moisFin }
+      });
+      renderComptesForecast();
+      renderComptesEcheancesList();
+      alert("✅ Récurrence mise à jour !");
+    } catch (e) { alert("Erreur : " + e.message); }
   }
 
   async function submitCompteEcheance() {
@@ -3395,11 +3451,13 @@
           sens: document.getElementById("echSens").value,
           moisDebut: document.getElementById("echMoisDebut").value || getCurrentYM(),
           nbMensualites: nb,
-          categorie: document.getElementById("echCat").value
+          categorie: document.getElementById("echCat").value,
+          moisFin: document.getElementById("echMoisFin").value || ""
         }
       });
       document.getElementById("echLibelle").value = "";
       document.getElementById("echMontant").value = "";
+      document.getElementById("echMoisFin").value = "";
       renderComptesForecast();
       renderComptesEcheancesList();
       alert("✅ Échéance ajoutée à ton prévisionnel !");
@@ -3439,7 +3497,7 @@
     let headerIdx = -1;
     for (let i = 0; i < Math.min(25, matrix.length); i++) {
       const rowStr = matrix[i].map(c => normalizeStr(c)).join("|");
-      if (rowStr.includes("date") && (rowStr.includes("libelle") || rowStr.includes("label") || rowStr.includes("operation"))) {
+      if (rowStr.includes("date") && rowStr.includes("libelle")) {
         headerIdx = i;
         break;
       }
@@ -3451,20 +3509,25 @@
     }
 
     const headers = matrix[headerIdx].map(h => normalizeStr(h));
-    const colDate = headers.findIndex(h => h.includes("date"));
-    const colLib = headers.findIndex(h => h.includes("libelle") || h.includes("label") || h.includes("operation"));
+    const colDate = headers.findIndex(h => h === "date" || h.startsWith("date d"));
+    const colLib = headers.findIndex(h => h === "libelle" || h.startsWith("libelle"));
     const colDebit = headers.findIndex(h => h.includes("debit"));
     const colCredit = headers.findIndex(h => h.includes("credit"));
-    const colMontant = headers.findIndex(h => h.includes("montant") || h.includes("amount"));
+    const colMontant = headers.findIndex(h => h.includes("montant"));
+
+    const safeColDate = colDate >= 0 ? colDate : headers.findIndex(h => h.includes("date"));
+    const safeColLib = colLib >= 0 ? colLib : 2;
 
     const parsed = [];
     const seenInFile = {};
     for (let r = headerIdx + 1; r < matrix.length; r++) {
       const row = matrix[r];
-      const dateStr = normalizeDateString(row[colDate]);
+      const dateStr = normalizeDateString(row[safeColDate]);
       if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) continue;
 
-      const lib = cleanSingleLine(row[colLib]);
+      const lib = cleanSingleLine(row[safeColLib]);
+      if (!lib) continue;
+
       let amount = 0;
       if (colDebit >= 0 || colCredit >= 0) {
         const deb = colDebit >= 0 ? Math.abs(parseFrenchAmount(row[colDebit])) : 0;
@@ -3486,7 +3549,8 @@
         ym,
         libelle: lib,
         montant: Math.round(amount * 100) / 100,
-        categorie: classifyCaPersoLibelle(lib)
+        categorie: classifyCaPersoLibelle(lib),
+        note: ""
       });
     }
 
@@ -3517,6 +3581,48 @@
       COMPTES_DATA = await callApi({ action: "toggleTransactionPointee", key: txKey, pointee: isChecked });
       renderCaPersoAnalysis();
     } catch (e) { alert("Erreur pointage : " + e.message); }
+  }
+
+  async function saveTxNoteUI(txKey, noteVal) {
+    try {
+      COMPTES_DATA = await callApi({ action: "saveTransactionNote", key: txKey, note: noteVal });
+    } catch (e) { console.error(e); }
+  }
+
+  async function createRecurrenceFromTx(txKey, libelle, montant, categorie, ym, currentNote) {
+    const selectedCompte = document.getElementById("caImportCompteSelect").value || "CA Perso";
+    const defaultLabel = currentNote && currentNote.trim() ? currentNote.trim() : libelle.slice(0, 32);
+    const label = prompt("Nom / note de cette récurrence mensuelle (ex: Forfait mobile Laura, Forfait Charlie) :", defaultLabel);
+    if (!label) return;
+
+    const sens = montant < 0 ? "DEBIT" : "CREDIT";
+    const absMontant = Math.abs(montant);
+
+    try {
+      if (label !== currentNote) {
+        await callApi({ action: "saveTransactionNote", key: txKey, note: label });
+      }
+      COMPTES_DATA = await callApi({
+        action: "saveCompteEcheance",
+        payload: {
+          compte: selectedCompte,
+          type: "FIXE",
+          libelle: label,
+          montant: absMontant,
+          sens: sens,
+          moisDebut: ym || getCurrentYM(),
+          nbMensualites: 0,
+          categorie: categorie || "Télécom / Abonnements",
+          moisFin: ""
+        }
+      });
+      renderComptesForecast();
+      renderComptesEcheancesList();
+      renderCaPersoAnalysis();
+      alert(`✅ Récurrence « ${label} » (${absMontant.toFixed(2)} €/mois) ajoutée ! Tu peux modifier sa date de fin dans l'onglet ➕ Mensualités.`);
+    } catch (e) {
+      alert("Erreur création récurrence : " + e.message);
+    }
   }
 
   function renderCaPersoAnalysis() {
@@ -3577,90 +3683,38 @@
       const opts = CA_PERSO_CATEGORIES.map(c => `<option value="${c}" ${t.categorie === c ? "selected" : ""}>${c}</option>`).join("");
       const f = fiscMap[t.key] || { tag: "AUCUN", bien: "" };
       const fiscVal = f.tag === "IMMO_REEL" ? `IMMO_${f.bien}` : f.tag;
+      const safeKey = t.key.replace(/'/g, "\\'");
+      const safeLib = t.libelle.replace(/'/g, "\\'");
+      const safeNote = (t.note || "").replace(/"/g, "&quot;");
 
       return `
-        <div class="pnl-line" style="flex-direction:column; gap:6px; padding:10px 6px; border-radius:10px; background:${t.pointee ? 'rgba(22,163,74,0.08)' : 'transparent'};">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.82rem;">
-            <label style="margin:0; display:flex; align-items:center; gap:8px; color:#fff; cursor:pointer; flex:1; min-width:0;">
-              <input type="checkbox" ${t.pointee ? "checked" : ""} onchange="toggleTxPointeeUI('${t.key.replace(/'/g, "\\'")}', this.checked)" style="width:18px; height:18px; accent-color:#4ade80; flex-shrink:0;">
-              <span style="${t.pointee ? 'text-decoration:line-through; opacity:0.75;' : ''}"><b>${t.date}</b> • ${t.libelle}</span>
+        <div class="pnl-line" style="flex-direction:column; gap:6px; padding:10px 8px; border-radius:12px; margin-bottom:6px; background:${t.pointee ? 'rgba(22,163,74,0.09)' : 'rgba(11,27,36,0.55)'}; border:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; font-size:0.83rem;">
+            <label style="margin:0; display:flex; align-items:flex-start; gap:8px; color:#fff; cursor:pointer; flex:1; min-width:0;">
+              <input type="checkbox" ${t.pointee ? "checked" : ""} onchange="toggleTxPointeeUI('${safeKey}', this.checked)" style="width:18px; height:18px; margin-top:2px; accent-color:#4ade80; flex-shrink:0;">
+              <span style="${t.pointee ? 'text-decoration:line-through; opacity:0.7;' : ''}">
+                <span style="color:var(--accent); font-weight:700;">${t.date}</span> • <strong>${t.libelle}</strong>
+              </span>
             </label>
-            <strong style="color:${t.montant < 0 ? '#f87171' : '#4ade80'}; white-space:nowrap;">${t.montant.toFixed(2)} €</strong>
+            <strong style="color:${t.montant < 0 ? '#f87171' : '#4ade80'}; white-space:nowrap; font-size:0.9rem;">${t.montant.toFixed(2)} €</strong>
           </div>
+
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="text" value="${safeNote}" placeholder="📝 Note perso (ex: Forfait mobile Laura)..."
+              style="padding:6px 9px; font-size:0.78rem; flex:1;"
+              onchange="saveTxNoteUI('${safeKey}', this.value)">
+            <button type="button" class="btn-reload-memo" style="border-color:rgba(245,176,39,0.5); color:#fde68a;"
+              onclick="createRecurrenceFromTx('${safeKey}', '${safeLib}', ${t.montant}, '${t.categorie.replace(/'/g, "\\'")}', '${t.ym}', this.previousElementSibling.value)">
+              🔁 Récurrence
+            </button>
+          </div>
+
           <div class="row2" style="gap:6px;">
-            <select style="padding:6px 8px; font-size:0.78rem;" onchange="updateCaPersoTxCategory('${t.libelle.replace(/'/g, "\\'")}', this.value, 'KEEP', '')">
+            <select style="padding:6px 8px; font-size:0.78rem;" onchange="updateCaPersoTxCategory('${safeLib}', this.value, 'KEEP', '')">
               ${opts}
             </select>
             <select style="padding:6px 8px; font-size:0.78rem; border-color:${fiscVal !== 'AUCUN' ? '#f5b027' : 'var(--border)'}; color:${fiscVal !== 'AUCUN' ? '#fde68a' : '#fff'};"
-              onchange="updateCaPersoTxFiscal('${t.libelle.replace(/'/g, "\\'")}', this.value)">
-              <option value="AUCUN" ${fiscVal === "AUCUN" ? "selected" : ""}>🏛️ Impôts : Aucun</option>
-              <option value="IMMO_40T" ${fiscVal === "IMMO_40T" ? "selected" : ""}>🏡 Location 40T (Réel 2044)</option>
-              <option value="IMMO_CLOS" ${fiscVal === "IMMO_CLOS" ? "selected" : ""}>🏘️ Location Le Clos (Réel 2044)</option>
-              <option value="CHALET_MICRO" ${fiscVal === "CHALET_MICRO" ? "selected" : ""}>🏔️ Recette Chalet (Micro-BIC)</option>
-              <option value="DON_7UF" ${fiscVal === "DON_7UF" ? "selected" : ""}>❤️ Don association (Case 7UF)</option>
-              <option value="DOMICILE_7DB" ${fiscVal === "DOMICILE_7DB" ? "selected" : ""}>🧹 Emploi domicile (Case 7DB)</option>
-            </select>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderCaPersoAnalysis() {
-    const txs = COMPTES_DATA.caTransactions || [];
-    const card = document.getElementById("caPersoResultsCard");
-    if (txs.length === 0) {
-      card.style.display = "none";
-      return;
-    }
-    card.style.display = "block";
-    const ymFilter = document.getElementById("caPersoMonthSelect").value || "ALL";
-    const filtered = txs.filter(t => ymFilter === "ALL" || t.ym === ymFilter);
-
-    const byCat = {};
-    let totDepenses = 0;
-    filtered.forEach(t => {
-      if (t.montant < 0) {
-        const abs = Math.abs(t.montant);
-        byCat[t.categorie] = (byCat[t.categorie] || 0) + abs;
-        totDepenses += abs;
-      }
-    });
-
-    const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-    document.getElementById("caPersoChartBox").innerHTML = sortedCats.map(([cat, sum]) => {
-      const pct = totDepenses > 0 ? Math.round((sum / totDepenses) * 100) : 0;
-      return `
-        <div style="margin-bottom:8px;">
-          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:3px;">
-            <span><strong>${cat}</strong></span>
-            <span>${sum.toFixed(2)} € (${pct}%)</span>
-          </div>
-          <div style="background:var(--surface); height:8px; border-radius:4px; overflow:hidden;">
-            <div style="width:${pct}%; background:${cat === 'À classer' ? '#f87171' : '#f472b6'}; height:100%;"></div>
-          </div>
-        </div>
-      `;
-    }).join("") + `<div class="pnl-line total"><span>Total sorties de la période</span><span style="color:#f87171;">${totDepenses.toFixed(2)} €</span></div>`;
-
-    const fiscMap = IMPOTS_DATA.fiscalMap || {};
-    document.getElementById("caPersoTxList").innerHTML = filtered.slice(0, 80).map(t => {
-      const opts = CA_PERSO_CATEGORIES.map(c => `<option value="${c}" ${t.categorie === c ? "selected" : ""}>${c}</option>`).join("");
-      const f = fiscMap[t.key] || { tag: "AUCUN", bien: "" };
-      const fiscVal = f.tag === "IMMO_REEL" ? `IMMO_${f.bien}` : f.tag;
-
-      return `
-        <div class="pnl-line" style="flex-direction:column; gap:6px; padding:10px 0;">
-          <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
-            <span><b>${t.date}</b> • ${t.libelle}</span>
-            <strong style="color:${t.montant < 0 ? '#f87171' : '#4ade80'};">${t.montant.toFixed(2)} €</strong>
-          </div>
-          <div class="row2" style="gap:6px;">
-            <select style="padding:6px 8px; font-size:0.78rem;" onchange="updateCaPersoTxCategory('${t.libelle.replace(/'/g, "\\'")}', this.value, 'KEEP', '')">
-              ${opts}
-            </select>
-            <select style="padding:6px 8px; font-size:0.78rem; border-color:${fiscVal !== 'AUCUN' ? '#f5b027' : 'var(--border)'}; color:${fiscVal !== 'AUCUN' ? '#fde68a' : '#fff'};"
-              onchange="updateCaPersoTxFiscal('${t.libelle.replace(/'/g, "\\'")}', this.value)">
+              onchange="updateCaPersoTxFiscal('${safeLib}', this.value)">
               <option value="AUCUN" ${fiscVal === "AUCUN" ? "selected" : ""}>🏛️ Impôts : Aucun</option>
               <option value="IMMO_40T" ${fiscVal === "IMMO_40T" ? "selected" : ""}>🏡 Location 40T (Réel 2044)</option>
               <option value="IMMO_CLOS" ${fiscVal === "IMMO_CLOS" ? "selected" : ""}>🏘️ Location Le Clos (Réel 2044)</option>
@@ -3808,24 +3862,20 @@
         </div>
       `).join("");
 
-    // Remplissage champs 2072 SCI
     const s2072 = IMPOTS_DATA.sci2072 || {};
     document.getElementById("sci2072_111").value = s2072.brut111 || 0;
     document.getElementById("sci2072_112").value = s2072.charges112 || 0;
     document.getElementById("sci2072_113").value = s2072.interets113 || 0;
     document.getElementById("sci2072_114").value = s2072.resultat114 || 0;
 
-    // Calcul Foncier direct (40T + Le Clos)
     const fd = IMPOTS_DATA.foncierDirect || {};
     const recettesDirectes = (fd.loyers40T || 0) + (fd.loyersClos || 0);
     const chargesDirectes = (fd.charges40T || 0) + (fd.chargesClos || 0) + (fd.forfaitGestion || 40);
     const resultatDirect = recettesDirectes - chargesDirectes;
 
-    // Total Revenus Fonciers (Ligne 420 de la 2044 = SCI 2072 [Case 114] + Direct [Case 263])
     const resSci2072 = Number(s2072.resultat114) || 0;
     const totalFoncier420 = resSci2072 + resultatDirect;
 
-    // Reprise activités Laurent depuis Pennylane Memory
     let agriMarchYear = 0, agriPrestYear = 0;
     Object.entries(URSSAF_HISTORIQUE_AGRI).forEach(([ym, h]) => {
       if (ym.startsWith(annee + "-") && ym < "2026-08") {
