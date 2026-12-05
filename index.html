@@ -6663,6 +6663,14 @@
     return String(m >= 10 ? y + 1 : y);
   }
 
+  async function ensureVigneBankSynced() {
+    if (!COMPTES_DATA || !COMPTES_DATA.caTransactions || COMPTES_DATA.caTransactions.length === 0) {
+      try {
+        COMPTES_DATA = await callApi({ action: "getComptesData" });
+      } catch (e) { console.error(e); }
+    }
+  }
+  
   function renderVigneProfitability() {
     const store = pennylaneStore.vigne;
     document.getElementById("vigneTvaSection").style.display = "block";
@@ -6710,13 +6718,55 @@
       }
     });
 
-    const resultat = produitsHT - chargesHT - cbNonJustifiees;
+    // === LIAISON RELEVÉ BANCAIRE "COMPTE VIGNE LAURENT" (HORS DOUBLONS PENNYLANE) ===
+    const vigneBankTxs = (COMPTES_DATA.caTransactions || []).filter(t => t.compte === "Compte Vigne Laurent");
+    let bankChargesDirectes = 0;
+    let bankRecettesDirectes = 0;
+    const bankDetails = [];
+
+    vigneBankTxs.forEach(t => {
+      const rec = inferRecolteFromDate(t.date);
+      if (targetRecolte !== "ALL" && rec !== targetRecolte) return;
+
+      // Ignorer virements internes et règlements TVA / Impôts
+      if (t.categorie === "Virements / Épargne" || t.categorie === "Impôts / Taxes") return;
+
+      const absMt = Math.abs(Number(t.montant) || 0);
+      if (absMt < 0.01) return;
+
+      if (t.montant < 0) {
+        // Anti-doublon : vérifier si une facture d'achat Pennylane TTC correspond déjà à ce montant (+/- 0.05 €)
+        const alreadyInPennylane = store.purchaseHeaders.some(inv => {
+          const ttc = Math.abs(Number(inv["Total TTC"] || inv["Total HT"] || 0));
+          return Math.abs(ttc - absMt) < 0.05;
+        });
+        if (alreadyInPennylane) return;
+
+        bankChargesDirectes += absMt;
+        bankDetails.push(`-${absMt.toFixed(2)} € • ${t.date} • ${t.note ? t.note + ' (' + t.libelle + ')' : t.libelle} [${t.categorie}]`);
+      } else if (t.montant > 0) {
+        // Anti-doublon : vérifier si une facture de vente Pennylane TTC correspond déjà à cet encaissement
+        const alreadyInSales = store.salesHeaders.some(inv => {
+          const ttc = Math.abs(Number(inv["Total TTC"] || inv["Total HT"] || 0));
+          return Math.abs(ttc - absMt) < 0.05;
+        });
+        if (alreadyInSales) return;
+
+        bankRecettesDirectes += absMt;
+        bankDetails.push(`+${absMt.toFixed(2)} € • ${t.date} • ${t.note ? t.note + ' (' + t.libelle + ')' : t.libelle} [${t.categorie}]`);
+      }
+    });
+
+    const resultat = (produitsHT + bankRecettesDirectes) - (chargesHT + cbNonJustifiees + bankChargesDirectes);
     document.getElementById("vignePnlBody").innerHTML = `
-      <div class="pnl-line"><span>Produits & ventes récolte (HT)</span><strong style="color:#c084fc;">${formatEur(produitsHT)}</strong></div>
-      <div class="pnl-line"><span>Charges & achats récolte (HT)</span><span style="color:#f87171;">- ${formatEur(chargesHT)}</span></div>
-      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture</span><span style="color:#f87171;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
+      <div class="pnl-line"><span>Produits & ventes récolte (HT Pennylane)</span><strong style="color:#c084fc;">${formatEur(produitsHT)}</strong></div>
+      ${bankRecettesDirectes > 0 ? `<div class="pnl-line"><span>Recettes directes banque (PAC / hors factures)</span><strong style="color:#4ade80;">+ ${formatEur(bankRecettesDirectes)}</strong></div>` : ''}
+      <div class="pnl-line"><span>Charges & achats récolte (HT Pennylane)</span><span style="color:#f87171;">- ${formatEur(chargesHT)}</span></div>
+      ${cbNonJustifiees > 0 ? `<div class="pnl-line"><span>Tickets CB sans facture (Pennylane)</span><span style="color:#f87171;">- ${formatEur(cbNonJustifiees)}</span></div>` : ''}
+      ${bankChargesDirectes > 0 ? `<div class="pnl-line"><span>Charges bancaires directes (MSA, frais, assurances...)</span><span style="color:#f87171;">- ${formatEur(bankChargesDirectes)}</span></div>` : ''}
+      ${bankDetails.length > 0 ? `<details style="margin:6px 0; font-size:0.8rem; color:var(--muted);"><summary style="cursor:pointer; color:var(--accent);">Voir les ${bankDetails.length} mouvement(s) bancaire(s) intégrés</summary><div style="margin-top:4px; padding-left:8px; line-height:1.45;">${bankDetails.join("<br>")}</div></details>` : ''}
       <div class="pnl-line total" style="margin-top:8px; font-size:1.05rem;">
-        <span>Résultat de la récolte (HT)</span>
+        <span>Résultat net de la récolte</span>
         <span style="color:${resultat >= 0 ? '#4ade80' : '#f87171'};">${resultat >= 0 ? '+' : ''}${formatEur(resultat)}</span>
       </div>
     `;
