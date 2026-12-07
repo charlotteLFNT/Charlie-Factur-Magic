@@ -1455,6 +1455,9 @@
           <input type="file" id="camComptaInv" accept="image/*" capture="environment" onchange="handleComptaInvoiceUpload(this)">
 
           <div id="loaderComptaInv" class="loader" style="color:#fdba74;">🔍 Analyse comptable ACD (ventilation, TVA, Autodoc, doublons)...</div>
+          <div id="keepAwakeNotice" style="display:none; background:rgba(234,88,12,0.22); border:1px solid #fb923c; color:#fed7aa; border-radius:12px; padding:10px 12px; margin-top:8px; font-size:0.84rem; text-align:center; font-weight:700;">
+            💻 Traitement du lot en cours : ne pas fermer cet onglet ni mettre l'ordinateur en veille.
+          </div>
         </div>
 
         <div id="comptaInvoicesQueue"></div>
@@ -4801,16 +4804,35 @@
   async function loadBrotherScans() {
     if (!ACD_STORE.loaded) await loadComptaAcdStore(false);
     const loader = document.getElementById("loaderComptaInv");
+    const wakeNotice = document.getElementById("keepAwakeNotice");
     loader.innerText = "🖨️ Listage des fichiers dans « A SAISIR »...";
     loader.style.display = "block";
+    if (wakeNotice) wakeNotice.style.display = "block";
+    const BATCH_SIZE = 10;
+
     try {
       const res = await callApi({ action: "fetchBrotherScans" });
-      const files = res.files || [];
-      if (files.length === 0) {
+      const allFiles = res.files || [];
+      if (allFiles.length === 0) {
         alert("ℹ️ Aucun nouveau fichier en attente dans le dossier « A SAISIR ».");
         return;
       }
+
+      const alreadyQueuedIds = new Set(ACD_INV_QUEUE.map(q => q.driveFileId).filter(Boolean));
+      const files = allFiles.filter(f => !alreadyQueuedIds.has(f.driveFileId));
+      if (files.length === 0) {
+        alert("ℹ️ Tous les fichiers de « A SAISIR » sont déjà chargés à l'écran ci-dessous.");
+        return;
+      }
+
       for (let i = 0; i < files.length; i++) {
+        if (i > 0 && i % BATCH_SIZE === 0) {
+          for (let sec = 62; sec > 0; sec--) {
+            loader.innerText = `⏳ Pause quota gratuit (lot de 10 terminé) : reprise automatique dans ${sec} s (${i}/${files.length} traités)...`;
+            await new Promise(r => setTimeout(r, 1000));
+          }
+        }
+
         const f = files[i];
         try {
           loader.innerText = `📥 Lecture (${i + 1}/${files.length}) : ${f.fileName}...`;
@@ -4831,6 +4853,14 @@
           });
           renderComptaInvoicesQueue();
         } catch (errFile) {
+          if (String(errFile.message || "").includes("429") || String(errFile.message || "").toLowerCase().includes("quota")) {
+            for (let sec = 62; sec > 0; sec--) {
+              loader.innerText = `⏳ Limite API atteinte : nouvel essai automatique dans ${sec} s sur ${f.fileName}...`;
+              await new Promise(r => setTimeout(r, 1000));
+            }
+            i--;
+            continue;
+          }
           alert(`⚠️ Erreur sur ${f.fileName} : ` + errFile.message);
         }
       }
@@ -4838,6 +4868,7 @@
       alert("Erreur récupération scans Brother : " + e.message);
     } finally {
       loader.style.display = "none";
+      if (wakeNotice) wakeNotice.style.display = "none";
       loader.innerText = "🔍 Analyse comptable ACD (ventilation, TVA, Autodoc, doublons)...";
     }
   }
