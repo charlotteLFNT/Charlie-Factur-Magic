@@ -660,29 +660,34 @@
         padding: 10px 18px !important;
       }
     }
-  /* === AFFICHAGE COMPACT DES CARTES SUR ORDINATEUR === */
+  /* === AFFICHAGE COMPACT DES CARTES ET DE LA BANNIÈRE SUR ORDINATEUR === */
     @media (min-width: 900px) {
-      #homeScreen .home-grid,
-      #homeScreen [class*="grid"] {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 14px !important;
-        max-width: 980px !important;
+      header img.banner {
+        max-height: 115px !important;
+        width: auto !important;
         margin: 0 auto !important;
       }
-      #homeScreen .home-card,
-      #homeScreen .menu-card,
-      #homeScreen [onclick*="openModule"],
-      #homeScreen [onclick*="showScreen"],
-      #homeScreen [onclick*="selectSpace"] {
-        min-height: 115px !important;
+      #appContent .container {
+        max-width: 1100px !important;
+        padding-top: 12px !important;
+      }
+      #appContent .container > div[id*="Portal"] > div,
+      #appContent .container [class*="grid"] {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+      }
+      #appContent .container [class*="card"],
+      #appContent .container [onclick] {
+        min-height: 95px !important;
         height: auto !important;
-        padding: 16px 14px !important;
+        padding: 14px 12px !important;
       }
-      #homeScreen img {
-        max-height: 130px !important;
-        width: auto !important;
+      #appContent .container [class*="card"] .icon,
+      #appContent .container [class*="card"] span:first-child {
+        font-size: 1.5rem !important;
+        margin-bottom: 4px !important;
       }
-    }  
+    }
   </style>
 </head>
 <body>
