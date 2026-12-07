@@ -660,7 +660,29 @@
         padding: 10px 18px !important;
       }
     }
-    
+  /* === AFFICHAGE COMPACT DES CARTES SUR ORDINATEUR === */
+    @media (min-width: 900px) {
+      #homeScreen .home-grid,
+      #homeScreen [class*="grid"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+        max-width: 980px !important;
+        margin: 0 auto !important;
+      }
+      #homeScreen .home-card,
+      #homeScreen .menu-card,
+      #homeScreen [onclick*="openModule"],
+      #homeScreen [onclick*="showScreen"],
+      #homeScreen [onclick*="selectSpace"] {
+        min-height: 115px !important;
+        height: auto !important;
+        padding: 16px 14px !important;
+      }
+      #homeScreen img {
+        max-height: 130px !important;
+        width: auto !important;
+      }
+    }  
   </style>
 </head>
 <body>
