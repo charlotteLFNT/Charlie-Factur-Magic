@@ -4402,35 +4402,36 @@
     }
 
     const headers = matrix[headerIdx].map(h => normalizeStr(h));
-    const isCA = headers.some(h => h.includes("debit") || h.includes("credit"));
-    if (isCA && ACD_SELECTED_BANK !== "CA") selectComptaBank("CA");
-    if (!isCA && ACD_SELECTED_BANK !== "BP") selectComptaBank("BP");
+const isNewBP = headers.some(h => h.includes("informations complementaires") || h.includes("libelle simplifie") || h.includes("pointage"));
+const isCA = !isNewBP && headers.some(h => h.includes("debit") || h.includes("credit"));
+if (isCA && ACD_SELECTED_BANK !== "CA") selectComptaBank("CA");
+if (!isCA && ACD_SELECTED_BANK !== "BP") selectComptaBank("BP");
 
-    const colDate = headers.findIndex(h => h.includes("date"));
-    const colLib = headers.findIndex(h => h.includes("libelle"));
-    const colInfo = headers.findIndex(h => h.includes("information"));
-    const colMontant = headers.findIndex(h => h.includes("montant"));
-    const colDebit = headers.findIndex(h => h.includes("debit"));
-    const colCredit = headers.findIndex(h => h.includes("credit"));
+const colDate = headers.findIndex(h => h.includes("date"));
+const colLib = headers.findIndex(h => h.includes("libelle"));
+const colInfo = headers.findIndex(h => h.includes("information"));
+const colMontant = headers.findIndex(h => h.includes("montant"));
+const colDebit = headers.findIndex(h => h.includes("debit"));
+const colCredit = headers.findIndex(h => h.includes("credit"));
 
-    const rawOps = [];
-    for (let r = headerIdx + 1; r < matrix.length; r++) {
-      const row = matrix[r];
-      const dateStr = normalizeDateString(row[colDate]);
-      if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) continue;
+const rawOps = [];
+for (let r = headerIdx + 1; r < matrix.length; r++) {
+  const row = matrix[r];
+  const dateStr = normalizeDateString(row[colDate]);
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) continue;
 
-      const libRaw = String(row[colLib] || "");
-      const infoRaw = colInfo >= 0 ? String(row[colInfo] || "") : "";
-      let amount = 0;
+  const libRaw = String(row[colLib] || "");
+  const infoRaw = colInfo >= 0 ? String(row[colInfo] || "") : "";
+  let amount = 0;
 
-      if (ACD_SELECTED_BANK === "BP") {
-        amount = parseFrenchAmount(row[colMontant]);
-      } else {
-        const deb = colDebit >= 0 ? parseFrenchAmount(row[colDebit]) : 0;
-        const cred = colCredit >= 0 ? parseFrenchAmount(row[colCredit]) : 0;
-        amount = cred > 0 ? cred : (deb > 0 ? -deb : 0);
-      }
-      if (Math.abs(amount) < 0.001) continue;
+  if (colMontant >= 0 && colDebit < 0) {
+    amount = parseFrenchAmount(row[colMontant]);
+  } else {
+    const deb = colDebit >= 0 ? Math.abs(parseFrenchAmount(row[colDebit])) : 0;
+    const cred = colCredit >= 0 ? Math.abs(parseFrenchAmount(row[colCredit])) : 0;
+    amount = cred > 0 ? cred : (deb > 0 ? -deb : 0);
+  }
+  if (Math.abs(amount) < 0.001) continue;
 
       rawOps.push({
         idx: r,
