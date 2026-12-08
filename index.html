@@ -660,34 +660,47 @@
         padding: 10px 18px !important;
       }
     }
-  /* === AFFICHAGE COMPACT DES CARTES ET DE LA BANNIÈRE SUR ORDINATEUR === */
-    @media (min-width: 900px) {
-      header img.banner {
-        max-height: 115px !important;
-        width: auto !important;
-        margin: 0 auto !important;
-      }
-      #appContent .container {
-        max-width: 1100px !important;
-        padding-top: 12px !important;
-      }
-      #appContent .container > div[id*="Portal"] > div,
-      #appContent .container [class*="grid"] {
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        gap: 12px !important;
-      }
-      #appContent .container [class*="card"],
-      #appContent .container [onclick] {
-        min-height: 95px !important;
-        height: auto !important;
-        padding: 14px 12px !important;
-      }
-      #appContent .container [class*="card"] .icon,
-      #appContent .container [class*="card"] span:first-child {
-        font-size: 1.5rem !important;
-        margin-bottom: 4px !important;
-      }
-    }
+  /* === AFFICHAGE COMPACT SUR ORDINATEUR (SANS ÉPAISSIR LES BOUTONS) === */
+@media (min-width: 900px) {
+  html {
+    font-size: 14px !important;
+  }
+  header img.banner {
+    max-height: 95px !important;
+    width: auto !important;
+    margin: 0 auto !important;
+  }
+  #appContent .container {
+    max-width: 1150px !important;
+    padding: 10px 16px !important;
+  }
+  #appContent .card {
+    padding: 14px 16px !important;
+    margin-bottom: 12px !important;
+  }
+  #appContent .btn,
+  #appContent .pill-tab-btn {
+    min-height: auto !important;
+    padding: 8px 14px !important;
+    font-size: 0.9rem !important;
+  }
+  #appContent input,
+  #appContent select {
+    padding: 7px 10px !important;
+    font-size: 0.9rem !important;
+  }
+  #appContent .drop-zone-xlsx {
+    padding: 12px !important;
+  }
+  #appContent .container > div[id*="Portal"] > div {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  #appContent .container > div[id*="Portal"] [onclick] {
+    min-height: 90px !important;
+    padding: 12px !important;
+  }
+}
   </style>
 </head>
 <body>
