@@ -4509,6 +4509,7 @@ for (let r = headerIdx + 1; r < matrix.length; r++) {
       const learned = findLearnedRule("BP", combinedUp);
       if (learned) {
         compte = learned.compte;
+        if (learned.libelle) finalLib = learned.libelle;
       } else if (combinedUp.includes("FRAISSE") && combinedUp.includes("DIVIDENDE")) {
         compte = "45700000";
       } else if (op.amount > 0 && libUp.includes("GARAGE MATEO")) {
