@@ -1414,6 +1414,40 @@
             <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;" id="bankDropSub">Colonnes : Date comptable, Libellé, Informations, Référence, Montant</div>
           </div>
           <input type="file" id="fileComptaBank" accept=".xlsx,.xls,.csv" onchange="handleComptaBankFile(this)">
+
+          <div style="margin-top:14px; padding:12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(251,146,60,0.35);">
+            <div style="font-size:0.84rem; font-weight:700; color:#fdba74; margin-bottom:8px;">
+              ⚡ Règle rapide d'affectation (BP & CA) — <span style="font-weight:400; color:var(--muted);">Clique sur un compte du tableau ci-dessous pour le corriger</span>
+            </div>
+            <div class="row2" style="margin-bottom:8px;">
+              <div>
+                <label style="margin-top:0;">Mot-clé dans le libellé</label>
+                <input type="text" id="quickRuleKw" placeholder="Ex: AUTODOC, ASP AGENCE...">
+              </div>
+              <div>
+                <label style="margin-top:0;">Compte ACD cible</label>
+                <input type="text" id="quickRuleCompte" list="acdPlanDatalist" placeholder="Ex: F40AUTOD, 74100000...">
+              </div>
+            </div>
+            <div class="row2" style="margin-bottom:8px;">
+              <div>
+                <label style="margin-top:0;">Libellé écriture (optionnel)</label>
+                <input type="text" id="quickRuleLib" placeholder="Laisser vide = libellé banque">
+              </div>
+              <div>
+                <label style="margin-top:0;">Banque concernée</label>
+                <select id="quickRuleBank">
+                  <option value="ALL">Les deux banques (BP + CA)</option>
+                  <option value="CA">Crédit Agricole uniquement (CA)</option>
+                  <option value="BP">Banque Populaire uniquement (BP)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row2">
+              <button type="button" class="btn btn-primary btn-small" style="margin:0;" onclick="saveQuickBankRule()">💾 Enregistrer règle & Recalculer</button>
+              <button type="button" class="btn btn-secondary btn-small" style="margin:0;" onclick="recalculateCurrentBankTable()">🔄 Recalculer les écritures</button>
+            </div>
+          </div>
         </div>
 
         <div id="acdUnknownSection" class="card" style="display:none; border:1.5px solid #ef4444;">
@@ -4705,21 +4739,93 @@
       dedupEl.style.display = "none";
     }
 
+    if (!document.getElementById("acdPlanDatalist")) {
+      const dl = document.createElement("datalist");
+      dl.id = "acdPlanDatalist";
+      document.body.appendChild(dl);
+    }
+    document.getElementById("acdPlanDatalist").innerHTML = (ACD_STORE.plan || [])
+      .map(c => `<option value="${c.compte}">${c.intitule}</option>`).join("");
+
     const tbody = document.getElementById("acdPreviewBody");
-    tbody.innerHTML = lines.slice(0, 120).map(l => `
-      <tr>
-        <td>${l[0]}</td>
-        <td>${l[1] === "\u00A0" ? "&nbsp;" : l[1]}</td>
-        <td><strong>${l[2]}</strong></td>
-        <td>${l[3]}</td>
-        <td></td>
-        <td></td>
-        <td class="acd-num">${l[6]}</td>
-        <td class="acd-num">${l[7]}</td>
-      </tr>
-    `).join("");
+    tbody.innerHTML = lines.slice(0, 200).map(l => {
+      const isBankAccount = l[2] === "51210000" || l[2] === "51290000";
+      const safeLib = String(l[3] || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      const compteCell = isBankAccount
+        ? `<strong>${l[2]}</strong>`
+        : `<strong style="color:#fdba74; cursor:pointer; text-decoration:underline;" title="Cliquer pour corriger ce compte et créer une règle" onclick="prefillQuickBankRule('${safeLib}', '${l[2]}')">${l[2]} ✏️</strong>`;
+      return `
+        <tr>
+          <td>${l[0]}</td>
+          <td>${l[1] === "\u00A0" ? "&nbsp;" : l[1]}</td>
+          <td>${compteCell}</td>
+          <td>${l[3]}</td>
+          <td></td>
+          <td></td>
+          <td class="acd-num">${l[6]}</td>
+          <td class="acd-num">${l[7]}</td>
+        </tr>
+      `;
+    }).join("");
 
     resSec.style.display = lines.length > 0 ? "block" : "none";
+  }
+
+  function prefillQuickBankRule(libelle, currentCompte) {
+    let kw = String(libelle || "").toUpperCase()
+      .replace(/^(EURO\s+VIR|VIR\s+INST|VIR\s+SEPA|VIR\s+WEB|VIR|PRLV\s+SEPA|PRLV|CB)\s+/i, "")
+      .trim();
+    document.getElementById("quickRuleKw").value = kw.slice(0, 32);
+    document.getElementById("quickRuleCompte").value = "";
+    document.getElementById("quickRuleLib").value = "";
+    document.getElementById("quickRuleBank").value = ACD_SELECTED_BANK || "ALL";
+    const inp = document.getElementById("quickRuleCompte");
+    inp.scrollIntoView({ behavior: "smooth", block: "center" });
+    inp.focus();
+  }
+
+  function recalculateCurrentBankTable() {
+    if (!ACD_LAST_RAW_OPS || ACD_LAST_RAW_OPS.length === 0) {
+      alert("Importe d'abord un fichier Excel Banque Populaire ou Crédit Agricole.");
+      return;
+    }
+    processComptaBankOps();
+  }
+
+  async function saveQuickBankRule() {
+    const kw = document.getElementById("quickRuleKw").value.trim().toUpperCase();
+    const compte = document.getElementById("quickRuleCompte").value.trim().toUpperCase();
+    const lib = document.getElementById("quickRuleLib").value.trim();
+    const banque = document.getElementById("quickRuleBank").value;
+
+    if (!kw || !compte) {
+      alert("⚠️ Saisis un mot-clé et un numéro de compte ACD.");
+      return;
+    }
+
+    const existingIdx = (ACD_STORE.rules || []).findIndex(r =>
+      r.keyword.toUpperCase() === kw && (r.banque === banque || r.banque === "ALL")
+    );
+    const newRule = { banque, keyword: kw, compte, libelle: lib };
+    if (existingIdx >= 0) {
+      ACD_STORE.rules.splice(existingIdx, 1);
+    }
+    ACD_STORE.rules.unshift(newRule);
+
+    try {
+      await callApi({ action: "saveComptaRule", rule: newRule });
+    } catch (e) {
+      console.error("Erreur sauvegarde règle :", e);
+    }
+
+    document.getElementById("quickRuleKw").value = "";
+    document.getElementById("quickRuleCompte").value = "";
+    document.getElementById("quickRuleLib").value = "";
+
+    if (ACD_LAST_RAW_OPS && ACD_LAST_RAW_OPS.length > 0) {
+      processComptaBankOps();
+    }
+    alert(`✅ Règle enregistrée (${kw} → ${compte}) et tableau recalculé !`);
   }
 
   async function reprocessBankWithResolutions() {
