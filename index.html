@@ -4233,6 +4233,7 @@
     { kw: ["CCTBS", "C C T B S"], compte: "F40CC" },
     { kw: ["OVOKO", "PICHLER"], compte: "F40DIVE" },
     { kw: ["BAISSE", "DAPAM"], compte: "F40BAI" }
+    { kw: ["AUTO SERVICE LEZIGNAN", "AUTO SERVICE LÉZIGNAN"], compte: "F40ASL" },
   ];
 
   function switchComptaSubTab(sub) {
@@ -5315,13 +5316,12 @@ for (let r = headerIdx + 1; r < matrix.length; r++) {
             ${lignesHtml}
           </div>
 
-          ${!isNonComptable ? `
             <button type="button" class="btn btn-secondary btn-small" style="margin-top:8px; border-color:rgba(245,176,39,0.5); color:#fde68a;" onclick="memorizeSupplierRuleFromQueue(${idx})">
               💾 Mémoriser ces comptes pour ${inv.fournisseur} (prochaines factures)
             </button>
             <button type="button" class="btn btn-laurent" id="btnValInv_${idx}" onclick="validateAndArchiveSingleInvoice(${idx})">
               ✅ Générer écritures ACD + Classer PDF dans Drive (${(inv.dateFacture.split('/')[2] || 'Année')})
-            </button>` : ""}
+            </button>
         </div>
       `;
     }).join("");
