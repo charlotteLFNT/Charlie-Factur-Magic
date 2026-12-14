@@ -4121,7 +4121,7 @@
   // =========================================================
   // MODULE INTÉGRATION COMPTA ACD (BANQUE + FACTURES + PLAN COMPTABLE)
   // =========================================================
-  let ACD_STORE = { loaded: false, plan: [], rules: [], caHistoryKeys: [], invoiceHistory: [], brotherPendingCount: 0 };
+  let ACD_STORE = { loaded: false, plan: [], rules: [], invoiceRules: [], caHistoryKeys: [], invoiceHistory: [], brotherPendingCount: 0 };
   let ACD_SELECTED_BANK = "BP";
   let ACD_LAST_RAW_OPS = [];
   let ACD_FINAL_LINES = [];
@@ -4266,6 +4266,7 @@
         loaded: true,
         plan: data.plan || [],
         rules: data.rules || [],
+        invoiceRules: data.invoiceRules || [],
         caHistoryKeys: data.caHistoryKeys || [],
         invoiceHistory: data.invoiceHistory || [],
         brotherPendingCount: data.brotherPendingCount || 0
@@ -5071,12 +5072,25 @@ for (let r = headerIdx + 1; r < matrix.length; r++) {
     if (fournisseur.includes("DAPAM") || fournisseur.includes("BAISSE") || fournisseur.includes("BAÏSSE")) {
       fournisseur = "BAISSE AUTO";
     }
-    const compteTiers = resolveSupplierAccount(fournisseur);
+    const supplierRule = (ACD_STORE.invoiceRules || []).find(r =>
+      fournisseur.includes(r.fournisseur) || r.fournisseur.includes(fournisseur)
+    );
+    const compteTiers = (supplierRule && supplierRule.compteTiers) ? supplierRule.compteTiers : resolveSupplierAccount(fournisseur);
     let numPiece = cleanSingleLine(analyzed.numero_piece || "");
     const dateFact = cleanSingleLine(analyzed.date_facture || "");
     const typeDoc = analyzed.type_doc || "FACTURE";
     const regimeTva = analyzed.regime_tva || "FRANCE_TVA";
     const isAutodoc = fournisseur.includes("AUTODOC") || compteTiers === "F40AUTOD";
+
+    const rawLines = analyzed.lignes || [];
+    if (supplierRule && (supplierRule.compteAchat || supplierRule.compteTva)) {
+      rawLines.forEach(l => {
+        if (!["PORT", "FRAIS_FACT", "DECHETS", "DOC"].includes(l.nature)) {
+          if (supplierRule.compteAchat) l.compte_charge = supplierRule.compteAchat;
+          if (supplierRule.compteTva !== undefined) l.compte_tva = supplierRule.compteTva;
+        }
+      });
+    }
 
     const isCctbs = fournisseur.includes("CCTBS") || fournisseur.includes("C C T B S") || compteTiers === "F40CC";
     if (isCctbs && typeDoc !== "NON_COMPTABLE" && dateFact) {
@@ -5130,8 +5144,8 @@ for (let r = headerIdx + 1; r < matrix.length; r++) {
       totalHt: Number(analyzed.total_ht) || 0,
       totalTva: Number(analyzed.total_tva) || 0,
       totalTtc: Number(analyzed.total_ttc) || 0,
-      baseLignes: JSON.parse(JSON.stringify(analyzed.lignes || [])),
-      lignes: analyzed.lignes || [],
+      baseLignes: JSON.parse(JSON.stringify(rawLines)),
+      lignes: rawLines,
       articlesSuspects: suspects,
       duplicateWarning: duplicateWarning,
       forceDuplicate: false
@@ -5214,18 +5228,26 @@ for (let r = headerIdx + 1; r < matrix.length; r++) {
         </div>` : "";
 
       const lignesHtml = (inv.lignes || []).map((l, lIdx) => `
-        <div class="row3" style="align-items:center; background:var(--surface); padding:7px; border-radius:10px; margin-top:6px;">
-          <div>
-            <label style="margin:0 0 2px; font-size:0.7rem;">Compte Charge</label>
-            <input type="text" value="${l.compte_charge}" list="acdInvPlanDatalist" onchange="updateInvQueueLine(${idx}, ${lIdx}, 'compte_charge', this.value)">
+        <div style="background:var(--surface); padding:8px; border-radius:10px; margin-top:6px; border:1px solid var(--border);">
+          <div class="row2" style="gap:6px;">
+            <div>
+              <label style="margin:0 0 2px; font-size:0.7rem;">Compte Charge</label>
+              <input type="text" value="${l.compte_charge || ''}" list="acdInvPlanDatalist" onchange="updateInvQueueLine(${idx}, ${lIdx}, 'compte_charge', this.value)">
+            </div>
+            <div>
+              <label style="margin:0 0 2px; font-size:0.7rem;">Compte TVA (vide = Exo)</label>
+              <input type="text" value="${l.compte_tva || ''}" list="acdInvPlanDatalist" placeholder="Ex: 44566000, 44566100" onchange="updateInvQueueLine(${idx}, ${lIdx}, 'compte_tva', this.value)">
+            </div>
           </div>
-          <div>
-            <label style="margin:0 0 2px; font-size:0.7rem;">HT (€)</label>
-            <input type="number" step="0.01" value="${Number(l.montant_ht || 0).toFixed(2)}" onchange="updateInvQueueLine(${idx}, ${lIdx}, 'montant_ht', this.value)">
-          </div>
-          <div>
-            <label style="margin:0 0 2px; font-size:0.7rem;">TVA (€) [${l.compte_tva || "Exo"}]</label>
-            <input type="number" step="0.01" value="${Number(l.montant_tva || 0).toFixed(2)}" onchange="updateInvQueueLine(${idx}, ${lIdx}, 'montant_tva', this.value)">
+          <div class="row2" style="gap:6px; margin-top:6px;">
+            <div>
+              <label style="margin:0 0 2px; font-size:0.7rem;">Montant HT (€)</label>
+              <input type="number" step="0.01" value="${Number(l.montant_ht || 0).toFixed(2)}" onchange="updateInvQueueLine(${idx}, ${lIdx}, 'montant_ht', this.value)">
+            </div>
+            <div>
+              <label style="margin:0 0 2px; font-size:0.7rem;">Montant TVA (€)</label>
+              <input type="number" step="0.01" value="${Number(l.montant_tva || 0).toFixed(2)}" onchange="updateInvQueueLine(${idx}, ${lIdx}, 'montant_tva', this.value)">
+            </div>
           </div>
         </div>
       `).join("");
@@ -5289,11 +5311,14 @@ for (let r = headerIdx + 1; r < matrix.length; r++) {
           </div>
 
           <div style="margin-top:8px;">
-            <strong style="font-size:0.78rem; color:var(--muted);">Ventilation comptable (HT + TVA par nature) :</strong>
+            <strong style="font-size:0.78rem; color:var(--muted);">Ventilation comptable (Comptes, HT & TVA modifiables) :</strong>
             ${lignesHtml}
           </div>
 
           ${!isNonComptable ? `
+            <button type="button" class="btn btn-secondary btn-small" style="margin-top:8px; border-color:rgba(245,176,39,0.5); color:#fde68a;" onclick="memorizeSupplierRuleFromQueue(${idx})">
+              💾 Mémoriser ces comptes pour ${inv.fournisseur} (prochaines factures)
+            </button>
             <button type="button" class="btn btn-laurent" id="btnValInv_${idx}" onclick="validateAndArchiveSingleInvoice(${idx})">
               ✅ Générer écritures ACD + Classer PDF dans Drive (${(inv.dateFacture.split('/')[2] || 'Année')})
             </button>` : ""}
@@ -5307,12 +5332,31 @@ for (let r = headerIdx + 1; r < matrix.length; r++) {
     if (!line) return;
     if (field === "compte_charge") {
       line.compte_charge = val.trim().toUpperCase();
-      line.compte_tva = line.compte_charge.startsWith("6070") ? "44566000" : (line.compte_charge === "60730000" ? "" : "44566100");
+    } else if (field === "compte_tva") {
+      line.compte_tva = val.trim().toUpperCase();
     } else {
       line[field] = parseFloat(val) || 0;
     }
   }
 
+  async function memorizeSupplierRuleFromQueue(idx) {
+    const inv = ACD_INV_QUEUE[idx];
+    if (!inv) return;
+    const mainLine = (inv.lignes || []).find(l => !["PORT", "FRAIS_FACT", "DECHETS", "DOC"].includes(l.nature)) || inv.lignes[0] || {};
+    const rule = {
+      fournisseur: inv.fournisseur,
+      compteTiers: inv.compteTiers,
+      compteAchat: mainLine.compte_charge || "",
+      compteTva: mainLine.compte_tva || ""
+    };
+    try {
+      const res = await callApi({ action: "saveSupplierInvoiceRule", rule });
+      ACD_STORE.invoiceRules = res.data.invoiceRules || ACD_STORE.invoiceRules;
+      alert(`✅ Règle mémorisée pour ${rule.fournisseur} :\n• Tiers : ${rule.compteTiers || "auto"}\n• Achat : ${rule.compteAchat}\n• TVA : ${rule.compteTva || "Aucune"}`);
+    } catch (e) {
+      alert("Erreur sauvegarde règle : " + e.message);
+    }
+  }
   function removeInvFromQueue(idx) {
     ACD_INV_QUEUE.splice(idx, 1);
     renderComptaInvoicesQueue();
