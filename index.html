@@ -767,7 +767,7 @@
         <div class="portal-tile" onclick="selectAdminActivity('garage')">
           <div class="tile-icon-wrap" style="background:rgba(14,165,233,0.16); color:#38bdf8;">🔧</div>
           <h3>Garage Mateo</h3>
-          <p>Scan OR, réception & BL</p>
+          <p>, réception & BL</p>
         </div>
 
         <div class="portal-tile" onclick="selectAdminActivity('compta')">
@@ -2184,7 +2184,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- ONGLET 8 : GARAGE MATEO (SCAN OR + RÉCEPTION + BL + COCKPIT) -->
+    <!-- ONGLET 8 : GARAGE MATEO ( + RÉCEPTION + BL + COCKPIT) -->
     <!-- ========================================================= -->
     <div id="tab-garage" class="tab-content">
       <div id="garageSubNav" class="pill-tabs">
@@ -2192,6 +2192,7 @@
         <button type="button" id="gSubBtn-reception" class="pill-tab-btn" onclick="switchGarageSubTab('reception')">🚗 Réception</button>
         <button type="button" id="gSubBtn-bl" class="pill-tab-btn" onclick="switchGarageSubTab('bl')">📦 BL EBP</button>
         <button type="button" id="gSubBtn-cockpit" class="pill-tab-btn" onclick="switchGarageSubTab('cockpit')">🔧 Cockpit</button>
+        <button type="button" id="gSubBtn-agendaEbp" class="pill-tab-btn" onclick="switchGarageSubTab('agendaEbp')">📅 Agenda EBP</button>
       </div>
 
       <!-- SOUS-ONGLET 8A : SCAN OR PAPIER -->
@@ -2465,6 +2466,36 @@
         </div>
       </div>
     </div>
+    
+    <!-- SOUS-ONGLET 8E : AGENDA EBP -> .ICS -->
+<div id="gSub-agendaEbp" style="display:none;">
+  <div class="card">
+    <div class="card-title" style="color:#38bdf8;">
+      <span>📅 Import Agenda EBP MéCa PRO → Google Agenda (.ics)</span>
+    </div>
+    <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
+      Importe plusieurs captures d'écran en une ou plusieurs fois (avec les infobulles ouvertes au survol). Les doublons sont automatiquement fusionnés via un UID unique.
+    </p>
+
+    <label class="btn btn-secondary" style="display:block; text-align:center; cursor:pointer; margin-bottom:10px;">
+      📤 Ajouter des captures d'écran EBP (multi-fichiers)
+      <input type="file" id="ebpScheduleInput" accept="image/*" multiple style="display:none;" onchange="handleEbpScheduleUpload(this.files)">
+    </label>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <button type="button" class="btn btn-laurent" onclick="downloadEbpIcsFile()" id="btnDownloadEbpIcs" disabled>
+        ⬇️ Générer et télécharger le fichier .ics
+      </button>
+      <button type="button" class="btn btn-del" onclick="clearEbpScheduleStore()" style="width:auto;">
+        🗑️ Vider la session
+      </button>
+    </div>
+
+    <div id="ebpScheduleStatus" style="font-size:0.85rem; margin-bottom:8px;"></div>
+    <div id="ebpScheduleSummary"></div>
+  </div>
+</div>
+
 
   </div>
 
@@ -7836,6 +7867,261 @@ for (let r = headerIdx + 1; r < matrix.length; r++) {
     } catch (err) { alert("Erreur : " + err.message); }
     finally { btn.disabled = false; btn.innerText = "📥 Générer CSV Import EBP"; }
   }
+  // =========================================================================
+// MODULE AGENDA EBP MÉCA PRO -> EXPORT .ICS CONSOLIDÉ
+// =========================================================================
+let EBP_EVENTS_MAP = {}; // Clé = UID déterministe
+
+function normalizePlateSIV(raw) {
+  if (!raw) return "";
+  const clean = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const m = clean.match(/^([A-Z]{2})(\d{3})([A-Z]{2})$/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  return String(raw).toUpperCase().trim();
+}
+
+function buildEbpUid(dateStr, nomClient, immat) {
+  const ymd = String(dateStr || "").replace(/[^0-9]/g, "").slice(0, 8);
+  const clientClean = String(nomClient || "client")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]/g, "");
+  const immatClean = String(immat || "")
+    .toLowerCase().replace(/[^a-z0-9]/g, "");
+  return `ebp-${ymd}-${clientClean}-${immatClean}`;
+}
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function formatIcsLocalDateTime(dateStr, timeStr) {
+  const d = String(dateStr || "").replace(/[^0-9]/g, "").slice(0, 8);
+  const parts = String(timeStr || "08:00").split(":");
+  const hh = pad2(parseInt(parts[0], 10) || 8);
+  const mm = pad2(parseInt(parts[1], 10) || 0);
+  return `${d}T${hh}${mm}00`;
+}
+
+function addOneHour(timeStr) {
+  const parts = String(timeStr || "08:00").split(":");
+  const hh = (parseInt(parts[0], 10) || 8) + 1;
+  const mm = parseInt(parts[1], 10) || 0;
+  return `${pad2(hh % 24)}:${pad2(mm)}`;
+}
+
+function escapeIcsText(str) {
+  return String(str || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+}
+
+function mergeEbpEvent(existing, incoming) {
+  if (!existing) return { ...incoming };
+  const merged = { ...existing };
+  if (!merged.heure_fin && incoming.heure_fin) merged.heure_fin = incoming.heure_fin;
+  if ((!merged.tel || incoming.tel.length > merged.tel.length) && incoming.tel) merged.tel = incoming.tel;
+  if (!merged.email && incoming.email) merged.email = incoming.email;
+  if ((!merged.vehicule || incoming.vehicule.length > merged.vehicule.length) && incoming.vehicule) merged.vehicule = incoming.vehicule;
+  if (!merged.immat && incoming.immat) merged.immat = incoming.immat;
+  if (incoming.activite) merged.activite = incoming.activite;
+  if (incoming.annule) merged.annule = true;
+  if (incoming.has_tooltip) merged.has_tooltip = true;
+
+  const setDemandes = new Set([...(merged.demandes || []), ...(incoming.demandes || [])].map(s => String(s).trim()).filter(Boolean));
+  merged.demandes = Array.from(setDemandes);
+  return merged;
+}
+
+async function handleEbpScheduleUpload(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+
+  const statusEl = document.getElementById("ebpScheduleStatus");
+  let processed = 0;
+
+  for (const file of files) {
+    processed++;
+    statusEl.innerHTML = `⏳ Analyse IA en cours : <b>${file.name}</b> (${processed}/${files.length})...`;
+    try {
+      const b64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const res = await callApi({
+        action: "analyzeEbpScheduleScreenshot",
+        base64: b64,
+        mimeType: file.type || "image/png"
+      });
+
+      const events = (res && res.events) ? res.events : [];
+      events.forEach(ev => {
+        if (!ev.date || !ev.nom_client) return;
+        const immatFormatted = normalizePlateSIV(ev.immat);
+        const uid = buildEbpUid(ev.date, ev.nom_client, immatFormatted);
+        const normalized = {
+          uid,
+          date: ev.date,
+          heure_debut: ev.heure_debut || "08:00",
+          heure_fin: ev.heure_fin || addOneHour(ev.heure_debut || "08:00"),
+          nom_client: String(ev.nom_client).toUpperCase().trim(),
+          tel: String(ev.tel || "").trim(),
+          email: String(ev.email || "").trim(),
+          vehicule: String(ev.vehicule || "").toUpperCase().trim(),
+          immat: immatFormatted,
+          activite: String(ev.activite || "Mécanique").trim(),
+          demandes: Array.isArray(ev.demandes) ? ev.demandes : [],
+          has_tooltip: Boolean(ev.has_tooltip || (ev.demandes && ev.demandes.length > 0)),
+          annule: Boolean(ev.annule)
+        };
+        EBP_EVENTS_MAP[uid] = mergeEbpEvent(EBP_EVENTS_MAP[uid], normalized);
+      });
+    } catch (err) {
+      console.error("Erreur capture EBP :", err);
+      statusEl.innerHTML = `⚠️ Erreur sur <b>${file.name}</b> : ${err.message || err}`;
+    }
+  }
+
+  document.getElementById("ebpScheduleInput").value = "";
+  statusEl.innerHTML = `✅ ${files.length} capture(s) traitée(s). Tu peux en ajouter d'autres ou télécharger le fichier .ics.`;
+  renderEbpScheduleSummary();
+}
+
+function getSortedEbpEvents() {
+  return Object.values(EBP_EVENTS_MAP).sort((a, b) => {
+    const dtA = formatIcsLocalDateTime(a.date, a.heure_debut);
+    const dtB = formatIcsLocalDateTime(b.date, b.heure_debut);
+    if (dtA !== dtB) return dtA.localeCompare(dtB);
+    return buildEbpSummary(a).localeCompare(buildEbpSummary(b), "fr");
+  });
+}
+
+function buildEbpSummary(ev) {
+  let title = ev.nom_client || "CLIENT";
+  if (ev.immat) title += ` - ${ev.immat}`;
+  if (ev.vehicule) title += ` (${ev.vehicule})`;
+  if (ev.annule) title = `ANNULÉ ${title}`;
+  return title;
+}
+
+function renderEbpScheduleSummary() {
+  const list = getSortedEbpEvents();
+  const btn = document.getElementById("btnDownloadEbpIcs");
+  const container = document.getElementById("ebpScheduleSummary");
+  btn.disabled = list.length === 0;
+
+  if (!list.length) {
+    container.innerHTML = "";
+    return;
+  }
+
+  const byDay = {};
+  const withoutTooltip = [];
+  list.forEach(ev => {
+    byDay[ev.date] = (byDay[ev.date] || 0) + 1;
+    if (!ev.has_tooltip) withoutTooltip.push(ev);
+  });
+
+  let html = `<div style="background:var(--surface); padding:10px; border-radius:10px; border:1px solid var(--border); font-size:0.84rem;">`;
+  html += `<div style="font-weight:700; margin-bottom:6px;">📊 Récapitulatif : ${list.length} rendez-vous unique(s)</div>`;
+  Object.keys(byDay).sort().forEach(d => {
+    const [y, m, day] = d.split("-");
+    html += `<div>• <b>${day}/${m}/${y}</b> : ${byDay[d]} RDV</div>`;
+  });
+
+  if (withoutTooltip.length > 0) {
+    html += `<div style="margin-top:8px; padding:8px; border-radius:8px; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.4);">`;
+    html += `<strong>⚠️ ${withoutTooltip.length} rendez-vous sans infobulle détaillée :</strong><br>`;
+    withoutTooltip.forEach(ev => {
+      const [y, m, day] = ev.date.split("-");
+      html += `• ${day}/${m} ${ev.heure_debut} — ${ev.nom_client}${ev.immat ? " (" + ev.immat + ")" : ""}<br>`;
+    });
+    html += `</div>`;
+  }
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+function clearEbpScheduleStore() {
+  EBP_EVENTS_MAP = {};
+  document.getElementById("ebpScheduleStatus").innerHTML = "";
+  renderEbpScheduleSummary();
+}
+
+function downloadEbpIcsFile() {
+  const list = getSortedEbpEvents();
+  if (!list.length) return;
+
+  const formatFrDate = iso => {
+    const [y, m, d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  };
+  const dateDebut = formatFrDate(list[0].date);
+  const dateFin = formatFrDate(list[list.length - 1].date);
+
+  const now = new Date();
+  const dtStamp = `${now.getUTCFullYear()}${pad2(now.getUTCMonth() + 1)}${pad2(now.getUTCDate())}T${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}${pad2(now.getUTCSeconds())}Z`;
+
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Garage Mateo//EBP Meca Pro Master Schedule//FR",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    `X-WR-CALNAME:Planning Garage Mateo - ${dateDebut} au ${dateFin}`,
+    "X-WR-TIMEZONE:Europe/Paris"
+  ];
+
+  list.forEach(ev => {
+    const summary = buildEbpSummary(ev);
+    const dtStart = formatIcsLocalDateTime(ev.date, ev.heure_debut);
+    const dtEnd = formatIcsLocalDateTime(ev.date, ev.heure_fin || addOneHour(ev.heure_debut));
+    const status = ev.annule ? "CANCELLED" : "CONFIRMED";
+
+    const descLines = [
+      `Client : ${ev.nom_client}`,
+      `Tel : ${ev.tel || ""}`,
+      ...(ev.email ? [`Email : ${ev.email}`] : []),
+      ...(ev.vehicule ? [`Vehicule : ${ev.vehicule}`] : []),
+      ...(ev.immat ? [`Immat : ${ev.immat}`] : []),
+      `Activite : ${ev.activite || "Mécanique"}`
+    ];
+    if (ev.demandes && ev.demandes.length > 0) {
+      descLines.push("");
+      descLines.push("Demandes clients :");
+      ev.demandes.forEach(d => descLines.push(`• ${d}`));
+    }
+
+    lines.push("BEGIN:VEVENT");
+    lines.push(`UID:${ev.uid}`);
+    lines.push(`DTSTAMP:${dtStamp}`);
+    lines.push(`DTSTART:${dtStart}`);
+    lines.push(`DTEND:${dtEnd}`);
+    lines.push(`SUMMARY:${escapeIcsText(summary)}`);
+    lines.push(`DESCRIPTION:${escapeIcsText(descLines.join("\n"))}`);
+    lines.push(`STATUS:${status}`);
+    lines.push("TRANSP:OPAQUE");
+    lines.push("END:VEVENT");
+  });
+
+  lines.push("END:VCALENDAR");
+
+  const icsContent = lines.join("\r\n") + "\r\n";
+  const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Planning_Garage_Mateo_${list[0].date}_au_${list[list.length - 1].date}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 </script>
 </body>
 </html>
