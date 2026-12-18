@@ -767,7 +767,8 @@
         <div class="portal-tile" onclick="selectAdminActivity('garage')">
           <div class="tile-icon-wrap" style="background:rgba(14,165,233,0.16); color:#38bdf8;">🔧</div>
           <h3>Garage Mateo</h3>
-          <p>, réception & BL</p>
+          <p>Scan OR, réception, BL & Agenda</p>
+
         </div>
 
         <div class="portal-tile" onclick="selectAdminActivity('compta')">
@@ -2466,8 +2467,7 @@
         </div>
       </div>
     </div>
-    
-    <!-- SOUS-ONGLET 8E : AGENDA EBP -> .ICS -->
+   <!-- SOUS-ONGLET 8E : AGENDA EBP -> .ICS -->
 <div id="gSub-agendaEbp" style="display:none;">
   <div class="card">
     <div class="card-title" style="color:#38bdf8;">
@@ -2494,7 +2494,8 @@
     <div id="ebpScheduleStatus" style="font-size:0.85rem; margin-bottom:8px;"></div>
     <div id="ebpScheduleSummary"></div>
   </div>
-</div>
+</div> 
+    
 
 
   </div>
@@ -5585,8 +5586,8 @@ for (let r = headerIdx + 1; r < matrix.length; r++) {
   let GARAGE_LAST_SCANNED_OR = null;
   let RECEPTION_PHOTOS_LIST = [];
 
-  function switchGarageSubTab(sub) {
-    ["scanor", "reception", "bl", "cockpit"].forEach(k => {
+    function switchGarageSubTab(sub) {
+    ["scanor", "reception", "bl", "cockpit", "agendaEbp"].forEach(k => {
       const panel = document.getElementById("gSub-" + k);
       const btn = document.getElementById("gSubBtn-" + k);
       if (panel) panel.style.display = (k === sub) ? "block" : "none";
