@@ -3777,11 +3777,21 @@
   }
 
   async function toggleTxPointeeUI(txKey, isChecked) {
-    try {
-      COMPTES_DATA = await callApi({ action: "toggleTransactionPointee", key: txKey, pointee: isChecked });
-      renderCaPersoAnalysis();
-    } catch (e) { alert("Erreur pointage : " + e.message); }
+  // 1. Mise à jour INSTANTANÉE à l'écran (aucune attente)
+  const tx = (COMPTES_DATA.caTransactions || []).find(t => t.key === txKey);
+  if (tx) tx.pointee = isChecked;
+  renderCaPersoAnalysis();
+
+  // 2. Sauvegarde silencieuse en arrière-plan dans Google Sheets
+  try {
+    await callApi({ action: "toggleTransactionPointee", key: txKey, pointee: isChecked });
+  } catch (e) {
+    // En cas d'erreur réseau, on remet l'état précédent
+    if (tx) tx.pointee = !isChecked;
+    renderCaPersoAnalysis();
+    alert("Erreur sauvegarde pointage : " + e.message);
   }
+}
 
   async function saveTxNoteUI(txKey, noteVal) {
     try {
