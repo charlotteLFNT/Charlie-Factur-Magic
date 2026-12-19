@@ -3956,21 +3956,41 @@
   }
 
   async function updateCaPersoTxCategory(libelle, newCat, fiscalTag, fiscalBien) {
-    const kw = cleanSingleLine(libelle).toUpperCase().slice(0, 22);
-    try {
-      COMPTES_DATA = await callApi({
-        action: "saveCaPersoRule",
-        keyword: kw,
-        categorie: newCat,
-        fiscalTag: fiscalTag || "KEEP",
-        fiscalBien: fiscalBien || "",
-        fiscalCat: "Charge déductible compte bancaire"
+  // On retire les préfixes bancaires génériques pour cibler le VRAI nom du tiers
+  let cleaned = cleanSingleLine(libelle).toUpperCase()
+    .replace(/^(VIREMENT EN VOTRE FAVEUR|VIREMENT EMIS|VIR INST VERS|VIR SEPA|PRLV SEPA|PRELEVEMENT|PAIEMENT PAR CARTE)\s*[-:]?\s*/gi, "")
+    .replace(/^DE\s+(M\.|MME|MLLE)?\s*/gi, "")
+    .trim();
+  const kw = cleaned.slice(0, 26);
+
+  try {
+    // 1. Mise à jour locale immédiate des lignes qui correspondent au vrai mot-clé
+    if (newCat) {
+      (COMPTES_DATA.caTransactions || []).forEach(t => {
+        if (cleanSingleLine(t.libelle).toUpperCase().includes(kw)) {
+          t.categorie = newCat;
+        }
       });
-      IMPOTS_DATA = await callApi({ action: "getImpotsData", annee: document.getElementById("impotsYearSelect").value || "2026" });
       renderCaPersoAnalysis();
-      renderComptesForecast();
-    } catch (e) { alert("Erreur : " + e.message); }
+    }
+
+    // 2. Sauvegarde en arrière-plan
+    COMPTES_DATA = await callApi({
+      action: "saveCaPersoRule",
+      keyword: kw,
+      categorie: newCat,
+      fiscalTag: fiscalTag || "KEEP",
+      fiscalBien: fiscalBien || "",
+      fiscalCat: "Charge déductible compte bancaire"
+    });
+    if (fiscalTag && fiscalTag !== "KEEP") {
+      IMPOTS_DATA = await callApi({ action: "getImpotsData", annee: document.getElementById("impotsYearSelect").value || "2026" });
+    }
+    renderComptesForecast();
+  } catch (e) {
+    alert("Erreur : " + e.message);
   }
+}
 
   async function updateCaPersoTxFiscal(libelle, fiscCode) {
     let tag = "AUCUN", bien = "";
