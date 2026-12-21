@@ -7970,51 +7970,61 @@ async function handleEbpScheduleUpload(fileList) {
   if (!files.length) return;
 
   const statusEl = document.getElementById("ebpScheduleStatus");
-  let processed = 0;
+  const PARALLEL_COUNT = 3; // Traite 3 captures en même temps
+  let doneCount = 0;
 
-  for (const file of files) {
-    processed++;
-    statusEl.innerHTML = `⏳ Analyse IA en cours : <b>${file.name}</b> (${processed}/${files.length})...`;
-    try {
-      const b64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(",")[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+  // Petit utilitaire pour compresser via ta fonction prepareFile existante
+  const compressToB64 = (file) => new Promise((resolve) => {
+    prepareFile(file, (b64, mime) => resolve({ b64, mime }));
+  });
 
-      const res = await callApi({
-        action: "analyzeEbpScheduleScreenshot",
-        base64: b64,
-        mimeType: file.type || "image/png"
-      });
+  for (let i = 0; i < files.length; i += PARALLEL_COUNT) {
+    const chunk = files.slice(i, i + PARALLEL_COUNT);
+    statusEl.innerHTML = `⏳ Analyse rapide en cours (${doneCount}/${files.length} terminée(s))...`;
 
-      const events = (res && res.events) ? res.events : [];
-      events.forEach(ev => {
-        if (!ev.date || !ev.nom_client) return;
-        const immatFormatted = normalizePlateSIV(ev.immat);
-        const uid = buildEbpUid(ev.date, ev.nom_client, immatFormatted);
-        const normalized = {
-          uid,
-          date: ev.date,
-          heure_debut: ev.heure_debut || "08:00",
-          heure_fin: ev.heure_fin || addOneHour(ev.heure_debut || "08:00"),
-          nom_client: String(ev.nom_client).toUpperCase().trim(),
-          tel: String(ev.tel || "").trim(),
-          email: String(ev.email || "").trim(),
-          vehicule: String(ev.vehicule || "").toUpperCase().trim(),
-          immat: immatFormatted,
-          activite: String(ev.activite || "Mécanique").trim(),
-          demandes: Array.isArray(ev.demandes) ? ev.demandes : [],
-          has_tooltip: Boolean(ev.has_tooltip || (ev.demandes && ev.demandes.length > 0)),
-          annule: Boolean(ev.annule)
-        };
-        EBP_EVENTS_MAP[uid] = mergeEbpEvent(EBP_EVENTS_MAP[uid], normalized);
-      });
-    } catch (err) {
-      console.error("Erreur capture EBP :", err);
-      statusEl.innerHTML = `⚠️ Erreur sur <b>${file.name}</b> : ${err.message || err}`;
-    }
+    await Promise.all(chunk.map(async (file) => {
+      try {
+        const { b64, mime } = await compressToB64(file);
+
+        const res = await callApi({
+          action: "analyzeEbpScheduleScreenshot",
+          base64: b64,
+          mimeType: mime
+        });
+
+        const events = (res && res.events) ? res.events : [];
+        events.forEach(ev => {
+          if (!ev.date || !ev.nom_client) return;
+          const immatFormatted = normalizePlateSIV(ev.immat);
+          const uid = buildEbpUid(ev.date, ev.nom_client, immatFormatted);
+          const normalized = {
+            uid,
+            date: ev.date,
+            heure_debut: ev.heure_debut || "08:00",
+            heure_fin: ev.heure_fin || addOneHour(ev.heure_debut || "08:00"),
+            nom_client: String(ev.nom_client).toUpperCase().trim(),
+            tel: String(ev.tel || "").trim(),
+            email: String(ev.email || "").trim(),
+            vehicule: String(ev.vehicule || "").toUpperCase().trim(),
+            immat: immatFormatted,
+            activite: String(ev.activite || "Mécanique").trim(),
+            demandes: Array.isArray(ev.demandes) ? ev.demandes : [],
+            has_tooltip: Boolean(ev.has_tooltip || (ev.demandes && ev.demandes.length > 0)),
+            annule: Boolean(ev.annule)
+          };
+          EBP_EVENTS_MAP[uid] = mergeEbpEvent(EBP_EVENTS_MAP[uid], normalized);
+        });
+      } catch (err) {
+        console.error("Erreur capture EBP :", err);
+        statusEl.innerHTML = `⚠️ Erreur sur <b>${file.name}</b> : ${err.message || err}`;
+      } finally {
+        doneCount++;
+        statusEl.innerHTML = `⏳ Analyse rapide en cours (${doneCount}/${files.length} terminée(s))...`;
+      }
+    }));
+
+    // Met à jour le récapitulatif au fur et à mesure
+    renderEbpScheduleSummary();
   }
 
   document.getElementById("ebpScheduleInput").value = "";
