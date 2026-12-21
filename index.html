@@ -735,8 +735,40 @@
       margin-bottom: 6px;
       transition: background 0.15s;
     }
-    .cv2-row.pointee { opacity: 0.65; background: rgba(22, 163, 74, 0.08); }
-    .cv2-row.pointee .cv2-lib { text-decoration: line-through; }
+    /* Ligne POINTÉE : lisible, non barrée, aspect calme */
+.cv2-row.pointee {
+  opacity: 0.92;
+  border-color: rgba(74, 222, 128, 0.22);
+}
+.cv2-row.pointee .cv2-lib {
+  text-decoration: none;
+}
+
+/* Ligne NON POINTÉE : encadrée en rouge pour sauter aux yeux */
+.cv2-row:not(.pointee) {
+  border-color: rgba(248, 113, 113, 0.65);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+/* Petits badges Catégorie / Tag fiscal à droite de chaque ligne */
+.cv2-mini-tag {
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.5);
+  color: #cbd5e1;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 95px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cv2-mini-tag.fiscal {
+  border-color: rgba(245, 176, 39, 0.45);
+  color: var(--accent);
+}
+
     .cv2-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: #4ade80; flex-shrink: 0; cursor: pointer; }
     .cv2-row .cv2-date { font-size: 0.78rem; color: var(--accent); font-weight: 700; white-space: nowrap; }
     .cv2-row .cv2-lib { flex: 1; font-size: 0.88rem; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
