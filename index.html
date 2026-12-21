@@ -1221,9 +1221,8 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- ONGLET 12 : COMPTES & PRÉPARATION IMPÔTS SUR LE REVENU    -->
+    <!-- ONGLET COMPTES V2 (11 COMPTES + ACCÈS LAURA + IMPÔTS DISSOCIÉS) -->
     <!-- ========================================================= -->
-      <!-- ONGLET COMPTES V2 (11 COMPTES + ACCÈS LAURA + IMPÔTS DISSOCIÉS) -->
   <div id="tab-comptes" class="tab-content">
     <!-- VUE 1 : PORTAIL DES 12 VIGNETTES -->
     <div id="cv2-portal">
@@ -8099,6 +8098,474 @@ function downloadEbpIcsFile() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+// =========================================================================
+// MODULE COMPTES V2 (11 COMPTES + ACCÈS LAURA + POINTAGE INSTANTANÉ)
+// =========================================================================
+const CV2_META = [
+  { id: "Compte Perso CA", ico: "🏦", rec: true, impots: true },
+  { id: "Compte Perso CM", ico: "🏦", rec: true, impots: true },
+  { id: "Compte Perso Boursobank", ico: "💳", rec: true, impots: true },
+  { id: "Compte Vigne", ico: "🍇", rec: true, impots: true },
+  { id: "Compte Mécanique", ico: "🚜", rec: true, impots: true },
+  { id: "SCI CLES", ico: "🏢", rec: true, impots: true },
+  { id: "Compte Perso CA Laura", ico: "🌸", rec: true, impots: false, laura: true },
+  { id: "Compte Perso Bourso Laura", ico: "🎀", rec: true, impots: false, laura: true },
+  { id: "Livret A Laurent", ico: "🐷", rec: false, impots: false },
+  { id: "Livret A Charlie", ico: "🐷", rec: false, impots: false },
+  { id: "Livret A Laura", ico: "✨", rec: false, impots: false, laura: true }
+];
+
+let CV2_STATE = {
+  soldes: [],
+  transactions: [],
+  recurrences: [],
+  fiscalOverrides: [],
+  currentCompte: null,
+  currentSubTab: "pointage",
+  currentYm: new Date().toISOString().slice(0, 7)
+};
+
+function fmtEur(n) {
+  return (Number(n) || 0).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+}
+
+function getCv2Role() {
+  return (typeof currentUser !== "undefined" && currentUser && currentUser.role) ? currentUser.role : "ADMIN";
+}
+
+async function loadComptesV2UI() {
+  const grid = document.getElementById("cv2Grid");
+  if (grid) grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:var(--muted);">⏳ Chargement de tes comptes...</div>`;
+
+  try {
+    const role = getCv2Role();
+    const res = await callApi({ action: "getComptesV2Data", role: role });
+    CV2_STATE.soldes = res.soldes || [];
+    CV2_STATE.transactions = res.transactions || [];
+    CV2_STATE.recurrences = res.recurrences || [];
+    CV2_STATE.fiscalOverrides = res.fiscalOverrides || [];
+
+    const titleEl = document.getElementById("cv2PortalTitle");
+    if (titleEl) {
+      titleEl.innerText = role === "LAURA" ? "✨ Mes Comptes (Espace Laura)" : "Mes Comptes Bancaires";
+    }
+
+    if (CV2_STATE.currentCompte) {
+      renderCv2CurrentAccount();
+    } else {
+      showComptesV2Portal();
+    }
+  } catch (err) {
+    if (grid) grid.innerHTML = `<div style="grid-column:1/-1; color:#f87171; padding:16px;">⚠️ Erreur de chargement : ${err.message || err}</div>`;
+  }
+}
+
+function showComptesV2Portal() {
+  CV2_STATE.currentCompte = null;
+  document.getElementById("cv2-portal").style.display = "block";
+  document.getElementById("cv2-account-view").style.display = "none";
+  document.getElementById("cv2-impots-global").style.display = "none";
+  renderCv2Portal();
+}
+
+function renderCv2Portal() {
+  const grid = document.getElementById("cv2Grid");
+  const isLaura = getCv2Role() === "LAURA";
+  const list = isLaura ? CV2_META.filter(m => m.laura) : CV2_META;
+
+  let html = "";
+  list.forEach(m => {
+    const sObj = CV2_STATE.soldes.find(s => s.compte === m.id);
+    const val = sObj ? Number(sObj.solde) || 0 : 0;
+    const color = val >= 0 ? "#4ade80" : "#f87171";
+    html += `
+      <div class="cv2-tile" onclick="openCv2Account('${m.id.replace(/'/g, "\\'")}')">
+        <div class="cv2-ico">${m.ico}</div>
+        <div class="cv2-name">${m.id}</div>
+        <div class="cv2-solde" style="color:${color};">${fmtEur(val)}</div>
+      </div>
+    `;
+  });
+
+  if (!isLaura) {
+    html += `
+      <div class="cv2-tile" style="border-color:rgba(245,176,39,0.5);" onclick="openCv2ImpotsGlobal()">
+        <div class="cv2-ico">🏛️</div>
+        <div class="cv2-name">Synthèse Impôts</div>
+        <div class="cv2-solde" style="color:var(--accent); font-size:0.85rem;">Général & Cases</div>
+      </div>
+    `;
+  }
+
+  grid.innerHTML = html;
+}
+
+function openCv2Account(compte) {
+  CV2_STATE.currentCompte = compte;
+  const meta = CV2_META.find(m => m.id === compte) || { ico: "🏦", rec: true, impots: true };
+  document.getElementById("cv2AccTitle").innerText = `${meta.ico} ${compte}`;
+
+  document.getElementById("cv2-portal").style.display = "none";
+  document.getElementById("cv2-impots-global").style.display = "none";
+  document.getElementById("cv2-account-view").style.display = "block";
+
+  // Masquer les onglets selon le type de compte
+  document.getElementById("cv2SubBtn-mensualites").style.display = meta.rec ? "inline-flex" : "none";
+  document.getElementById("cv2SubBtn-impots").style.display = meta.impots ? "inline-flex" : "none";
+  document.getElementById("cv2BtnGenRec").style.display = meta.rec ? "inline-flex" : "none";
+
+  switchCv2SubTab("pointage");
+}
+
+function switchCv2SubTab(sub) {
+  CV2_STATE.currentSubTab = sub;
+  ["pointage", "previsionnel", "mensualites", "impots"].forEach(k => {
+    const btn = document.getElementById("cv2SubBtn-" + k);
+    const panel = document.getElementById("cv2Sub-" + k);
+    if (btn) btn.classList.toggle("active", k === sub);
+    if (panel) panel.style.display = (k === sub) ? "block" : "none";
+  });
+  document.getElementById("cv2MonthBar").style.display = (sub === "pointage") ? "flex" : "none";
+  renderCv2CurrentAccount();
+}
+
+function changeCv2Month(delta) {
+  const [y, m] = CV2_STATE.currentYm.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  const ny = d.getFullYear();
+  const nm = String(d.getMonth() + 1).padStart(2, "0");
+  CV2_STATE.currentYm = `${ny}-${nm}`;
+  renderCv2CurrentAccount();
+}
+
+function formatMonthFr(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(y, m - 1, 1);
+  const str = d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function renderCv2CurrentAccount() {
+  const compte = CV2_STATE.currentCompte;
+  if (!compte) return;
+
+  document.getElementById("cv2CurrentMonthLabel").innerText = formatMonthFr(CV2_STATE.currentYm);
+
+  // KPI
+  const sObj = CV2_STATE.soldes.find(s => s.compte === compte);
+  const soldePointe = sObj ? Number(sObj.solde) || 0 : 0;
+  const txMonth = CV2_STATE.transactions.filter(t => t.compte === compte && t.ym === CV2_STATE.currentYm);
+  const reste = txMonth.filter(t => !t.pointee).reduce((acc, t) => acc + (Number(t.montant) || 0), 0);
+  const estime = soldePointe + reste;
+
+  document.getElementById("cv2KpiSolde").innerText = fmtEur(soldePointe);
+  document.getElementById("cv2KpiSolde").style.color = soldePointe >= 0 ? "#4ade80" : "#f87171";
+  document.getElementById("cv2KpiReste").innerText = fmtEur(reste);
+  document.getElementById("cv2KpiReste").style.color = reste >= 0 ? "#4ade80" : "#f87171";
+  document.getElementById("cv2KpiEstime").innerText = fmtEur(estime);
+  document.getElementById("cv2KpiEstime").style.color = estime >= 0 ? "#4ade80" : "#f87171";
+
+  if (CV2_STATE.currentSubTab === "pointage") renderCv2Pointage(txMonth);
+  else if (CV2_STATE.currentSubTab === "previsionnel") renderCv2Forecast(compte, soldePointe);
+  else if (CV2_STATE.currentSubTab === "mensualites") renderCv2Recurrences(compte);
+  else if (CV2_STATE.currentSubTab === "impots") renderCv2AccountImpots(compte);
+}
+
+function renderCv2Pointage(txMonth) {
+  const box = document.getElementById("cv2TxList");
+  if (!txMonth.length) {
+    box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--muted); font-size:0.88rem;">Aucune opération pour ce mois. Clique sur <b>+ Opération</b> ou <b>🔁 Générer récurrences</b>.</div>`;
+    return;
+  }
+
+  const sorted = [...txMonth].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  box.innerHTML = sorted.map(t => {
+    const dShort = t.date ? t.date.slice(8, 10) + "/" + t.date.slice(5, 7) : "";
+    const color = t.montant >= 0 ? "#4ade80" : "#f87171";
+    const recBadge = t.recurrenceId ? " 🔁" : "";
+    return `
+      <div class="cv2-row ${t.pointee ? "pointee" : ""}" id="cv2row-${t.id}">
+        <input type="checkbox" ${t.pointee ? "checked" : ""} onchange="toggleCv2TxPointee('${t.id}', this.checked)">
+        <span class="cv2-date">${dShort}</span>
+        <span class="cv2-lib" title="${t.libelle}">${t.libelle}${recBadge}</span>
+        <span class="cv2-amt" style="color:${color}; cursor:pointer;" onclick="quickEditCv2TxAmount('${t.id}')">${fmtEur(t.montant)}</span>
+        <button type="button" class="cv2-btn-more" onclick="editCv2TxDetails('${t.id}')">⋯</button>
+      </div>
+    `;
+  }).join("");
+}
+
+async function toggleCv2TxPointee(id, checked) {
+  const tx = CV2_STATE.transactions.find(t => t.id === id);
+  if (!tx) return;
+  tx.pointee = checked;
+  renderCv2CurrentAccount(); // Mise à jour instantanée
+  callApi({ action: "updateCompteV2Tx", payload: { id: id, pointee: checked } }).catch(err => console.error(err));
+}
+
+async function editCv2SoldePointe() {
+  const compte = CV2_STATE.currentCompte;
+  const sObj = CV2_STATE.soldes.find(s => s.compte === compte);
+  const current = sObj ? sObj.solde : 0;
+  const input = prompt(`Nouveau solde pointé pour ${compte} (€) :`, current);
+  if (input === null) return;
+  const val = parseFloat(String(input).replace(",", "."));
+  if (isNaN(val)) return;
+
+  if (sObj) sObj.solde = val;
+  else CV2_STATE.soldes.push({ compte: compte, solde: val, dateMaj: "" });
+  renderCv2CurrentAccount();
+  callApi({ action: "updateCompteV2Solde", compte: compte, solde: val });
+}
+
+async function openCv2AddTxModal() {
+  const compte = CV2_STATE.currentCompte;
+  const lib = prompt("Libellé de l'opération :");
+  if (!lib) return;
+  const amtStr = prompt("Montant (€) — mets un moins (-) pour une dépense :", "-");
+  if (amtStr === null) return;
+  const montant = parseFloat(String(amtStr).replace(",", "."));
+  if (isNaN(montant)) return;
+  const defaultDate = `${CV2_STATE.currentYm}-${String(new Date().getDate()).padStart(2, "0")}`;
+  const date = prompt("Date (AAAA-MM-JJ) :", defaultDate) || defaultDate;
+
+  const newTx = {
+    id: "tx_" + Date.now(),
+    compte: compte,
+    date: date,
+    ym: date.slice(0, 7),
+    libelle: lib.trim(),
+    montant: montant,
+    pointee: false,
+    categorie: "À classer",
+    note: "",
+    recurrenceId: "",
+    tagFiscal: "AUCUN"
+  };
+
+  CV2_STATE.transactions.push(newTx);
+  renderCv2CurrentAccount();
+  const res = await callApi({ action: "addCompteV2Tx", payload: newTx });
+  if (res && res.id) newTx.id = res.id;
+}
+
+function quickEditCv2TxAmount(id) {
+  const tx = CV2_STATE.transactions.find(t => t.id === id);
+  if (!tx) return;
+  const input = prompt(`Modifier le montant de "${tx.libelle}" (ce mois uniquement) :`, tx.montant);
+  if (input === null) return;
+  const val = parseFloat(String(input).replace(",", "."));
+  if (isNaN(val)) return;
+
+  tx.montant = val;
+  renderCv2CurrentAccount();
+  callApi({ action: "updateCompteV2Tx", payload: { id: id, montant: val } });
+}
+
+function editCv2TxDetails(id) {
+  const tx = CV2_STATE.transactions.find(t => t.id === id);
+  if (!tx) return;
+  const action = prompt(
+    `Opération : ${tx.libelle} (${fmtEur(tx.montant)})\n` +
+    `1 = Modifier la date (${tx.date})\n` +
+    `2 = Modifier le libellé\n` +
+    `3 = Modifier la catégorie (${tx.categorie})\n` +
+    `4 = Tag fiscal (${tx.tagFiscal})\n` +
+    `5 = Supprimer cette opération`
+  );
+  if (action === "1") {
+    const d = prompt("Nouvelle date (AAAA-MM-JJ) :", tx.date);
+    if (!d) return;
+    tx.date = d;
+    tx.ym = d.slice(0, 7);
+    renderCv2CurrentAccount();
+    callApi({ action: "updateCompteV2Tx", payload: { id: id, date: d } });
+  } else if (action === "2") {
+    const l = prompt("Nouveau libellé :", tx.libelle);
+    if (!l) return;
+    tx.libelle = l.trim();
+    renderCv2CurrentAccount();
+    callApi({ action: "updateCompteV2Tx", payload: { id: id, libelle: tx.libelle } });
+  } else if (action === "3") {
+    const c = prompt("Catégorie :", tx.categorie);
+    if (c === null) return;
+    tx.categorie = c.trim() || "À classer";
+    callApi({ action: "updateCompteV2Tx", payload: { id: id, categorie: tx.categorie } });
+  } else if (action === "4") {
+    const tag = prompt("Tag fiscal (ex: AUCUN, LOYER_40T, CHARGE_SCI, DON_7UF, EMPLOI_7DB, VIGNE, MECA) :", tx.tagFiscal);
+    if (tag === null) return;
+    tx.tagFiscal = tag.trim().toUpperCase() || "AUCUN";
+    callApi({ action: "updateCompteV2Tx", payload: { id: id, tagFiscal: tx.tagFiscal } });
+  } else if (action === "5") {
+    if (!confirm(`Supprimer "${tx.libelle}" ?`)) return;
+    CV2_STATE.transactions = CV2_STATE.transactions.filter(t => t.id !== id);
+    renderCv2CurrentAccount();
+    callApi({ action: "deleteCompteV2Tx", id: id });
+  }
+}
+
+async function triggerGenerateCv2Recurrences() {
+  const compte = CV2_STATE.currentCompte;
+  const ym = CV2_STATE.currentYm;
+  const res = await callApi({ action: "generateRecurrencesForMonth", compte: compte, ym: ym });
+  alert(`${res.added || 0} récurrence(s) générée(s) pour ${formatMonthFr(ym)}.`);
+  await loadComptesV2UI();
+}
+
+function renderCv2Forecast(compte, startSolde) {
+  const box = document.getElementById("cv2ForecastList");
+  const recs = CV2_STATE.recurrences.filter(r => r.compte === compte);
+  const [sy, sm] = CV2_STATE.currentYm.split("-").map(Number);
+
+  let running = startSolde;
+  let html = "";
+
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(sy, sm - 1 + i, 1);
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+
+    const futureTx = CV2_STATE.transactions.filter(t => t.compte === compte && t.ym === ym && !t.pointee);
+    const txSum = futureTx.reduce((a, t) => a + (Number(t.montant) || 0), 0);
+
+    // Ajoute les récurrences non encore générées pour ce mois
+    const existingRecIds = new Set(CV2_STATE.transactions.filter(t => t.compte === compte && t.ym === ym && t.recurrenceId).map(t => t.recurrenceId));
+    let recSum = 0;
+    recs.forEach(r => {
+      if (existingRecIds.has(r.id)) return;
+      const ymDeb = r.dateDebut ? r.dateDebut.slice(0, 7) : "";
+      const ymFin = r.dateFin ? r.dateFin.slice(0, 7) : "";
+      if (ymDeb && ym < ymDeb) return;
+      if (ymFin && ym > ymFin) return;
+      recSum += (Number(r.montant) || 0);
+    });
+
+    const net = txSum + recSum;
+    running += net;
+    const col = running >= 0 ? "#4ade80" : "#f87171";
+
+    html += `
+      <div class="cv2-row">
+        <span class="cv2-lib">${formatMonthFr(ym)}</span>
+        <span style="font-size:0.8rem; color:var(--muted);">${net >= 0 ? "+" : ""}${fmtEur(net)}</span>
+        <span class="cv2-amt" style="color:${col};">${fmtEur(running)}</span>
+      </div>
+    `;
+  }
+  box.innerHTML = html;
+}
+
+function renderCv2Recurrences(compte) {
+  const box = document.getElementById("cv2RecList");
+  const recs = CV2_STATE.recurrences.filter(r => r.compte === compte);
+  if (!recs.length) {
+    box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--muted);">Aucune mensualité configurée sur ce compte.</div>`;
+    return;
+  }
+  box.innerHTML = recs.map(r => `
+    <div class="cv2-row">
+      <span class="cv2-date">Le ${r.jour}</span>
+      <span class="cv2-lib">${r.libelle} <span style="font-size:0.72rem; color:var(--muted);">(${r.dateDebut || "…"} → ${r.dateFin || "∞"})</span></span>
+      <span class="cv2-amt" style="color:${r.montant >= 0 ? "#4ade80" : "#f87171"};">${fmtEur(r.montant)}</span>
+      <button type="button" class="cv2-btn-more" onclick="deleteCv2Rec('${r.id}')">🗑️</button>
+    </div>
+  `).join("");
+}
+
+async function openCv2RecModal() {
+  const compte = CV2_STATE.currentCompte;
+  const lib = prompt("Libellé de la mensualité :");
+  if (!lib) return;
+  const amtStr = prompt("Montant (€) — mets un moins (-) pour un prélèvement :", "-");
+  if (amtStr === null) return;
+  const montant = parseFloat(String(amtStr).replace(",", "."));
+  if (isNaN(montant)) return;
+  const dateDebut = prompt("Date de début (AAAA-MM-JJ) :", `${CV2_STATE.currentYm}-05`) || "";
+  const jour = dateDebut ? parseInt(dateDebut.slice(8, 10), 10) || 1 : 1;
+  const dateFin = prompt("Date de fin optionnelle (AAAA-MM-JJ ou laisser vide) :", "") || "";
+
+  const payload = { compte, libelle: lib.trim(), montant, jour, dateDebut, dateFin, categorie: "Récurrence", tagFiscal: "AUCUN" };
+  const res = await callApi({ action: "saveCompteV2Recurrence", payload });
+  payload.id = res.id || ("rec_" + Date.now());
+  CV2_STATE.recurrences.push(payload);
+  renderCv2Recurrences(compte);
+}
+
+async function deleteCv2Rec(id) {
+  if (!confirm("Supprimer cette règle de mensualité ?")) return;
+  CV2_STATE.recurrences = CV2_STATE.recurrences.filter(r => r.id !== id);
+  renderCv2Recurrences(CV2_STATE.currentCompte);
+  callApi({ action: "deleteCompteV2Recurrence", id });
+}
+
+function renderCv2AccountImpots(compte) {
+  const box = document.getElementById("cv2AccImpotsList");
+  const tagged = CV2_STATE.transactions.filter(t => t.compte === compte && t.tagFiscal && t.tagFiscal !== "AUCUN");
+  if (!tagged.length) {
+    box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--muted); font-size:0.86rem;">Aucune opération marquée pour les impôts sur ce compte. Clique sur <b>⋯ → Tag fiscal</b> sur une ligne dans Pointage.</div>`;
+    return;
+  }
+  box.innerHTML = tagged.map(t => {
+    const ov = CV2_STATE.fiscalOverrides.find(f => f.txId === t.id);
+    const ret = ov ? ov.montantRetenu : t.montant;
+    return `
+      <div class="cv2-row">
+        <span class="cv2-date">${t.date.slice(0, 7)}</span>
+        <span class="cv2-lib">${t.libelle} <b style="color:var(--accent);">[${t.tagFiscal}]</b></span>
+        <span class="cv2-amt" style="cursor:pointer;" onclick="editCv2FiscalOverride('${t.id}', '${compte}', '${t.date.slice(0,4)}', '${t.tagFiscal}', ${ret})">${fmtEur(ret)} ✏️</span>
+      </div>
+    `;
+  }).join("");
+}
+
+async function editCv2FiscalOverride(txId, compte, annee, tagFiscal, currentRet) {
+  const input = prompt(`Montant retenu pour les impôts (${tagFiscal}, sans modifier le pointage) :`, currentRet);
+  if (input === null) return;
+  const val = parseFloat(String(input).replace(",", "."));
+  if (isNaN(val)) return;
+  const note = prompt("Note fiscale (optionnelle) :", "") || "";
+
+  const payload = { txId, compte, annee, tagFiscal, montantRetenu: val, noteFiscale: note };
+  const idx = CV2_STATE.fiscalOverrides.findIndex(f => f.txId === txId);
+  if (idx >= 0) CV2_STATE.fiscalOverrides[idx] = payload;
+  else CV2_STATE.fiscalOverrides.push(payload);
+
+  renderCv2AccountImpots(compte);
+  callApi({ action: "saveCompteV2FiscalOverride", payload });
+}
+
+function openCv2ImpotsGlobal() {
+  document.getElementById("cv2-portal").style.display = "none";
+  document.getElementById("cv2-account-view").style.display = "none";
+  document.getElementById("cv2-impots-global").style.display = "block";
+  renderCv2ImpotsGlobal();
+}
+
+function renderCv2ImpotsGlobal() {
+  const year = document.getElementById("cv2ImpotsYear").value;
+  const box = document.getElementById("cv2ImpotsGlobalContent");
+  const sums = {};
+
+  CV2_STATE.transactions
+    .filter(t => t.date.startsWith(year) && t.tagFiscal && t.tagFiscal !== "AUCUN")
+    .forEach(t => {
+      const ov = CV2_STATE.fiscalOverrides.find(f => f.txId === t.id);
+      const val = ov ? Number(ov.montantRetenu) : Number(t.montant);
+      sums[t.tagFiscal] = (sums[t.tagFiscal] || 0) + val;
+    });
+
+  const keys = Object.keys(sums);
+  if (!keys.length) {
+    box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Aucune écriture fiscale enregistrée pour ${year}.</div>`;
+    return;
+  }
+
+  box.innerHTML = keys.map(k => `
+    <div class="cv2-row">
+      <span class="cv2-lib" style="font-weight:800;">${k}</span>
+      <span class="cv2-amt" style="color:${sums[k] >= 0 ? "#4ade80" : "#f87171"};">${fmtEur(sums[k])}</span>
+    </div>
+  `).join("");
 }
 
 </script>
