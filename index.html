@@ -1223,272 +1223,96 @@
     <!-- ========================================================= -->
     <!-- ONGLET 12 : COMPTES & PRÉPARATION IMPÔTS SUR LE REVENU    -->
     <!-- ========================================================= -->
-    <div id="tab-comptes" class="tab-content">
-      <div class="pill-tabs">
-        <button type="button" id="cpSubBtn-prev" class="pill-tab-btn active" onclick="switchComptesSubTab('prev')">📅 Prévisionnel</button>
-        <button type="button" id="cpSubBtn-multi" class="pill-tab-btn" onclick="switchComptesSubTab('multi')">➕ Mensualités</button>
-        <button type="button" id="cpSubBtn-ca" class="pill-tab-btn" onclick="switchComptesSubTab('ca')">🔍 Relevés & Pointage</button>
-        <button type="button" id="cpSubBtn-impots" class="pill-tab-btn" onclick="switchComptesSubTab('impots')">🏛️ Impôts</button>
+      <!-- ONGLET COMPTES V2 (11 COMPTES + ACCÈS LAURA + IMPÔTS DISSOCIÉS) -->
+  <div id="tab-comptes" class="tab-content">
+    <!-- VUE 1 : PORTAIL DES 12 VIGNETTES -->
+    <div id="cv2-portal">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <h2 style="margin:0; font-size:1.15rem;" id="cv2PortalTitle">Mes Comptes Bancaires</h2>
+        <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="loadComptesV2UI()">🔄 Actualiser</button>
+      </div>
+      <div id="cv2Grid" class="cv2-grid"></div>
+    </div>
+
+    <!-- VUE 2 : INTÉRIEUR D'UN COMPTE -->
+    <div id="cv2-account-view" style="display:none;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+        <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="showComptesV2Portal()">← Comptes</button>
+        <h2 id="cv2AccTitle" style="margin:0; font-size:1.1rem; flex:1;"></h2>
+        <button type="button" class="btn btn-small" style="width:auto; margin:0;" onclick="openCv2AddTxModal()">+ Opération</button>
       </div>
 
-      <!-- SOUS-ONGLET 12A : PRÉVISIONNEL MULTI-MOIS & CONSEILS -->
-      <div id="cpSub-prev">
-        <div class="card">
-          <div class="card-title" style="color:#f472b6;">
-            <span>💳 Pilotage des 9 comptes & Soldes</span>
-            <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="loadComptesUI()">🔄</button>
-          </div>
-
-          <label style="margin-top:0;">Compte sélectionné</label>
-          <select id="cpSelectCompte" onchange="renderComptesForecast()">
-            <option value="CA Perso">🏦 Compte Perso Crédit Agricole</option>
-            <option value="Crédit Mutuel Perso">🏦 Compte Perso Crédit Mutuel</option>
-            <option value="Boursobank Charlie">💳 Boursobank Charlie</option>
-            <option value="Livret A Charlie">🐷 Livret A Charlie</option>
-            <option value="Livret A Laurent">🐷 Livret A Laurent</option>
-            <option value="Livret A Laura">🐷 Livret A Laura</option>
-            <option value="Compte SCI CLES">🏢 Compte SCI CLES</option>
-            <option value="Compte Vigne Laurent">🍇 Compte Vigne Laurent</option>
-            <option value="Compte Mécanique Laurent">🚜 Compte Mécanique Laurent</option>
-          </select>
-
-          <div class="row2" style="align-items:flex-end; margin-top:6px;">
-            <div>
-              <label style="margin-top:0;">Solde réel du jour (€)</label>
-              <input type="number" step="0.01" id="cpSoldeInput">
-            </div>
-            <button type="button" class="btn btn-laurent" style="margin-top:0;" onclick="saveCompteCurrentSolde()">💾 Valider solde</button>
-          </div>
-
-          <div id="cpAllAccountsMiniBar" style="margin-top:12px;"></div>
+      <!-- Barre KPI fixe -->
+      <div class="cv2-kpi-bar">
+        <div class="cv2-kpi" style="cursor:pointer;" onclick="editCv2SoldePointe()" title="Cliquer pour ajuster le solde pointé">
+          <div class="lbl">Solde pointé ✏️</div>
+          <div class="val" id="cv2KpiSolde">0,00 €</div>
         </div>
-
-        <div class="card" style="border-color:rgba(56,189,248,0.4);">
-          <div class="card-title" style="color:#38bdf8;">
-            <span>💡 Analyse & Conseils de gestion</span>
-          </div>
-          <div id="cpConseilsBox" style="font-size:0.84rem; line-height:1.45;"></div>
+        <div class="cv2-kpi">
+          <div class="lbl">Reste à passer</div>
+          <div class="val" id="cv2KpiReste">0,00 €</div>
         </div>
-
-        <div class="card">
-          <div class="card-title" style="color:#4ade80;">
-            <span>🔮 Visibilité sur les 6 prochains mois</span>
-          </div>
-          <div id="cpForecastList"></div>
+        <div class="cv2-kpi">
+          <div class="lbl">Solde estimé</div>
+          <div class="val" id="cv2KpiEstime">0,00 €</div>
         </div>
       </div>
 
-      <!-- SOUS-ONGLET 12B : CRÉER / GÉRER LES PAIEMENTS EN PLUSIEURS FOIS & RÉCURRENTS -->
-      <div id="cpSub-multi" style="display:none;">
-        <div class="card">
-          <div class="card-title" style="color:#f472b6;">
-            <span>➕ Ajouter une mensualité multiple ou récurrente</span>
-          </div>
-          <div class="row2">
-            <div>
-              <label style="margin-top:0;">Compte débité / crédité</label>
-              <select id="echCompte">
-                <option value="CA Perso">CA Perso</option>
-                <option value="Crédit Mutuel Perso">Crédit Mutuel Perso</option>
-                <option value="Boursobank Charlie">Boursobank Charlie</option>
-                <option value="Livret A Charlie">Livret A Charlie</option>
-                <option value="Livret A Laurent">Livret A Laurent</option>
-                <option value="Livret A Laura">Livret A Laura</option>
-                <option value="Compte SCI CLES">Compte SCI CLES</option>
-                <option value="Compte Vigne Laurent">Compte Vigne Laurent</option>
-                <option value="Compte Mécanique Laurent">Compte Mécanique Laurent</option>
-              </select>
-            </div>
-            <div>
-              <label style="margin-top:0;">Type d'opération</label>
-              <select id="echType" onchange="toggleEchMensualites()">
-                <option value="MULTI">🔢 Paiement en plusieurs fois (3x, 4x, crédit...)</option>
-                <option value="FIXE">🔁 Prélèvement / Revenu mensuel fixe</option>
-                <option value="PONCTUEL">📌 Dépense / Rentrée ponctuelle future</option>
-              </select>
-            </div>
-          </div>
-
-          <label>Libellé (ex: Alma 4x, Crédit Solaire, Salaire, EDF...)</label>
-          <input type="text" id="echLibelle" placeholder="Ex: Paiement 4x électroménager">
-
-          <div class="row3">
-            <div>
-              <label style="margin-top:0;">Montant / mois (€)</label>
-              <input type="number" step="0.01" id="echMontant" placeholder="Ex: 85.00">
-            </div>
-            <div>
-              <label style="margin-top:0;">Sens</label>
-              <select id="echSens">
-                <option value="DEBIT">➖ Sortie (-)</option>
-                <option value="CREDIT">➕ Entrée (+)</option>
-              </select>
-            </div>
-            <div id="echNbBox">
-              <label style="margin-top:0;">Nb échéances</label>
-              <input type="number" id="echNb" value="4" min="1">
-            </div>
-          </div>
-
-          <div class="row2">
-            <div>
-              <label>Mois de 1ère échéance</label>
-              <input type="month" id="echMoisDebut">
-            </div>
-            <div>
-              <label>Mois de fin (laisser vide = sans fin)</label>
-              <input type="month" id="echMoisFin">
-            </div>
-          </div>
-
-          <div class="row2">
-            <div>
-              <label>Catégorie</label>
-              <select id="echCat">
-                <option value="Paiement plusieurs fois">Paiement plusieurs fois</option>
-                <option value="Crédit / Emprunt">Crédit / Emprunt</option>
-                <option value="Logement / Énergie / Assurances">Logement / Énergie / Assurances</option>
-                <option value="Télécom / Abonnements">Télécom / Abonnements</option>
-                <option value="Épargne / Virements Livrets">Épargne / Virements Livrets</option>
-                <option value="Revenus / Salaires">Revenus / Salaires</option>
-                <option value="Impôts / Taxes">Impôts / Taxes</option>
-              </select>
-            </div>
-          </div>
-
-          <button type="button" class="btn btn-primary" onclick="submitCompteEcheance()">✅ Ajouter à l'échéancier prévisionnel</button>
-        </div>
-
-        <div class="card">
-          <div class="card-title" style="color:var(--accent);">
-            <span>📋 Échéances & mensualités enregistrées</span>
-          </div>
-          <div id="cpEcheancesList"></div>
-        </div>
+      <!-- Sous-onglets du compte -->
+      <div class="pill-tabs" style="margin-bottom:12px;">
+        <button type="button" class="pill-tab-btn active" id="cv2SubBtn-pointage" onclick="switchCv2SubTab('pointage')">✅ Pointage</button>
+        <button type="button" class="pill-tab-btn" id="cv2SubBtn-previsionnel" onclick="switchCv2SubTab('previsionnel')">🔮 Prévisionnel</button>
+        <button type="button" class="pill-tab-btn" id="cv2SubBtn-mensualites" onclick="switchCv2SubTab('mensualites')">🔁 Mensualités</button>
+        <button type="button" class="pill-tab-btn" id="cv2SubBtn-impots" onclick="switchCv2SubTab('impots')">🏛️ Impôts</button>
       </div>
 
-      <!-- SOUS-ONGLET 12C : IMPORT & POINTAGE BANCAIRE MULTI-COMPTES -->
-      <div id="cpSub-ca" style="display:none;">
-        <div class="card">
-          <div class="card-title" style="color:#4ade80;">
-            <span>🔍 Relevés Bancaires & Pointage Multi-Comptes</span>
-          </div>
-
-          <label style="margin-top:0;">1. Choisir le compte bancaire à importer / pointer</label>
-          <select id="caImportCompteSelect" onchange="renderCaPersoAnalysis()">
-            <option value="CA Perso">🏦 Compte Perso Crédit Agricole</option>
-            <option value="Crédit Mutuel Perso">🏦 Compte Perso Crédit Mutuel</option>
-            <option value="Boursobank Charlie">💳 Boursobank Charlie</option>
-            <option value="Livret A Charlie">🐷 Livret A Charlie</option>
-            <option value="Livret A Laurent">🐷 Livret A Laurent</option>
-            <option value="Livret A Laura">🐷 Livret A Laura</option>
-            <option value="Compte SCI CLES">🏢 Compte SCI CLES</option>
-            <option value="Compte Vigne Laurent">🍇 Compte Vigne Laurent</option>
-            <option value="Compte Mécanique Laurent">🚜 Compte Mécanique Laurent</option>
-          </select>
-
-          <div class="scan-grid" style="margin-top:12px;">
-            <div class="drop-zone-xlsx" style="border-color:rgba(244,114,182,0.65); margin:0;" onclick="document.getElementById('fileCaPerso').click()">
-              <span style="font-size:1.5rem; display:block; margin-bottom:4px;">📊</span>
-              <strong style="color:#f472b6;">Relevé Excel / CSV</strong>
-              <div style="font-size:0.73rem; color:var(--muted); margin-top:3px;">12 derniers mois</div>
-            </div>
-            <div class="drop-zone-xlsx" style="border-color:rgba(192,132,252,0.7); margin:0;" onclick="document.getElementById('fileBankPdf').click()">
-              <span style="font-size:1.5rem; display:block; margin-bottom:4px;">📄</span>
-              <strong style="color:#c084fc;">Relevé mensuel PDF</strong>
-              <div style="font-size:0.73rem; color:var(--muted); margin-top:3px;">Archives 2024 / 2025</div>
-            </div>
-          </div>
-          <input type="file" id="fileCaPerso" accept=".xlsx,.xls,.csv" onchange="handleCaPersoUpload(this)">
-          <input type="file" id="fileBankPdf" accept="application/pdf" onchange="handleBankPdfUpload(this)">
-          <div id="loaderBankPdf" class="loader" style="color:#c084fc;">🔍 Extraction des opérations du relevé PDF en cours...</div>
-
-          <div id="caPersoMonthFilterBox" style="margin-top:10px;">
-            <label style="margin-top:0;">Mois à afficher</label>
-            <select id="caPersoMonthSelect" onchange="renderCaPersoAnalysis()"></select>
-          </div>
-
-          <div style="margin-top:10px;">
-            <label style="margin-top:0;">Ajouter une catégorie personnalisée</label>
-            <div style="display:flex; gap:6px;">
-              <input type="text" id="newCustomCatInput" placeholder="Ex: Assurances, MSA, Outillage..." style="flex:1; margin:0;">
-              <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0; white-space:nowrap;" onclick="addCustomBankCategory()">➕ Ajouter</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="caPersoResultsCard" class="card" style="display:none;">
-          <div class="card-title" style="color:var(--accent);">
-            <span>✅ Pointage & Répartition (<span id="caPointageCountBadge">0/0</span>)</span>
-          </div>
-          <div id="caPointageSummaryBox" style="margin-bottom:12px;"></div>
-          <div id="caPersoChartBox"></div>
-          <div class="pnl-section-title" style="margin-top:14px;">Opérations (cocher pour pointer • classer • flécher Impôts)</div>
-          <div id="caPersoTxList" style="max-height:520px; overflow-y:auto;"></div>
-        </div>
+      <!-- Sélecteur de mois -->
+      <div id="cv2MonthBar" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="changeCv2Month(-1)">◀</button>
+        <div id="cv2CurrentMonthLabel" style="font-weight:800; font-size:0.95rem;"></div>
+        <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="changeCv2Month(1)">▶</button>
       </div>
 
-      <!-- SOUS-ONGLET 12D : PRÉPARATION DÉCLARATION D'IMPÔTS SUR LE REVENU -->
-      <div id="cpSub-impots" style="display:none;">
-        <div class="card">
-          <div class="card-title" style="color:var(--accent);">
-            <span>🏛️ Préparation Déclaration d'Impôts (Cases 2042 / 2044)</span>
-            <select id="impotsYearSelect" style="width:auto; padding:6px 10px;" onchange="loadImpotsUI()">
-              <option value="2026">Revenus 2026</option>
-              <option value="2027">Revenus 2027</option>
-            </select>
-          </div>
-
-          <div class="pnl-section-title" style="color:#38bdf8;">1. Bulletins de salaire & Prélèvement à la source</div>
-          <div class="scan-grid" style="margin-bottom:8px;">
-            <div class="scan-box garage-border" style="padding:12px 8px;" onclick="document.getElementById('fileBulletinSalaire').click()">
-              <span style="font-size:1.4rem;">📄</span>
-              <strong style="font-size:0.82rem;">Importer Bulletin PDF</strong>
-            </div>
-            <div class="scan-box alt" style="padding:12px 8px;" onclick="document.getElementById('camBulletinSalaire').click()">
-              <span style="font-size:1.4rem;">📷</span>
-              <strong style="font-size:0.82rem;">Photo Bulletin Paie</strong>
-            </div>
-          </div>
-          <input type="file" id="fileBulletinSalaire" accept="application/pdf,image/*" onchange="handleBulletinSalaireUpload(this)">
-          <input type="file" id="camBulletinSalaire" accept="image/*" capture="environment" onchange="handleBulletinSalaireUpload(this)">
-          <div id="loaderBulletin" class="loader" style="color:#38bdf8;">🔍 Lecture du bulletin de paie (Net imposable & PAS)...</div>
-          <div id="impotsSalairesList" style="margin-bottom:10px;"></div>
-
-          <div class="pnl-section-title" style="color:#2dd4bf;">2. Parts de SCI CLES (Formulaire 2072 du comptable)</div>
-          <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px;">
-            <div class="row2">
-              <div>
-                <label style="margin-top:0;">Revenus bruts SCI [Case 111]</label>
-                <input type="number" step="1" id="sci2072_111" value="0">
-              </div>
-              <div>
-                <label style="margin-top:0;">Frais & charges [Case 112]</label>
-                <input type="number" step="1" id="sci2072_112" value="0">
-              </div>
-            </div>
-            <div class="row2">
-              <div>
-                <label>Intérêts emprunt [Case 113]</label>
-                <input type="number" step="1" id="sci2072_113" value="0">
-              </div>
-              <div>
-                <label style="color:#5eead4;">Bénéfice / Déficit net [Case 114]</label>
-                <input type="number" step="1" id="sci2072_114" value="0">
-              </div>
-            </div>
-            <button type="button" class="btn btn-secondary btn-small" onclick="submitSci2072()">💾 Enregistrer le relevé 2072 SCI</button>
-          </div>
+      <!-- Contenu des sous-onglets -->
+      <div id="cv2Sub-pointage">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:0.8rem; color:var(--muted);">Clique sur le montant ou ⋯ pour modifier</span>
+          <button type="button" id="cv2BtnGenRec" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="triggerGenerateCv2Recurrences()">🔁 Générer récurrences</button>
         </div>
+        <div id="cv2TxList"></div>
+      </div>
 
-        <div class="card" style="border-color:rgba(245,176,39,0.5);">
-          <div class="card-title" style="color:var(--accent);">
-            <span>📋 Feuille de route — Cases à remplir sur impots.gouv.fr</span>
-          </div>
-          <div id="impotsCasesSummaryBox"></div>
+      <div id="cv2Sub-previsionnel" style="display:none;">
+        <div id="cv2ForecastList"></div>
+      </div>
+
+      <div id="cv2Sub-mensualites" style="display:none;">
+        <div style="text-align:right; margin-bottom:8px;">
+          <button type="button" class="btn btn-small" style="width:auto; margin:0;" onclick="openCv2RecModal()">+ Nouvelle mensualité</button>
         </div>
+        <div id="cv2RecList"></div>
+      </div>
+
+      <div id="cv2Sub-impots" style="display:none;">
+        <div id="cv2AccImpotsList"></div>
       </div>
     </div>
+
+    <!-- VUE 3 : SYNTHÈSE IMPÔTS GÉNÉRALE -->
+    <div id="cv2-impots-global" style="display:none;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+        <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="showComptesV2Portal()">← Comptes</button>
+        <h2 style="margin:0; font-size:1.1rem; flex:1;">🏛️ Synthèse Impôts (Général)</h2>
+        <select id="cv2ImpotsYear" style="width:auto; margin:0; padding:6px 10px;" onchange="renderCv2ImpotsGlobal()">
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2027">2027</option>
+        </select>
+      </div>
+      <div id="cv2ImpotsGlobalContent"></div>
+    </div>
+  </div>
+
     <!-- ========================================================= -->
     <!-- ONGLET 9 : COMPTA GARAGE (BANQUE + FACTURES + PLAN ACD)   -->
     <!-- ========================================================= -->
