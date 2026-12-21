@@ -792,6 +792,7 @@
       color: #ffffff !important;
     }
   </style>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -1238,8 +1239,8 @@
       <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
         <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="showComptesV2Portal()">← Comptes</button>
         <h2 id="cv2AccTitle" style="margin:0; font-size:1.1rem; flex:1;"></h2>
-    <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="document.getElementById('cv2CsvInput').click()">📥 Importer CSV</button>
-     <input type="file" id="cv2CsvInput" accept=".csv,.txt" style="display:none;" onchange="handleCv2CsvImport(event)">
+         <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="document.getElementById('cv2CsvInput').click()">📥 Importer CSV / Excel</button>
+     <input type="file" id="cv2CsvInput" accept=".csv,.txt,.xlsx,.xls" style="display:none;" onchange="handleCv2CsvImport(event)">
      <button type="button" class="btn btn-small" style="width:auto; margin:0;" onclick="openCv2AddTxModal()">+ Opération</button>
       </div>
 
@@ -8574,52 +8575,114 @@ function renderCv2ImpotsGlobal() {
   if (!file || !CV2_STATE.currentCompte) return;
 
   const compte = CV2_STATE.currentCompte;
+  const isExcel = /\.(xlsx|xls)$/i.test(file.name);
   const reader = new FileReader();
 
+  function parseFrDate(val) {
+    if (val === null || val === undefined || val === "") return "";
+    if (typeof val === "number") {
+      // Date série Excel
+      const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+      if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+    }
+    const s = String(val).trim();
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+      const [dd, mm, yyyy] = s.split("/");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    return "";
+  }
+
+  function parseFrNumber(val) {
+    if (val === null || val === undefined || val === "") return NaN;
+    if (typeof val === "number") return val;
+    const cleaned = String(val).replace(/\s/g, "").replace(/\u00a0/g, "").replace("€", "").replace(",", ".");
+    if (cleaned === "" || !/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+    return parseFloat(cleaned);
+  }
+
+  function cleanLibelle(val) {
+    // Nettoie les retours à la ligne et espaces multiples typiques du Crédit Agricole
+    return String(val || "").replace(/\r?\n/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, 100);
+  }
+
   reader.onload = async function(e) {
-    const text = e.target.result;
-    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-    if (lines.length < 2) {
-      alert("Le fichier CSV semble vide.");
-      return;
+    let rows = [];
+
+    if (isExcel) {
+      if (typeof XLSX === "undefined") {
+        alert("La librairie Excel n'est pas encore chargée. Vérifie la balise <script> SheetJS dans <head>.");
+        return;
+      }
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type: "array" });
+      const firstSheet = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: true });
+    } else {
+      const text = e.target.result;
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) {
+        alert("Le fichier CSV semble vide.");
+        return;
+      }
+      const sep = lines[0].includes(";") ? ";" : ",";
+      rows = lines.map(l => l.split(sep).map(c => c.replace(/^"|"$/g, "").trim()));
     }
 
-    // Détection automatique du séparateur (; ou ,)
-    const sep = lines[0].includes(";") ? ";" : ",";
+    // Détection automatique de la ligne d'en-tête (Date / Libellé / Débit / Crédit)
+    let headerIdx = -1;
+    let colDate = -1, colLib = -1, colDebit = -1, colCredit = -1, colMontant = -1;
+
+    for (let i = 0; i < Math.min(rows.length, 25); i++) {
+      const row = rows[i].map(c => String(c || "").toLowerCase().trim());
+      const hasDate = row.findIndex(c => c.includes("date"));
+      const hasLib = row.findIndex(c => c.includes("libell"));
+      if (hasDate !== -1 && hasLib !== -1) {
+        headerIdx = i;
+        colDate = hasDate;
+        colLib = hasLib;
+        colDebit = row.findIndex(c => c.includes("débit") || c.includes("debit"));
+        colCredit = row.findIndex(c => c.includes("crédit") || c.includes("credit"));
+        colMontant = row.findIndex(c => c.includes("montant"));
+        break;
+      }
+    }
+
+    const startRow = headerIdx !== -1 ? headerIdx + 1 : 1;
     let imported = 0;
 
-    // On saute la 1ère ligne d'en-tête
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, "").trim());
-      if (cols.length < 3) continue;
+    for (let i = startRow; i < rows.length; i++) {
+      const cols = rows[i];
+      if (!cols || cols.length < 3) continue;
 
-      // Recherche automatique d'une date (JJ/MM/AAAA ou AAAA-MM-JJ)
       let dateStr = "";
       let libelle = "";
       let montant = NaN;
 
-      cols.forEach(c => {
-        if (!dateStr && /^\d{2}\/\d{2}\/\d{4}$/.test(c)) {
-          const [dd, mm, yyyy] = c.split("/");
-          dateStr = `${yyyy}-${mm}-${dd}`;
-        } else if (!dateStr && /^\d{4}-\d{2}-\d{2}$/.test(c)) {
-          dateStr = c;
-        }
-      });
+      if (headerIdx !== -1) {
+        // Mode précis (Crédit Agricole & tableaux structurés)
+        dateStr = parseFrDate(cols[colDate]);
+        libelle = cleanLibelle(cols[colLib]);
 
-      // Recherche du libellé (la colonne texte la plus longue)
-      cols.forEach(c => {
-        if (!/^\d{2}\/\d{2}\/\d{4}$/.test(c) && !/^\d{4}-\d{2}-\d{2}$/.test(c) && !/^[-+]?\d+([.,]\d+)?$/.test(c.replace(/\s/g, ""))) {
-          if (c.length > libelle.length) libelle = c;
+        if (colDebit !== -1 || colCredit !== -1) {
+          const deb = colDebit !== -1 ? parseFrNumber(cols[colDebit]) : NaN;
+          const cred = colCredit !== -1 ? parseFrNumber(cols[colCredit]) : NaN;
+          if (!isNaN(deb) && deb !== 0) montant = -Math.abs(deb);
+          else if (!isNaN(cred) && cred !== 0) montant = Math.abs(cred);
+        } else if (colMontant !== -1) {
+          montant = parseFrNumber(cols[colMontant]);
         }
-      });
-
-      // Recherche du montant (la dernière colonne numérique valide)
-      for (let j = cols.length - 1; j >= 0; j--) {
-        const cleaned = cols[j].replace(/\s/g, "").replace(",", ".");
-        if (cleaned !== "" && /^-?\d+(\.\d+)?$/.test(cleaned)) {
-          montant = parseFloat(cleaned);
-          break;
+      } else {
+        // Mode secours générique
+        cols.forEach(c => { if (!dateStr) dateStr = parseFrDate(c); });
+        cols.forEach(c => {
+          const s = cleanLibelle(c);
+          if (!parseFrDate(c) && isNaN(parseFrNumber(c)) && s.length > libelle.length) libelle = s;
+        });
+        for (let j = cols.length - 1; j >= 0; j--) {
+          const num = parseFrNumber(cols[j]);
+          if (!isNaN(num)) { montant = num; break; }
         }
       }
 
@@ -8630,9 +8693,9 @@ function renderCv2ImpotsGlobal() {
         compte: compte,
         date: dateStr,
         ym: dateStr.slice(0, 7),
-        libelle: libelle.slice(0, 80),
+        libelle: libelle,
         montant: montant,
-        pointee: true, // On considère l'historique importé comme déjà pointé
+        pointee: true,
         categorie: "Import",
         note: "",
         recurrenceId: "",
@@ -8649,7 +8712,8 @@ function renderCv2ImpotsGlobal() {
     alert(`${imported} opération(s) importée(s) dans ${compte} !`);
   };
 
-  reader.readAsText(file, "UTF-8");
+  if (isExcel) reader.readAsArrayBuffer(file);
+  else reader.readAsText(file, "UTF-8");
 }
 
 </script>
