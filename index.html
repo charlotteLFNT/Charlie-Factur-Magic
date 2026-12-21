@@ -8314,20 +8314,44 @@ function renderCv2Pointage(txMonth) {
   }
 
   const sorted = [...txMonth].sort((a, b) => String(a.date).localeCompare(String(b.date)));
-  box.innerHTML = sorted.map(t => {
+    box.innerHTML = sorted.map(t => {
     const dShort = t.date ? t.date.slice(8, 10) + "/" + t.date.slice(5, 7) : "";
     const color = t.montant >= 0 ? "#4ade80" : "#f87171";
     const recBadge = t.recurrenceId ? " 🔁" : "";
+    const catLabel = (t.categorie && t.categorie !== "À classer") ? t.categorie : "Cat.";
+    const fiscLabel = (t.tagFiscal && t.tagFiscal !== "AUCUN") ? t.tagFiscal : "Impôts";
     return `
       <div class="cv2-row ${t.pointee ? "pointee" : ""}" id="cv2row-${t.id}">
         <input type="checkbox" ${t.pointee ? "checked" : ""} onchange="toggleCv2TxPointee('${t.id}', this.checked)">
         <span class="cv2-date">${dShort}</span>
         <span class="cv2-lib" title="${t.libelle}">${t.libelle}${recBadge}</span>
+        <button type="button" class="cv2-mini-tag" title="Modifier la catégorie" onclick="quickEditCv2Cat('${t.id}')">${catLabel}</button>
+        <button type="button" class="cv2-mini-tag ${t.tagFiscal && t.tagFiscal !== "AUCUN" ? "fiscal" : ""}" title="Modifier le tag fiscal" onclick="quickEditCv2Fiscal('${t.id}')">${fiscLabel}</button>
         <span class="cv2-amt" style="color:${color}; cursor:pointer;" onclick="quickEditCv2TxAmount('${t.id}')">${fmtEur(t.montant)}</span>
         <button type="button" class="cv2-btn-more" onclick="editCv2TxDetails('${t.id}')">⋯</button>
       </div>
     `;
   }).join("");
+}
+  
+function quickEditCv2Cat(id) {
+  const tx = CV2_STATE.transactions.find(t => t.id === id);
+  if (!tx) return;
+  const c = prompt(`Catégorie pour "${tx.libelle}" :`, tx.categorie || "À classer");
+  if (c === null) return;
+  tx.categorie = c.trim() || "À classer";
+  renderCv2CurrentAccount();
+  callApi({ action: "updateCompteV2Tx", payload: { id: id, categorie: tx.categorie } });
+}
+
+function quickEditCv2Fiscal(id) {
+  const tx = CV2_STATE.transactions.find(t => t.id === id);
+  if (!tx) return;
+  const tag = prompt("Tag fiscal (ex: AUCUN, LOYER_40T, CHARGE_SCI, DON_7UF, EMPLOI_7DB, VIGNE, MECA) :", tx.tagFiscal || "AUCUN");
+  if (tag === null) return;
+  tx.tagFiscal = tag.trim().toUpperCase() || "AUCUN";
+  renderCv2CurrentAccount();
+  callApi({ action: "updateCompteV2Tx", payload: { id: id, tagFiscal: tx.tagFiscal } });
 }
 
 async function toggleCv2TxPointee(id, checked) {
