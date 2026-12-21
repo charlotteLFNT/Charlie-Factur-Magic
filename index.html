@@ -1238,7 +1238,9 @@
       <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
         <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="showComptesV2Portal()">← Comptes</button>
         <h2 id="cv2AccTitle" style="margin:0; font-size:1.1rem; flex:1;"></h2>
-        <button type="button" class="btn btn-small" style="width:auto; margin:0;" onclick="openCv2AddTxModal()">+ Opération</button>
+    <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="document.getElementById('cv2CsvInput').click()">📥 Importer CSV</button>
+     <input type="file" id="cv2CsvInput" accept=".csv,.txt" style="display:none;" onchange="handleCv2CsvImport(event)">
+     <button type="button" class="btn btn-small" style="width:auto; margin:0;" onclick="openCv2AddTxModal()">+ Opération</button>
       </div>
 
       <!-- Barre KPI fixe -->
@@ -8566,6 +8568,88 @@ function renderCv2ImpotsGlobal() {
       <span class="cv2-amt" style="color:${sums[k] >= 0 ? "#4ade80" : "#f87171"};">${fmtEur(sums[k])}</span>
     </div>
   `).join("");
+}
+  async function handleCv2CsvImport(event) {
+  const file = event.target.files[0];
+  if (!file || !CV2_STATE.currentCompte) return;
+
+  const compte = CV2_STATE.currentCompte;
+  const reader = new FileReader();
+
+  reader.onload = async function(e) {
+    const text = e.target.result;
+    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (lines.length < 2) {
+      alert("Le fichier CSV semble vide.");
+      return;
+    }
+
+    // Détection automatique du séparateur (; ou ,)
+    const sep = lines[0].includes(";") ? ";" : ",";
+    let imported = 0;
+
+    // On saute la 1ère ligne d'en-tête
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, "").trim());
+      if (cols.length < 3) continue;
+
+      // Recherche automatique d'une date (JJ/MM/AAAA ou AAAA-MM-JJ)
+      let dateStr = "";
+      let libelle = "";
+      let montant = NaN;
+
+      cols.forEach(c => {
+        if (!dateStr && /^\d{2}\/\d{2}\/\d{4}$/.test(c)) {
+          const [dd, mm, yyyy] = c.split("/");
+          dateStr = `${yyyy}-${mm}-${dd}`;
+        } else if (!dateStr && /^\d{4}-\d{2}-\d{2}$/.test(c)) {
+          dateStr = c;
+        }
+      });
+
+      // Recherche du libellé (la colonne texte la plus longue)
+      cols.forEach(c => {
+        if (!/^\d{2}\/\d{2}\/\d{4}$/.test(c) && !/^\d{4}-\d{2}-\d{2}$/.test(c) && !/^[-+]?\d+([.,]\d+)?$/.test(c.replace(/\s/g, ""))) {
+          if (c.length > libelle.length) libelle = c;
+        }
+      });
+
+      // Recherche du montant (la dernière colonne numérique valide)
+      for (let j = cols.length - 1; j >= 0; j--) {
+        const cleaned = cols[j].replace(/\s/g, "").replace(",", ".");
+        if (cleaned !== "" && /^-?\d+(\.\d+)?$/.test(cleaned)) {
+          montant = parseFloat(cleaned);
+          break;
+        }
+      }
+
+      if (!dateStr || !libelle || isNaN(montant)) continue;
+
+      const newTx = {
+        id: "tx_" + Date.now() + "_" + i,
+        compte: compte,
+        date: dateStr,
+        ym: dateStr.slice(0, 7),
+        libelle: libelle.slice(0, 80),
+        montant: montant,
+        pointee: true, // On considère l'historique importé comme déjà pointé
+        categorie: "Import",
+        note: "",
+        recurrenceId: "",
+        tagFiscal: "AUCUN"
+      };
+
+      CV2_STATE.transactions.push(newTx);
+      await callApi({ action: "addCompteV2Tx", payload: newTx });
+      imported++;
+    }
+
+    event.target.value = "";
+    renderCv2CurrentAccount();
+    alert(`${imported} opération(s) importée(s) dans ${compte} !`);
+  };
+
+  reader.readAsText(file, "UTF-8");
 }
 
 </script>
