@@ -8634,20 +8634,21 @@ function renderCv2ImpotsGlobal() {
     let headerIdx = -1;
     let colDate = -1, colLib = -1, colDebit = -1, colCredit = -1, colMontant = -1;
 
-    for (let i = 0; i < Math.min(rows.length, 25); i++) {
-      const row = rows[i].map(c => String(c || "").toLowerCase().trim());
-      const hasDate = row.findIndex(c => c.includes("date"));
-      const hasLib = row.findIndex(c => c.includes("libell"));
-      if (hasDate !== -1 && hasLib !== -1) {
-        headerIdx = i;
-        colDate = hasDate;
-        colLib = hasLib;
-        colDebit = row.findIndex(c => c.includes("débit") || c.includes("debit"));
-        colCredit = row.findIndex(c => c.includes("crédit") || c.includes("credit"));
-        colMontant = row.findIndex(c => c.includes("montant"));
-        break;
-      }
-    }
+     for (let i = 0; i < Math.min(rows.length, 25); i++) {
+   const rawRow = Array.isArray(rows[i]) ? rows[i] : [];
+   const row = Array.from({ length: rawRow.length }, (_, idx) => String(rawRow[idx] ?? "").toLowerCase().trim());
+   const hasDate = row.findIndex(c => c && c.includes("date"));
+   const hasLib = row.findIndex(c => c && c.includes("libell"));
+   if (hasDate !== -1 && hasLib !== -1) {
+     headerIdx = i;
+     colDate = hasDate;
+     colLib = hasLib;
+     colDebit = row.findIndex(c => c && (c.includes("débit") || c.includes("debit")));
+     colCredit = row.findIndex(c => c && (c.includes("crédit") || c.includes("credit")));
+     colMontant = row.findIndex(c => c && c.includes("montant"));
+     break;
+   }
+ }
 
     const startRow = headerIdx !== -1 ? headerIdx + 1 : 1;
     let imported = 0;
