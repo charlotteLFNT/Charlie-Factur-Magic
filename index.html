@@ -684,6 +684,113 @@
         padding: 18px 14px !important;
       }
     }
+        /* === COMPTES V2 : AFFICHAGE MINIMALISTE & GRILLE 12 VIGNETTES === */
+    .cv2-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (min-width: 900px) {
+      .cv2-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    }
+    .cv2-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.2s;
+    }
+    .cv2-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .cv2-tile .cv2-ico { font-size: 1.9rem; margin-bottom: 6px; }
+    .cv2-tile .cv2-name { font-weight: 700; font-size: 0.9rem; color: #fff; }
+    .cv2-tile .cv2-solde { font-size: 1.05rem; font-weight: 800; margin-top: 6px; }
+
+    .cv2-kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cv2-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .cv2-kpi .lbl { font-size: 0.7rem; color: var(--muted); }
+    .cv2-kpi .val { font-size: 1.02rem; font-weight: 800; margin-top: 2px; }
+
+    .cv2-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-bottom: 6px;
+      transition: background 0.15s;
+    }
+    .cv2-row.pointee { opacity: 0.65; background: rgba(22, 163, 74, 0.08); }
+    .cv2-row.pointee .cv2-lib { text-decoration: line-through; }
+    .cv2-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: #4ade80; flex-shrink: 0; cursor: pointer; }
+    .cv2-row .cv2-date { font-size: 0.78rem; color: var(--accent); font-weight: 700; white-space: nowrap; }
+    .cv2-row .cv2-lib { flex: 1; font-size: 0.88rem; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cv2-row .cv2-amt { font-weight: 800; font-size: 0.92rem; white-space: nowrap; }
+    .cv2-btn-more {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    /* === THÈME MANGA COLORÉ POUR LAURA === */
+    body.theme-laura {
+      background: #fff5fb !important;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 117, 173, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.30) 0%, transparent 45%),
+        radial-gradient(circle at 75% 88%, rgba(56, 189, 248, 0.25) 0%, transparent 45%) !important;
+      color: #2d1b3d !important;
+      --bg: #fff5fb;
+      --card: rgba(255, 255, 255, 0.92);
+      --card-solid: #ffffff;
+      --surface: #fff0f7;
+      --border: rgba(236, 72, 153, 0.35);
+      --accent: #ec4899;
+      --text: #2d1b3d;
+      --muted: #8b5cf6;
+    }
+    body.theme-laura header {
+      background: linear-gradient(90deg, #ff6fb5 0%, #a855f7 50%, #38bdf8 100%) !important;
+      border-bottom: 3px solid #2d1b3d !important;
+    }
+    body.theme-laura .cv2-tile,
+    body.theme-laura .card {
+      border: 2.5px solid #2d1b3d !important;
+      box-shadow: 4px 4px 0px #ff6fb5 !important;
+    }
+    body.theme-laura .cv2-tile .cv2-name,
+    body.theme-laura .cv2-row .cv2-lib { color: #2d1b3d !important; }
+    body.theme-laura .cv2-row {
+      background: #ffffff !important;
+      border: 2px solid #2d1b3d !important;
+    }
+    body.theme-laura .pill-tabs {
+      background: #ffffff !important;
+      border: 2px solid #2d1b3d !important;
+    }
+    body.theme-laura .pill-tab-btn.active {
+      background: linear-gradient(135deg, #ff6fb5, #a855f7) !important;
+      color: #ffffff !important;
+    }
   </style>
 </head>
 <body>
@@ -2655,6 +2762,12 @@
       document.getElementById("cockpitTopBar").style.display = "none";
       switchGarageSubTab("cockpit");
       switchCockpitView("atelier");
+          } else if (user.role === "LAURA") {
+      document.body.classList.add("theme-laura");
+      document.getElementById("switchActivityBadge").style.display = "none";
+      nav.style.display = "none";
+      switchTab("comptes");
+      loadComptesV2UI();
     } else {
       document.getElementById("switchActivityBadge").style.display = "none";
       nav.style.display = "none";
@@ -2720,6 +2833,7 @@
   }
 
   function logout() {
+    document.body.classList.remove("theme-laura");
     sessionStorage.removeItem("cfm_pin");
     currentUser = null;
     adminCurrentActivity = null;
