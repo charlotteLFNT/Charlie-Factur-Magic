@@ -8708,21 +8708,57 @@ function renderCv2Forecast(compte, startSolde) {
   box.innerHTML = html;
 }
 
+function fmtDateFrCv2(iso) {
+  if (!iso) return "";
+  const p = String(iso).split("-");
+  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+}
+
 function renderCv2Recurrences(compte) {
   const box = document.getElementById("cv2RecList");
-  const recs = CV2_STATE.recurrences.filter(r => r.compte === compte);
-  if (!recs.length) {
-    box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--muted);">Aucune mensualité configurée sur ce compte.</div>`;
+  const list = CV2_STATE.recurrences.filter(r => r.compte === compte);
+  if (!list.length) {
+    box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--muted); font-size:0.88rem;">Aucune mensualité enregistrée.</div>`;
     return;
   }
-  box.innerHTML = recs.map(r => `
-    <div class="cv2-row">
-      <span class="cv2-date">Le ${r.jour}</span>
-      <span class="cv2-lib">${r.libelle} <span style="font-size:0.72rem; color:var(--muted);">(${r.dateDebut || "…"} → ${r.dateFin || "∞"})</span></span>
-      <span class="cv2-amt" style="color:${r.montant >= 0 ? "#4ade80" : "#f87171"};">${fmtEur(r.montant)}</span>
-      <button type="button" class="cv2-btn-more" onclick="deleteCv2Rec('${r.id}')">🗑️</button>
-    </div>
-  `).join("");
+  box.innerHTML = list.map(r => {
+    const color = r.montant >= 0 ? "#4ade80" : "#f87171";
+    const debFr = fmtDateFrCv2(r.dateDebut || r.moisDebut || "");
+    const finFr = r.dateFin ? fmtDateFrCv2(r.dateFin) : "Sans fin";
+    return `
+      <div class="cv2-row">
+        <span class="cv2-date">Le ${r.jour || 1}</span>
+        <span class="cv2-lib">${r.libelle} <span style="font-size:0.75rem; color:var(--muted); font-weight:400;">(${debFr} → ${finFr})</span></span>
+        <span class="cv2-amt" style="color:${color};">${fmtEur(r.montant)}</span>
+        <button type="button" class="cv2-btn-more" title="Modifier" onclick="editCv2Rec('${r.id}')">✏️</button>
+        <button type="button" class="cv2-btn-more" title="Supprimer" onclick="deleteCv2Rec('${r.id}')">🗑️</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function editCv2Rec(id) {
+  const r = CV2_STATE.recurrences.find(x => x.id === id);
+  if (!r) return;
+  const newLib = prompt("Nom de la mensualité :", r.libelle || "");
+  if (newLib === null) return;
+  const newMt = prompt("Montant (€, ex: -722.63 pour un débit ou +1500 pour un crédit) :", r.montant);
+  if (newMt === null) return;
+  const newJour = prompt("Jour du mois (1 à 31) :", r.jour || 1);
+  if (newJour === null) return;
+  const newDeb = prompt("Date de début (AAAA-MM-JJ) :", r.dateDebut || "");
+  if (newDeb === null) return;
+  const newFin = prompt("Date de fin (AAAA-MM-JJ, laisser vide si sans fin) :", r.dateFin || "");
+  if (newFin === null) return;
+
+  r.libelle = newLib.trim() || r.libelle;
+  r.montant = parseFloat(String(newMt).replace(",", ".")) || 0;
+  r.jour = parseInt(newJour, 10) || 1;
+  r.dateDebut = newDeb.trim();
+  r.dateFin = newFin.trim();
+
+  renderCv2Recurrences(CV2_STATE.currentCompte);
+  callApi({ action: "saveCompteV2Recurrence", payload: r });
 }
 
 async function openCv2RecModal() {
