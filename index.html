@@ -5500,7 +5500,7 @@ for (let r = headerIdx + 1; r < matrix.length; r++) {
       return lines;
     }
 
-    const libBase = `${isAvoir ? "AVOIR" : "FACT"} ${inv.fournisseur}`.replace(/[^A-Z0-9\s\-]/gi, "").trim().toUpperCase().slice(0, 38);
+        const libBase = String(inv.fournisseur || "").replace(/[^A-Z0-9\s\-]/gi, "").trim().toUpperCase().slice(0, 38);
 
     if (inv.regimeTva === "INTRACOM") {
       const ht = Math.abs(inv.totalHt || inv.totalTtc);
