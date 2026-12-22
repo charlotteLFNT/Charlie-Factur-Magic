@@ -769,6 +769,47 @@
   color: var(--accent);
 }
 
+ /* Mini listes déroulantes Catégorie / Tag à droite de chaque ligne */
+.cv2-mini-select {
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.75);
+  color: #e2e8f0;
+  cursor: pointer;
+  max-width: 115px;
+  outline: none;
+}
+.cv2-mini-select.fiscal {
+  border-color: rgba(245, 176, 39, 0.5);
+  color: var(--accent);
+}
+.cv2-mini-select.recolte {
+  border-color: rgba(192, 132, 252, 0.55);
+  color: #d8b4fe;
+}
+.cv2-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+.cv2-filter-bar input,
+.cv2-filter-bar select {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--border);
+  color: #f8fafc;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+.cv2-filter-bar input {
+  flex: 1;
+  min-width: 140px;
+}
+   
     .cv2-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: #4ade80; flex-shrink: 0; cursor: pointer; }
     .cv2-row .cv2-date { font-size: 0.78rem; color: var(--accent); font-weight: 700; white-space: nowrap; }
     .cv2-row .cv2-lib { flex: 1; font-size: 0.88rem; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1297,6 +1338,7 @@
         <button type="button" class="pill-tab-btn" id="cv2SubBtn-previsionnel" onclick="switchCv2SubTab('previsionnel')">🔮 Prévisionnel</button>
         <button type="button" class="pill-tab-btn" id="cv2SubBtn-mensualites" onclick="switchCv2SubTab('mensualites')">🔁 Mensualités</button>
         <button type="button" class="pill-tab-btn" id="cv2SubBtn-impots" onclick="switchCv2SubTab('impots')">🏛️ Impôts</button>
+        <button type="button" class="pill-tab-btn" id="cv2SubBtn-tags" onclick="switchCv2SubTab('tags')">🏷️ Catégories &amp; Tags</button>
       </div>
 
       <!-- Sélecteur de mois -->
@@ -1312,6 +1354,17 @@
           <span style="font-size:0.8rem; color:var(--muted);">Clique sur le montant ou ⋯ pour modifier</span>
           <button type="button" id="cv2BtnGenRec" class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="triggerGenerateCv2Recurrences()">🔁 Générer récurrences</button>
         </div>
+           <div class="cv2-filter-bar">
+      <input type="text" id="cv2FilterText" placeholder="🔎 Filtrer par mot-clé..." oninput="renderCv2CurrentAccount()">
+      <select id="cv2FilterCat" onchange="renderCv2CurrentAccount()">
+        <option value="">Toutes catégories</option>
+      </select>
+      <select id="cv2FilterTag" onchange="renderCv2CurrentAccount()">
+        <option value="">Tous tags</option>
+      </select>
+      <button type="button" class="btn btn-secondary btn-small" style="width:auto; margin:0; padding:6px 10px;" onclick="resetCv2Filters()">✕</button>
+    </div>
+ 
         <div id="cv2TxList"></div>
       </div>
 
@@ -1329,6 +1382,11 @@
       <div id="cv2Sub-impots" style="display:none;">
         <div id="cv2AccImpotsList"></div>
       </div>
+      
+      <div id="cv2Sub-tags" style="display:none; padding:12px 0;">
+        <div id="cv2TagsManager"></div>
+      </div>
+      
     </div>
 
     <!-- VUE 3 : SYNTHÈSE IMPÔTS GÉNÉRALE -->
@@ -8254,7 +8312,7 @@ function openCv2Account(compte) {
 
 function switchCv2SubTab(sub) {
   CV2_STATE.currentSubTab = sub;
-  ["pointage", "previsionnel", "mensualites", "impots"].forEach(k => {
+    ["pointage", "previsionnel", "mensualites", "impots", "tags"].forEach(k => {
     const btn = document.getElementById("cv2SubBtn-" + k);
     const panel = document.getElementById("cv2Sub-" + k);
     if (btn) btn.classList.toggle("active", k === sub);
@@ -8262,6 +8320,7 @@ function switchCv2SubTab(sub) {
   });
   document.getElementById("cv2MonthBar").style.display = (sub === "pointage") ? "flex" : "none";
   renderCv2CurrentAccount();
+  if (sub === "tags") renderCv2TagsManager();
 }
 
 function changeCv2Month(delta) {
@@ -8306,27 +8365,163 @@ function renderCv2CurrentAccount() {
   else if (CV2_STATE.currentSubTab === "impots") renderCv2AccountImpots(compte);
 }
 
+// === LISTES CATÉGORIES / TAGS IMPÔTS / TAGS RÉCOLTE (sauvegardées dans le navigateur) ===
+const CV2_LISTS_DEFAULT = {
+  categories: ["À classer", "Import", "Loyer", "Prêt / Banque", "Assurance", "Électricité / Eau", "Frais bancaires", "Virement", "Courses", "Carburant", "Vigne", "Mécanique", "Divers"],
+  tagsImpots: ["AUCUN", "LOYER_40T", "CHARGE_SCI", "DON_7UF", "EMPLOI_7DB", "VIGNE", "MECA", "REVENU"],
+  tagsRecolte: ["AUCUN", "RÉCOLTE 2025", "RÉCOLTE 2026", "RÉCOLTE 2027", "AVANCE", "SOLDE"]
+};
+
+function getCv2Lists() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("cv2_lists_v1") || "null");
+    if (saved && Array.isArray(saved.categories)) return saved;
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(CV2_LISTS_DEFAULT));
+}
+
+function saveCv2Lists(lists) {
+  localStorage.setItem("cv2_lists_v1", JSON.stringify(lists));
+}
+
+function isCv2VigneAccount() {
+  return String(CV2_STATE.currentCompte || "").toLowerCase().includes("vigne");
+}
+
+function resetCv2Filters() {
+  const txt = document.getElementById("cv2FilterText");
+  const cat = document.getElementById("cv2FilterCat");
+  const tag = document.getElementById("cv2FilterTag");
+  if (txt) txt.value = "";
+  if (cat) cat.value = "";
+  if (tag) tag.value = "";
+  renderCv2CurrentAccount();
+}
+
+function setCv2TxCat(id, value) {
+  const tx = CV2_STATE.transactions.find(t => t.id === id);
+  if (!tx) return;
+  tx.categorie = value;
+  callApi({ action: "updateCompteV2Tx", payload: { id: id, categorie: value } });
+}
+
+function setCv2TxTag(id, value) {
+  const tx = CV2_STATE.transactions.find(t => t.id === id);
+  if (!tx) return;
+  tx.tagFiscal = value;
+  callApi({ action: "updateCompteV2Tx", payload: { id: id, tagFiscal: value } });
+}
+
+function addCv2ListItem(type) {
+  const input = document.getElementById("cv2NewItem_" + type);
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+  const lists = getCv2Lists();
+  if (!lists[type].includes(val)) {
+    lists[type].push(val);
+    saveCv2Lists(lists);
+  }
+  input.value = "";
+  renderCv2TagsManager();
+  renderCv2CurrentAccount();
+}
+
+function removeCv2ListItem(type, idx) {
+  const lists = getCv2Lists();
+  lists[type].splice(idx, 1);
+  saveCv2Lists(lists);
+  renderCv2TagsManager();
+  renderCv2CurrentAccount();
+}
+
+function renderCv2TagsManager() {
+  const box = document.getElementById("cv2TagsManager");
+  if (!box) return;
+  const lists = getCv2Lists();
+  const section = (title, type, placeholder) => `
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
+      <div style="font-weight:700; margin-bottom:8px;">${title}</div>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <input type="text" id="cv2NewItem_${type}" placeholder="${placeholder}" style="flex:1; padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:rgba(15,23,42,0.7); color:#fff;">
+        <button type="button" class="btn btn-small" style="width:auto; margin:0;" onclick="addCv2ListItem('${type}')">+ Ajouter</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        ${lists[type].map((item, idx) => `
+          <span style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,0.08); font-size:0.78rem;">
+            ${item}
+            <button type="button" onclick="removeCv2ListItem('${type}', ${idx})" style="background:none; border:none; color:#f87171; cursor:pointer; font-weight:700; padding:0;">×</button>
+          </span>
+        `).join("")}
+      </div>
+    </div>
+  `;
+  box.innerHTML =
+    section("📁 Catégories", "categories", "Ex: Travaux, EDF, Mutuelle...") +
+    section("🏛️ Tags Impôts (tous les comptes sauf Vigne)", "tagsImpots", "Ex: LOYER_40T, DON_7UF...") +
+    section("🍇 Tags Récolte (compte Vigne)", "tagsRecolte", "Ex: RÉCOLTE 2028, ACOMPTE...");
+}
+
 function renderCv2Pointage(txMonth) {
   const box = document.getElementById("cv2TxList");
-  if (!txMonth.length) {
-    box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--muted); font-size:0.88rem;">Aucune opération pour ce mois. Clique sur <b>+ Opération</b> ou <b>🔁 Générer récurrences</b>.</div>`;
+  const lists = getCv2Lists();
+  const isVigne = isCv2VigneAccount();
+  const tagList = isVigne ? lists.tagsRecolte : lists.tagsImpots;
+  const tagPlaceholder = isVigne ? "Récolte" : "Impôts";
+
+  const fCat = document.getElementById("cv2FilterCat");
+  const fTag = document.getElementById("cv2FilterTag");
+  const fTxt = document.getElementById("cv2FilterText");
+  const selCat = fCat ? fCat.value : "";
+  const selTag = fTag ? fTag.value : "";
+  const search = fTxt ? fTxt.value.toLowerCase().trim() : "";
+
+  if (fCat) {
+    fCat.innerHTML = `<option value="">Toutes catégories</option>` +
+      lists.categories.map(c => `<option value="${c}" ${c === selCat ? "selected" : ""}>${c}</option>`).join("");
+  }
+  if (fTag) {
+    fTag.innerHTML = `<option value="">Tous tags (${tagPlaceholder})</option>` +
+      tagList.map(tg => `<option value="${tg}" ${tg === selTag ? "selected" : ""}>${tg}</option>`).join("");
+  }
+
+  const filtered = txMonth.filter(t => {
+    if (selCat && (t.categorie || "À classer") !== selCat) return false;
+    if (selTag && (t.tagFiscal || "AUCUN") !== selTag) return false;
+    if (search) {
+      const hay = `${t.libelle || ""} ${t.categorie || ""} ${t.tagFiscal || ""} ${t.note || ""}`.toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--muted); font-size:0.88rem;">Aucune opération ne correspond à ce filtre.</div>`;
     return;
   }
 
-  const sorted = [...txMonth].sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    box.innerHTML = sorted.map(t => {
+  const sorted = [...filtered].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  box.innerHTML = sorted.map(t => {
     const dShort = t.date ? t.date.slice(8, 10) + "/" + t.date.slice(5, 7) : "";
     const color = t.montant >= 0 ? "#4ade80" : "#f87171";
     const recBadge = t.recurrenceId ? " 🔁" : "";
-    const catLabel = (t.categorie && t.categorie !== "À classer") ? t.categorie : "Cat.";
-    const fiscLabel = (t.tagFiscal && t.tagFiscal !== "AUCUN") ? t.tagFiscal : "Impôts";
+    const curCat = t.categorie || "À classer";
+    const curTag = t.tagFiscal || "AUCUN";
+
+    const catOptions = lists.categories.includes(curCat) ? lists.categories : [curCat, ...lists.categories];
+    const tagOptions = tagList.includes(curTag) ? tagList : [curTag, ...tagList];
+
     return `
       <div class="cv2-row ${t.pointee ? "pointee" : ""}" id="cv2row-${t.id}">
         <input type="checkbox" ${t.pointee ? "checked" : ""} onchange="toggleCv2TxPointee('${t.id}', this.checked)">
         <span class="cv2-date">${dShort}</span>
         <span class="cv2-lib" title="${t.libelle}">${t.libelle}${recBadge}</span>
-        <button type="button" class="cv2-mini-tag" title="Modifier la catégorie" onclick="quickEditCv2Cat('${t.id}')">${catLabel}</button>
-        <button type="button" class="cv2-mini-tag ${t.tagFiscal && t.tagFiscal !== "AUCUN" ? "fiscal" : ""}" title="Modifier le tag fiscal" onclick="quickEditCv2Fiscal('${t.id}')">${fiscLabel}</button>
+        <select class="cv2-mini-select" title="Catégorie" onchange="setCv2TxCat('${t.id}', this.value)">
+          ${catOptions.map(c => `<option value="${c}" ${c === curCat ? "selected" : ""}>${c}</option>`).join("")}
+        </select>
+        <select class="cv2-mini-select ${curTag !== "AUCUN" ? (isVigne ? "recolte" : "fiscal") : ""}" title="${isVigne ? "Tag Récolte" : "Tag Impôts"}" onchange="setCv2TxTag('${t.id}', this.value)">
+          ${tagOptions.map(tg => `<option value="${tg}" ${tg === curTag ? "selected" : ""}>${tg === "AUCUN" ? tagPlaceholder : tg}</option>`).join("")}
+        </select>
         <span class="cv2-amt" style="color:${color}; cursor:pointer;" onclick="quickEditCv2TxAmount('${t.id}')">${fmtEur(t.montant)}</span>
         <button type="button" class="cv2-btn-more" onclick="editCv2TxDetails('${t.id}')">⋯</button>
       </div>
